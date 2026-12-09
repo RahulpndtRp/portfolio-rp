@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { readBuiltHome } from './helpers.mjs';
+import { readBuiltHome, readBuiltPage } from './helpers.mjs';
 const html = readBuiltHome();
 test('exactly one <main>', () => assert.equal((html.match(/<main[\s>]/g) || []).length, 1));
 test('no placeholder verification', () => assert.ok(!html.includes('your-google-verification-code')));
@@ -60,13 +60,13 @@ test('nav targets exist', () => {
 });
 
 // --- Phase 2 hero (Task 3) ---
-const sliceById = (id) => {
-  const open = html.search(new RegExp(`<(\\w+)[^>]*\\sid="${id}"`));
+const sliceById = (id, src = html) => {
+  const open = src.search(new RegExp(`<(\\w+)[^>]*\\sid="${id}"`));
   assert.ok(open !== -1, `id="${id}" not found`);
-  const tag = html.slice(open + 1).match(/^\w+/)[0];
-  const end = html.indexOf(`</${tag}>`, open);
+  const tag = src.slice(open + 1).match(/^\w+/)[0];
+  const end = src.indexOf(`</${tag}>`, open);
   assert.ok(end !== -1, `closing </${tag}> for id="${id}" not found`);
-  return html.slice(open, end);
+  return src.slice(open, end);
 };
 test('hero h1', () => {
   const h1s = html.match(/<h1[\s>][\s\S]*?<\/h1>/g) || [];
@@ -144,4 +144,68 @@ test('experience expanders: all bullets in HTML, extras hidden, buttons wired', 
 test('old resume section removed', () => {
   assert.ok(!/\sid="resume"/.test(html), 'id="resume" still present');
   assert.ok(!/role="tablist"/.test(sliceById('experience')), 'tabs inside #experience');
+});
+
+// --- Phase 2 selected work and case studies (Task 5) ---
+const CASE_STUDIES = [
+  { slug: 'legacy-modernization-agentic-platform', name: 'Agentic AI Platform for Legacy Modernization &amp; Workflow Intelligence', dates: 'May 2024 – Present' },
+  { slug: 'devops-self-healing-ai', name: 'DevOps Self-Healing AI System', dates: 'May 2024 – Present' },
+  { slug: 'avatar-conversational-advisor', name: 'Avatar-Based Conversational Advisor', dates: 'May 2024 – Present' },
+  { slug: 'insurance-pdf-autofill', name: 'Automatic Filling of Applications and SmartOffice', dates: 'September 2021 – April 2024' },
+];
+test('work grid', () => {
+  const s = sliceById('work');
+  assert.equal((s.match(/href="\/work\//g) || []).length, 4, 'expected 4 href="/work/ links in #work');
+  for (const { slug } of CASE_STUDIES) assert.ok(s.includes(`href="/work/${slug}"`), `missing card link to ${slug}`);
+});
+test('work comes right after experience', () => {
+  const exp = html.search(/\sid="experience"/);
+  const work = html.search(/\sid="work"/);
+  assert.ok(exp !== -1 && work > exp, '#work is not after #experience');
+  const between = html.slice(exp, work);
+  assert.ok(!/<section[^>]*\sid="/.test(between.slice(between.indexOf('>') + 1)), 'another section sits between #experience and #work');
+});
+test('old projects section removed', () => assert.ok(!/\sid="projects"/.test(html), 'id="projects" still present'));
+test('open source row', () => {
+  const s = sliceById('work');
+  for (const url of ['https://github.com/RahulpndtRp/mem-rp', 'https://github.com/RahulpndtRp/AskGenie',
+    'https://github.com/RahulpndtRp/ai-learning-assistant']) {
+    assert.ok(s.includes(`href="${url}"`), `missing open-source link ${url}`);
+  }
+});
+test('nav includes work second', () => {
+  const src = readFileSync('src/components/site/nav.ts', 'utf8');
+  const ids = [...src.matchAll(/id: '(\w+)'/g)].map(m => m[1]);
+  assert.equal(ids[1], 'work', `nav order: ${ids.join(', ')}`);
+});
+for (const { slug, name, dates } of CASE_STUDIES) {
+  test(`case study page: ${slug}`, () => {
+    const page = readBuiltPage(`/work/${slug}`);
+    const h1s = page.match(/<h1[\s>][\s\S]*?<\/h1>/g) || [];
+    assert.equal(h1s.length, 1, `expected exactly one <h1>, found ${h1s.length}`);
+    assert.ok(h1s[0].includes(name), `<h1> does not contain ${name}`);
+    assert.equal((page.match(/<main[\s>]/g) || []).length, 1, 'expected exactly one <main>');
+    assert.ok(page.includes(dates), `missing role dates ${dates}`);
+    assert.ok(page.includes('href="/resume.pdf"'), 'no href="/resume.pdf"');
+    assert.ok(page.includes('href="/#contact"'), 'no href="/#contact"');
+    assert.ok(page.includes('href="/#work"'), 'no "All work" breadcrumb to /#work');
+    assert.match(page, new RegExp(`<title>[^<]*${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} — Rahul Pandey</title>`), 'title');
+  });
+}
+test('devops shows outcomes', () => {
+  const page = readBuiltPage('/work/devops-self-healing-ai');
+  const h2s = (page.match(/<h2[\s>][\s\S]*?<\/h2>/g) || []).map(h => h.replace(/<[^>]+>/g, ''));
+  assert.ok(h2s.includes('Outcomes'), `no Outcomes h2 (h2s: ${h2s.join(' | ')})`);
+  assert.ok(!h2s.includes('Results'), 'devops page has a Results heading');
+  assert.ok(page.includes('Faster incident triage and root-cause identification.'), 'missing outcome text');
+});
+test('metric pages show results', () => {
+  const page = readBuiltPage('/work/avatar-conversational-advisor');
+  const h2s = (page.match(/<h2[\s>][\s\S]*?<\/h2>/g) || []).map(h => h.replace(/<[^>]+>/g, ''));
+  assert.ok(h2s.includes('Results'), 'no Results h2');
+  assert.ok(page.includes('chatbot accuracy (on an internal evaluation set)'), 'metric qualifier not intact');
+});
+test('case study shows all bullets', () => {
+  const page = readBuiltPage('/work/legacy-modernization-agentic-platform');
+  assert.ok(page.includes('LLM-as-a-judge scoring and regression checks before releases'), 'last bullet missing');
 });

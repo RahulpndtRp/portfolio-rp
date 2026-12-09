@@ -9,6 +9,13 @@ export function readBuiltHome() {
   return readFileSync(file, 'utf8');
 }
 
+/** Prerendered HTML for an app route, e.g. readBuiltPage('/work/some-slug'). */
+export function readBuiltPage(route) {
+  const file = `${root}.next/server/app${route}.html`;
+  if (!existsSync(file)) throw new Error(`${file} not found: run npm run build first (or the route ${route} was not prerendered)`);
+  return readFileSync(file, 'utf8');
+}
+
 export function srcFiles() {
   const out = [];
   const walk = (dir) => {

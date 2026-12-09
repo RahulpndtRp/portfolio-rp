@@ -5,6 +5,7 @@ export type SectionId = 'experience' | 'work' | 'skills' | 'achievements' | 'con
 
 export const NAV_ITEMS: { id: SectionId; label: string }[] = [
   { id: 'experience', label: 'Experience' },
+  { id: 'work', label: 'Work' },
   { id: 'contact', label: 'Contact' },
 ];
 
