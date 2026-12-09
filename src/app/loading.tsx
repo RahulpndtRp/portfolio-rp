@@ -19,7 +19,7 @@ export default function Loading() {
                         Loading Portfolio
                     </h2>
                     <p className="text-gray-400 text-lg">
-                        Preparing AI Engineer showcase...
+                        Preparing portfolio...
                     </p>
 
                     {/* Progress indicators */}

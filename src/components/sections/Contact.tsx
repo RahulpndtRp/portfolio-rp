@@ -55,12 +55,9 @@ export function Contact() {
     ];
 
     const quickTopics = [
-        'AI/ML Engineering Roles',
-        'Generative AI Consulting',
-        'Multi-Agent Systems',
-        'Enterprise AI Solutions',
-        'Speaking Opportunities',
-        'Technical Collaboration'
+        'Job opportunity',
+        'Interview request',
+        'Technical discussion'
     ];
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -70,7 +67,7 @@ export function Contact() {
 
     const handleQuickTopic = (topic: string) => {
         updateField('subject', topic);
-        updateField('message', `Hi Rahul,\n\nI'm interested in discussing ${topic.toLowerCase()}. `);
+        updateField('message', `Hi Rahul,\n\nI'm reaching out about: ${topic}.\n\n`);
     };
 
     return (
@@ -161,7 +158,7 @@ export function Contact() {
                                 <div className="absolute inset-0 w-6 h-6 bg-green-400/50 rounded-full animate-ping"></div>
                             </div>
                             <p className="text-white font-semibold text-sm">Available Now</p>
-                            <p className="text-green-400/80 text-xs">Open for projects</p>
+                            <p className="text-green-400/80 text-xs">Open to new roles</p>
                         </motion.div>
                         
                         <motion.div 
@@ -225,8 +222,7 @@ export function Contact() {
                                                         {info.href && info.href !== '#' ? (
                                                             <a
                                                                 href={info.href}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
+                                                                {...(info.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
                                                                 className="text-white font-semibold hover:text-ai-blue transition-colors block group-hover:translate-x-1 duration-300"
                                                             >
                                                                 {info.value}
@@ -315,7 +311,7 @@ export function Contact() {
                                             </div>
                                             <div>
                                                 <p className="text-ai-blue text-sm font-semibold">Global Remote Ready</p>
-                                                <p className="text-gray-400 text-sm">Experienced working with international teams across different timezones</p>
+                                                <p className="text-gray-400 text-sm">Open to working with international teams across timezones</p>
                                             </div>
                                         </div>
                                     </motion.div>
@@ -411,7 +407,7 @@ export function Contact() {
                                     value={form.subject}
                                     onChange={(e) => updateField('subject', e.target.value)}
                                     error={errors.subject}
-                                    placeholder="Project Collaboration"
+                                    placeholder="Job opportunity"
                                     required
                                 />
 
@@ -422,7 +418,7 @@ export function Contact() {
                                     value={form.message}
                                     onChange={(e) => updateField('message', e.target.value)}
                                     error={errors.message}
-                                    placeholder="Tell me about your project or opportunity..."
+                                    placeholder="Tell me about the role…"
                                     required
                                 />
 

@@ -9,29 +9,33 @@ const inter = Inter({
   variable: '--font-inter'
 });
 
+const SITE_URL = 'https://www.rahulpandey.xyz';
+const TITLE = 'Rahul Pandey | Data Scientist — Generative & Agentic AI';
+const DESCRIPTION = 'Data Scientist with 5+ years of experience building Generative AI, Agentic AI and RAG systems, with strong foundations in Machine Learning, Deep Learning, Advanced NLP, LLMs, PyTorch, TensorFlow, AWS, SageMaker, Azure and MLOps. Winner of the NVIDIA AI NIM Hackathon at the NVIDIA AI Summit 2024.';
+
 export const metadata: Metadata = {
-  title: 'Rahul Pandey | Data Scientist & AI Engineer - NVIDIA Hackathon Winner 2024',
-  description: 'Experienced Data Scientist & AI Engineer with 4+ years in Machine Learning, Generative AI, and Multi-Agent Systems. NVIDIA AI NIM Hackathon Winner 2024. Expert in LangChain, RAG pipelines, and enterprise AI solutions serving 150+ clients.',
+  title: TITLE,
+  description: DESCRIPTION,
   keywords: [
     'Rahul Pandey',
     'Data Scientist',
-    'AI Engineer',
-    'Machine Learning',
     'Generative AI',
-    'NVIDIA Hackathon Winner',
-    'LangChain',
-    'Multi-Agent Systems',
-    'RAG Pipelines',
-    'Python',
-    'AWS',
-    'Azure',
-    'TensorFlow',
-    'PyTorch',
-    'LLM',
-    'NLP',
-    'Deep Learning',
+    'Agentic AI',
+    'RAG',
+    'LLMs',
     'MLOps',
-    'Artificial Intelligence'
+    'Machine Learning',
+    'Deep Learning',
+    'NLP',
+    'LangChain',
+    'LangGraph',
+    'Python',
+    'PyTorch',
+    'TensorFlow',
+    'AWS',
+    'SageMaker',
+    'Azure',
+    'NVIDIA AI NIM Hackathon'
   ],
   authors: [{ name: 'Rahul Pandey', url: 'https://github.com/RahulpndtRp' }],
   creator: 'Rahul Pandey',
@@ -41,32 +45,22 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  metadataBase: new URL('https://portfoliorp.vercel.app'),
+  metadataBase: new URL(SITE_URL),
   alternates: {
-    canonical: '/',
+    canonical: SITE_URL,
   },
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://portfoliorp.vercel.app',
-    title: 'Rahul Pandey | Data Scientist & AI Engineer - NVIDIA Hackathon Winner 2024',
-    description: 'Experienced Data Scientist & AI Engineer with 4+ years in Machine Learning, Generative AI, and Multi-Agent Systems. NVIDIA AI NIM Hackathon Winner 2024.',
-    siteName: 'Rahul Pandey Portfolio',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Rahul Pandey - Data Scientist & AI Engineer',
-      },
-    ],
+    url: SITE_URL,
+    title: TITLE,
+    description: DESCRIPTION,
+    siteName: 'Rahul Pandey',
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'Rahul Pandey | Data Scientist & AI Engineer',
-    description: 'NVIDIA AI NIM Hackathon Winner 2024 • 4+ years in AI/ML • Expert in Generative AI & Multi-Agent Systems',
-    images: ['/og-image.png'],
-    creator: '@rahulpndtrp',
+    card: 'summary',
+    title: TITLE,
+    description: DESCRIPTION,
   },
   robots: {
     index: true,
@@ -91,21 +85,19 @@ export const viewport: Viewport = {
   themeColor: '#0F0F23',
 };
 
-// JSON-LD structured data for better SEO
+// JSON-LD structured data (facts from the current resume only)
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: 'Rahul Pandey',
-  jobTitle: 'Data Scientist & AI Engineer',
-  description: 'Experienced Data Scientist & AI Engineer with 4+ years in Machine Learning, Generative AI, and Multi-Agent Systems. NVIDIA AI NIM Hackathon Winner 2024.',
-  url: 'https://portfoliorp.vercel.app',
-  image: 'https://portfoliorp.vercel.app/images/rahul-photo.jpg',
+  jobTitle: 'Data Scientist',
+  description: DESCRIPTION,
+  url: SITE_URL,
+  image: `${SITE_URL}/images/rahul-photo.jpg`,
   email: 'pyrahulpndt@gmail.com',
-  telephone: '+91 9473961497',
   sameAs: [
     'https://github.com/RahulpndtRp',
-    'https://www.linkedin.com/in/rp-rahulpandey/',
-    'https://twitter.com/rahulpndtrp'
+    'https://www.linkedin.com/in/rp-rahulpandey/'
   ],
   worksFor: {
     '@type': 'Organization',
@@ -114,37 +106,41 @@ const jsonLd = {
   },
   hasOccupation: {
     '@type': 'Occupation',
-    name: 'AI/ML Computational Science Analyst',
-    occupationLocation: {
-      '@type': 'Place',
-      name: 'India'
-    },
+    name: 'AI/ML Computational Science Senior Analyst',
     skills: [
+      'Generative AI',
+      'Agentic AI',
+      'Retrieval-Augmented Generation (RAG)',
+      'LLMs',
+      'MLOps',
       'Machine Learning',
       'Deep Learning',
-      'Generative AI',
-      'Multi-Agent Systems',
       'LangChain',
+      'LangGraph',
       'Python',
-      'AWS',
-      'Azure',
+      'PyTorch',
       'TensorFlow',
-      'PyTorch'
+      'AWS',
+      'Azure'
     ]
   },
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: 'IMS Engineering College'
+  },
   award: [
-    'NVIDIA AI NIM Hackathon Winner 2024',
-    'Databricks Certified Machine Learning Associate'
+    'Winner of NVIDIA AI NIM Hackathon at NVIDIA AI Summit 2024',
+    'Winner of India GSI Open Hackathon 2025'
   ],
   knowsAbout: [
-    'Artificial Intelligence',
+    'Generative AI',
+    'Agentic AI',
+    'Retrieval-Augmented Generation',
+    'Large Language Models',
     'Machine Learning',
     'Deep Learning',
     'Natural Language Processing',
-    'Computer Vision',
-    'Data Science',
-    'MLOps',
-    'Cloud Computing'
+    'MLOps'
   ]
 };
 
@@ -156,11 +152,8 @@ export default function RootLayout({
   return (
     <html lang="en" className={`scroll-smooth ${inter.variable}`}>
       <head>
-        {/* Favicon and app icons */}
+        {/* Favicon */}
         <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="manifest" href="/manifest.json" />
 
         {/* Structured data */}
         <script

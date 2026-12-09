@@ -1,57 +1,43 @@
 // src/data/experience.ts
+// Every line below is copied from the current resume (docs/superpowers/specs/resume-2026-12-09.txt).
 import { Experience, Education, Achievement, Certification } from '@/types';
 
 export const experiences: Experience[] = [
     {
-        id: 'accenture-senior-ai-engineer',
-        title: 'Senior AI/ML Engineer',
+        id: 'accenture',
+        title: 'AI/ML Computational Science Senior Analyst',
         company: 'Accenture',
-        duration: 'May 2024 - Present',
+        duration: 'May 2024 – Present',
         description: [
-            'Working on advanced AI/ML initiatives for enterprise clients',
-            'Built a DevOps self-healing system using Multi-Agent system',
-            'Digital Human based conversational Advisor using LLM',
-            'Leading development of cutting-edge AI solutions using latest technologies',
+            'Agentic AI Platform for Legacy Modernization & Workflow Intelligence: Developed AWS-hosted full-stack agentic AI platform using React, Python, LangChain, Google ADK, and Amazon Bedrock (Claude/OpenAI/Self-Hosted models).',
+            'Built autonomous AI agents to analyze and process 500K+ lines of VB6 code, logs, stored procedures, and enterprise database interactions.',
+            'Engineered automated pipelines generating 50K+ workflow mappings and dependency relationships across 1000+ application components and database entities.',
+            'DevOps Self-Healing AI System: Built multi-agent orchestration pipelines using LangGraph and Google ADK to coordinate alert parsing, severity analysis, and remediation via Ansible, enabling faster incident triage and root-cause identification and reducing manual intervention for routine remediations.',
+            'Implemented human-in-the-loop (HITL) workflows with Slack and ServiceNow integrations to validate and approve sensitive infrastructure changes.',
+            'Avatar-Based Conversational Advisor: Developed a 95% accurate (on an internal evaluation set) avatar-based chatbot using NVIDIA Omniverse, ASR, and TTS for real-time responses.'
         ],
-        technologies: ['LangGraph', 'Google ADK', 'NVIDIA Omniverse', 'NVIDIA RIVA', 'NVIDIA ACE', 'FastAPI', 'Azure'],
+        technologies: ['LangChain', 'LangGraph', 'Google ADK', 'Amazon Bedrock', 'AWS', 'Aurora PostgreSQL', 'Jenkins', 'Ansible', 'NVIDIA Omniverse', 'NVIDIA ACE', 'RIVA ASR', 'NeMo Guardrails', 'FastAPI', 'Azure App Services'],
         achievements: [
-            'Won NVIDIA AI NIM Hackathon at NVIDIA AI Summit 2024',
-            'Developed DevOps Self-Healing AI System with multi-agent architecture',
-            'Built Avatar-based Conversational Advisor with 95% accuracy'
-        ],
-        teamSize: '5+ Engineers',
-        budget: '$1M+ Projects',
-        impact: [
-            'Delivered innovative AI solutions showcasing technical expertise',
-            'Achieved 95% accuracy in avatar-based conversational AI',
-            'Implemented autonomous incident detection and remediation systems'
+            'Enabled engineering teams to accelerate modernization and forward engineering efforts by reducing manual dependency analysis effort by ~70%.',
+            'Leveraged NVIDIA NeMo and NIM for fine-tuning Llama, achieving 98% language generation accuracy on an internal evaluation set for targeted cases.'
         ]
     },
     {
-        id: 'to-the-new-data-scientist',
-        title: 'Data Scientist',
+        id: 'to-the-new',
+        title: 'Software Engineer - Data Scientist',
         company: 'TO THE NEW',
-        duration: 'September 2021 - April 2024',
+        duration: 'September 2021 – April 2024',
         description: [
-            'Built AI solutions for automatic PDF filling for 150+ insurance carriers',
-            'Developed recommendation engines for OTT platforms and video content',
-            'Created custom ML models for ticket classification and support systems',
-            'Worked on multiple client projects across different industries'
+            'Automatic Filling of Applications and SmartOffice: Built an AI solution for auto-filling PDFs for 150+ insurance carriers with 95% accuracy.',
+            'Integrated AWS SageMaker for real-time deployment and auto-retraining of models.',
+            'Video Ready Revamp: Built the recommendation engine for the VideoReady tool, using LightFM, SVD, TF-IDF, scikit-surprise for building content-based, collaborative and hybrid filtering models.',
+            'Tata Play OTT Support POD: Built a custom BERT model with few-shot learning to classify tickets, achieving 95% accuracy.',
+            'Created a generic script robust to data changes and containerized the whole solution using Docker and FastAPI.'
         ],
-        technologies: ['Python', 'AWS SageMaker', 'Docker', 'FastAPI', 'DistilBert', 'TensorFlow', 'LightFM', 'Scikit-learn'],
+        technologies: ['DistilBERT', 'BERT', 'AWS SageMaker', 'LightFM', 'SVD', 'TF-IDF', 'scikit-surprise', 'Docker', 'FastAPI'],
         achievements: [
-            'Built AI solution for 150+ insurance carriers with 95% accuracy',
-            'Deployed custom DistilBert model achieving 98% accuracy',
-            'Created recommendation engine for VideoReady OTT platform',
-            'Achieved 95% accuracy in ticket classification for Tata Play support'
-        ],
-        teamSize: '3+ Data Scientists',
-        budget: '$500K+ Annual Projects',
-        impact: [
-            'Automated PDF filling process saving significant manual effort',
-            'Improved recommendation system accuracy for OTT platforms',
-            'Enhanced customer support efficiency through intelligent ticket classification',
-            'Gained expertise across multiple AI/ML domains'
+            'Deployed a custom DistilBERT model for label prediction, achieving 98% accuracy.',
+            'Mapped web form data to PDF fields with 95% accuracy.'
         ]
     }
 ];
@@ -59,83 +45,32 @@ export const experiences: Experience[] = [
 export const education: Education[] = [
     {
         id: 'btech-cse',
-        degree: 'Bachelor\'s Degree (B.Tech. – CSE)',
+        degree: 'B.Tech. in Computer Science and Engineering',
         institution: 'IMS Engineering College',
-        duration: 'August 2017 - July 2021',
-        description: 'Bachelor of Technology in Computer Science Engineering'
+        duration: 'August 2017 – July 2021'
     }
 ];
 
 export const achievements: Achievement[] = [
     {
-        id: 'nvidia-hackathon-2024',
+        id: 'nvidia-ai-nim-hackathon-2024',
         title: 'Winner of NVIDIA AI NIM Hackathon at NVIDIA AI Summit 2024',
-        description: 'Won the prestigious NVIDIA AI NIM Hackathon with an innovative video analysis system using NVIDIA VIA model to analyze football match feeds, generate automated articles, and answer queries about players, goals, penalties, and timestamps',
         date: '2024',
-        category: 'Hackathon',
-        impact: 'Top 1% among 500+ global participants - showcased innovative use of NVIDIA VIA for sports analytics'
+        category: 'Hackathon'
     },
     {
-        id: 'databricks-certification',
-        title: 'Databricks Certified Machine Learning Associate',
-        description: 'Achieved industry-recognized certification in machine learning engineering and MLOps practices',
-        date: '2023',
-        category: 'Award',
-        impact: 'Professional validation of ML engineering capabilities'
+        id: 'india-gsi-open-hackathon-2025',
+        title: 'Winner of India GSI Open Hackathon 2025',
+        date: '2025',
+        category: 'Hackathon'
     }
 ];
 
 export const certifications: Certification[] = [
-    {
-        id: 'nvidia-hackathon-winner',
-        name: 'Winner of NVIDIA AI NIM Hackathon at NVIDIA AI Summit 2024',
-        issuer: 'NVIDIA Corporation',
-        date: '2024',
-        featured: true
-    },
-    {
-        id: 'databricks-ml-associate',
-        name: 'Databricks Certified Machine Learning Associate',
-        issuer: 'Databricks',
-        date: '2023',
-        featured: true
-    },
-    {
-        id: 'tensorflow-ai-ml',
-        name: 'Introduction to TensorFlow for Artificial Intelligence, Machine Learning, and Deep Learning',
-        issuer: 'Coursera',
-        date: '2023',
-        featured: true
-    },
-    {
-        id: 'cnn-tensorflow',
-        name: 'Convolutional Neural Networks in TensorFlow',
-        issuer: 'Coursera',
-        date: '2023',
-        featured: false
-    },
-    {
-        id: 'statistics-data-science',
-        name: 'Statistics & Mathematics for Data Science & Data Analytics',
-        issuer: 'Coursera',
-        date: '2022',
-        featured: false
-    },
-    {
-        id: 'nlp-python',
-        name: 'NLP-Natural Language Processing with Python',
-        issuer: 'Coursera',
-        date: '2022',
-        featured: false
-    }
+    { id: 'claude-certified-architect', name: 'Claude Certified Architect – Foundations Certification' },
+    { id: 'databricks-ml-associate', name: 'Databricks Certified Machine Learning Associate' },
+    { id: 'tensorflow-ai-ml-dl', name: 'Introduction to TensorFlow for Artificial Intelligence, Machine Learning, and Deep Learning' },
+    { id: 'cnn-tensorflow', name: 'Convolutional Neural Networks in TensorFlow' },
+    { id: 'statistics-mathematics', name: 'Statistics & Mathematics for Data Science & Data Analytics' },
+    { id: 'nlp-python', name: 'NLP-Natural Language Processing with Python' }
 ];
-
-// Career progression metrics based on actual resume - Updated for Senior Role
-export const careerMetrics = {
-    totalExperience: '4+ Years',
-    projectsLed: '8+',
-    clientsServed: '150+',
-    budgetManaged: '$1.5M+',
-    costSavingsGenerated: '$750K+',
-    teamLeadership: 'Senior Level'
-};
