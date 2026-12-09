@@ -4,7 +4,11 @@ import { profile } from '@/content/profile';
 import { buttonClass } from '@/components/ui/styles';
 import { Container } from '@/components/ui/Container';
 
-export const metadata = { title: `Page not found — ${profile.name}` };
+export const metadata = {
+  title: `Page not found — ${profile.name}`,
+  robots: { index: false, follow: true },
+  alternates: { canonical: null },
+};
 
 /** 404 for any unknown route (including /work/<unknown slug>): a way home and the resume. */
 export default function NotFound() {

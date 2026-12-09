@@ -126,7 +126,7 @@ export function Hero() {
               {nvidia ? (
                 <p
                   aria-hidden="true"
-                  className="absolute -right-10 bottom-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-award px-3 py-1.5 text-xs font-semibold text-accent-ink ring-4 ring-bg md:-right-6 md:bottom-3 md:px-3.5 md:text-sm lg:bottom-5"
+                  className="print:hidden absolute -right-10 bottom-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-award px-3 py-1.5 text-xs font-semibold text-accent-ink ring-4 ring-bg md:-right-6 md:bottom-3 md:px-3.5 md:text-sm lg:bottom-5"
                 >
                   <Trophy strokeWidth={2} className="h-3.5 w-3.5 shrink-0 md:h-4 md:w-4" />
                   {`${nvidia.event.replace(/ Hackathon$/, '')} Winner ${nvidia.year}`}
