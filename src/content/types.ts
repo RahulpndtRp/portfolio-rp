@@ -1,6 +1,26 @@
 // Shapes of the single source of portfolio facts (src/content/profile.ts).
 export interface Metric { value: string; label: string }
 
+// Problem -> What I built -> Result card copy (required on case-study projects, enforced by tests).
+export interface StoryFields { problem: string; built: string; result: string }
+
+// A capability group with a plain-English line (no numbers), the projects that prove it and 4 tools.
+export interface Pillar {
+  id: 'agentic' | 'rag-llm' | 'applied-ml' | 'mlops';
+  title: string;
+  line: string;
+  icon: 'Bot' | 'DatabaseZap' | 'Brain' | 'Rocket';
+  evidence: string[]; // WorkProject ids
+  tools: string[]; // exactly 4
+}
+
+export interface GlanceTile { value: string; label: string; qualifier?: string }
+
+export interface DiagramNode { id: string; label: string; caption?: string }
+
+// Ordered stages; a stage with more than one node runs its nodes in parallel.
+export interface Diagram { title: string; steps: DiagramNode[][]; rail?: string }
+
 export interface WorkProject {
   id: string;
   name: string;
@@ -11,6 +31,10 @@ export interface WorkProject {
   metrics: Metric[];
   outcomes: string[];
   caseStudySlug?: string;
+  story?: StoryFields;
+  pillar?: Pillar['id'];
+  badges?: string[];
+  diagram?: Diagram;
 }
 
 export interface Role { id: string; company: string; title: string; start: string; end: string; projects: WorkProject[] }
@@ -42,4 +66,5 @@ export interface Profile {
   certifications: string[];
   education: Education;
   openSource: OpenSourceRepo[];
+  pillars: Pillar[];
 }
