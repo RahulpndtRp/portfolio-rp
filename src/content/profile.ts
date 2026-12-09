@@ -9,8 +9,8 @@ export const profile: Profile = {
   tagline: 'Generative AI · Agentic AI · RAG · LLMs · MLOps',
   summary:
     'Data Scientist with 5+ years of experience building Generative AI, Agentic AI and RAG systems, with strong foundations in Machine Learning, Deep Learning, Advanced NLP, LLMs, PyTorch, TensorFlow, AWS, SageMaker, Azure and MLOps. Winner of the NVIDIA AI NIM Hackathon at the NVIDIA AI Summit 2024, showcasing innovative problem-solving and technical expertise.',
-  heroSummary:
-    '5+ years building Generative AI, Agentic AI and RAG systems, with strong foundations in Machine Learning, Deep Learning and Advanced NLP.',
+  // The breadth of the resume's Technical Skills (Machine Learning, Deep Learning, LLMs, Agentic AI) in one line, no numbers.
+  heroLine: 'From classic ML and deep learning to LLMs and AI agents — built, shipped and running in production.',
   yearsOfExperience: '5+',
   location: 'India',
   email: 'pyrahulpndt@gmail.com',
@@ -33,6 +33,7 @@ export const profile: Profile = {
         {
           id: 'legacy-modernization-agentic-platform',
           caseStudySlug: 'legacy-modernization-agentic-platform',
+          proof: '~70% less manual dependency analysis effort', // home proof list: a clause of story.result
           pillar: 'agentic',
           // resume: Product Overview + bullets (500K+ VB6, 50K+ mappings, 1000+ components) + ~70% bullet.
           story: {
@@ -87,6 +88,7 @@ export const profile: Profile = {
         {
           id: 'devops-self-healing-ai',
           caseStudySlug: 'devops-self-healing-ai',
+          proof: 'Faster incident triage and root-cause identification', // home proof list: a clause of story.result
           pillar: 'agentic',
           // resume: Product Overview + bullets; the resume has no numbers here, so the result is qualitative.
           story: {
@@ -139,6 +141,7 @@ export const profile: Profile = {
         {
           id: 'avatar-conversational-advisor',
           caseStudySlug: 'avatar-conversational-advisor',
+          proof: '95% accuracy on an internal evaluation set', // home proof list: a clause of story.result
           pillar: 'rag-llm',
           badges: ['NVIDIA stack'],
           // resume: Product Overview + bullets; 95% and 98% keep their "internal evaluation set" qualifiers.
@@ -203,6 +206,7 @@ export const profile: Profile = {
         {
           id: 'insurance-pdf-autofill',
           caseStudySlug: 'insurance-pdf-autofill',
+          proof: '95% PDF auto-fill accuracy across 150+ insurance carriers', // home proof list: a clause of story.result
           pillar: 'applied-ml',
           // resume: Product Overview (150+ carriers, maximum accuracy) + bullets (95%, 98%, section mapping, SageMaker).
           story: {
@@ -427,6 +431,48 @@ export const profile: Profile = {
       icon: 'Rocket',
       evidence: ['insurance-pdf-autofill', 'legacy-modernization-agentic-platform', 'avatar-conversational-advisor'],
       tools: ['AWS SageMaker', 'Jenkins', 'Docker', 'FastAPI'],
+    },
+  ],
+
+  // Home "What I know" tiles, one per resume skill area. Tools are `skills` items verbatim (or an item's
+  // abbreviation in parentheses). NVIDIA Tech is folded in: NeMo under Generative AI & LLMs (Llama fine-tuned
+  // with NeMo/NIM), speech (ASR/TTS, the RIVA work) under Deep Learning & NLP.
+  expertise: [
+    {
+      id: 'machine-learning',
+      label: 'Machine Learning',
+      title: 'Predict & decide',
+      tools: ['Regression', 'Classification', 'Clustering', 'XGBoost', 'Forecasting', 'Hypothesis Testing'],
+    },
+    {
+      id: 'deep-learning-nlp',
+      label: 'Deep Learning & NLP',
+      title: 'Understand language & speech',
+      tools: ['PyTorch', 'TensorFlow', 'Transformers', 'BERT', 'LSTM', 'ASR', 'TTS'],
+    },
+    {
+      id: 'generative-ai-llms',
+      label: 'Generative AI & LLMs',
+      title: 'Ground and tune LLMs',
+      tools: ['RAG', 'Fine-Tuning', 'LoRA', 'LLM Evaluation', 'Anthropic Claude', 'Llama', 'NeMo'],
+    },
+    {
+      id: 'agentic-ai',
+      label: 'Agentic AI',
+      title: 'Agents that act',
+      tools: ['LangGraph', 'Google ADK', 'LangChain', 'AutoGen', 'CrewAI', 'PydanticAI'],
+    },
+    {
+      id: 'mlops-cloud',
+      label: 'MLOps & Cloud',
+      title: 'Ship and run it',
+      tools: ['AWS', 'Azure', 'GCP', 'SageMaker', 'Docker', 'Kubernetes', 'CI/CD'],
+    },
+    {
+      id: 'data-vector-dbs',
+      label: 'Data & Vector DBs',
+      title: 'Store and retrieve',
+      tools: ['Postgres', 'Vector DB', 'Milvus', 'Qdrant', 'Pinecone', 'GraphDB', 'PySpark'],
     },
   ],
 };
