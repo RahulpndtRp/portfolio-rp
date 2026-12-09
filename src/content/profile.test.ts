@@ -17,7 +17,8 @@ const SLUGS = [
 const projects = profile.roles.flatMap((r) => r.projects);
 
 // Number-like tokens: ~70%, 500K+, 1000+, 10x, 2×, 2024 ... A leading "~" is kept so the qualifier is checked too.
-const NUMBER_TOKEN = /~?\d[\d,.]*\s?(?:%|\+|K\+|x|×)?/g;
+// Separators only between digits, so a sentence's closing "." or "," is never part of the token.
+const NUMBER_TOKEN = /~?\d(?:[\d,.]*\d)?\s?(?:%|\+|K\+|x|×)?/g;
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // The token must appear in the resume as a whole number: no digit or "." directly before or a digit
 // directly after it, so "5%" cannot pass via "95%" nor "100" via "1000+".
@@ -32,7 +33,10 @@ function unbackedTerms(text: string, source: string): string[] {
     const w = word.toLowerCase();
     if (DIAGRAM_STOP_WORDS.has(w)) return false;
     const stem = w.replace(/(?:ing|ed)$/, '');
-    return !source.includes(stem.slice(0, 4));
+    if (stem.length >= 4) return !source.includes(stem.slice(0, 4));
+    // A stem under 4 letters ("based" -> "bas") would match "bash"; require an inflection of it instead
+    // ("base", "based", "basing"; "tuned" is backed by "fine-tuning").
+    return !['e', 'ed', 'ing'].some((ending) => source.includes(stem + ending));
   });
 }
 
@@ -97,6 +101,22 @@ describe('content model', () => {
     for (const m of metrics) {
       expect(resume.includes(m.value), `metric value not on resume: ${m.value}`).toBe(true);
     }
+  });
+
+  test('number tokens end on a digit or a suffix, not on punctuation', () => {
+    expect('Since 2024. Then 1,000, and 95%. Also 500K+ and 10x.'.match(NUMBER_TOKEN)?.map((t) => t.trim())).toEqual([
+      '2024', '1,000', '95%', '500K+', '10x',
+    ]);
+  });
+
+  test('hero summary is condensed from the resume summary', () => {
+    expect(profile.heroSummary.startsWith(`${profile.yearsOfExperience} years building `)).toBe(true);
+    // Every capability it names is in the resume summary, in the same words.
+    for (const phrase of ['Generative AI, Agentic AI and RAG systems', 'Machine Learning, Deep Learning', 'Advanced NLP']) {
+      expect(profile.heroSummary).toContain(phrase);
+      expect(profile.summary).toContain(phrase);
+    }
+    expect(profile.heroSummary).not.toMatch(/\d(?!\+ years)/);
   });
 
   test('every number in copy is on the resume', () => {
@@ -274,6 +294,14 @@ describe('content model', () => {
     }
   });
 
+  test('diagram term check does not match on 3-letter stems', () => {
+    // "based" strips to "bas", which would match "bash"; a stem shorter than 4 letters keeps the word's own 4.
+    expect(unbackedTerms('based', 'bash script')).toEqual(['based']);
+    expect(unbackedTerms('based', 'database')).toEqual([]);
+    expect(unbackedTerms('Routed', 'signal routing')).toEqual([]);
+    expect(unbackedTerms('fine-tuned', 'fine-tuning llama')).toEqual([]);
+  });
+
   test('diagram term check rejects invented wording', () => {
     const devops = projects.find((p) => p.id === 'devops-self-healing-ai')!;
     const source = [...devops.bullets, ...devops.tech, devops.overview].join(' ').toLowerCase();
@@ -302,6 +330,13 @@ describe('content model', () => {
         expect(ids).toEqual(projects.filter((p) => p.tech.includes(item.name)).map((p) => p.id));
       }
     }
+    // Pinned against the resume (not re-derived): tools used on two projects, and BERT vs DistilBERT kept apart.
+    const usedIn = (tool: string) => stack.flatMap((g) => g.items).find((i) => i.name === tool)!.usedIn.map((p) => p.id);
+    expect(usedIn('Google ADK')).toEqual(['legacy-modernization-agentic-platform', 'devops-self-healing-ai']);
+    expect(usedIn('FastAPI')).toEqual(['avatar-conversational-advisor', 'tata-play-ott-support-pod']);
+    expect(usedIn('Docker')).toEqual(['avatar-conversational-advisor', 'tata-play-ott-support-pod']);
+    expect(usedIn('BERT')).toEqual(['tata-play-ott-support-pod']);
+    expect(usedIn('DistilBERT')).toEqual(['insurance-pdf-autofill']);
   });
 
   test('award detail adds only what event and year leave out', () => {

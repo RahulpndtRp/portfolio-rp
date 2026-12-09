@@ -9,6 +9,8 @@ export const profile: Profile = {
   tagline: 'Generative AI · Agentic AI · RAG · LLMs · MLOps',
   summary:
     'Data Scientist with 5+ years of experience building Generative AI, Agentic AI and RAG systems, with strong foundations in Machine Learning, Deep Learning, Advanced NLP, LLMs, PyTorch, TensorFlow, AWS, SageMaker, Azure and MLOps. Winner of the NVIDIA AI NIM Hackathon at the NVIDIA AI Summit 2024, showcasing innovative problem-solving and technical expertise.',
+  heroSummary:
+    '5+ years building Generative AI, Agentic AI and RAG systems, with strong foundations in Machine Learning, Deep Learning and Advanced NLP.',
   yearsOfExperience: '5+',
   location: 'India',
   email: 'pyrahulpndt@gmail.com',

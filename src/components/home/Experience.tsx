@@ -151,11 +151,14 @@ function ProjectLine({ project }: { project: WorkProject }) {
   );
 }
 
-/** On small screens each item hangs off a vertical rail; from lg the bar above takes that job. */
+/**
+ * On small screens each item hangs off a vertical rail; from lg the bar above takes that job. The rail runs
+ * from this item's dot (top-7) to the next one's: the list gap (space-y-6, 24px) plus top-7 (28px) = 52px.
+ */
 function RailItem({ tone, last = false, className, children }: { tone: Tone; last?: boolean; className?: string; children: ReactNode }) {
   return (
     <li className={cn('relative pl-7 lg:pl-0', className)}>
-      {!last ? <span aria-hidden="true" className="absolute -bottom-7 left-[5px] top-7 w-px bg-line lg:hidden" /> : null}
+      {!last ? <span aria-hidden="true" className="absolute -bottom-[52px] left-[5px] top-7 w-px bg-line lg:hidden" /> : null}
       <span aria-hidden="true" className={cn('absolute left-0 top-7 h-[11px] w-[11px] rounded-full lg:hidden', TONES[tone].dot)} />
       {children}
     </li>
@@ -185,16 +188,20 @@ function RoleCard({ role }: { role: Role }) {
   );
 }
 
-/** Condensed timeline: two roles and the degree. Project detail lives in Selected Work and the case studies. */
+const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+
+/** Condensed timeline: the roles and the degree. Project detail lives in Selected Work and the case studies. */
 export function Experience() {
   const { roles, education } = profile;
+  const since = Math.min(...roles.map((r) => Number(r.start.split(' ')[1])));
+  const intro = `Where the work above was done: ${COUNT_WORDS[roles.length] ?? roles.length} roles since ${since}, after a ${education.degree}.`;
 
   return (
     <Section
       id="experience"
       eyebrow="Career"
       title="Experience"
-      intro="Where the work above was done: two roles since 2021, after a B.Tech in Computer Science."
+      intro={intro}
     >
       <TimelineBar />
 
