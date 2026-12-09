@@ -38,7 +38,7 @@ export const ANIMATION_VARIANTS = {
     }
 };
 
-// Heading colours for skill categories (keys match src/data/skills.ts)
+// Heading colours for skill categories (legacy)
 export const TECH_CATEGORIES = {
     'Generative AI': '#00D4FF',
     'LLMs': '#6366F1',
