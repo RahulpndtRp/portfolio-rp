@@ -251,12 +251,14 @@ const STORY = [
   { slug: 'insurance-pdf-autofill', pillar: 'Applied ML &amp; NLP', numbers: ['95%', '150+', '98%'],
     result: '95% PDF auto-fill accuracy across 150+ insurance carriers, and 98% DistilBERT label prediction accuracy.' },
 ];
-/** The markup of the Selected Work card that links to /work/<slug>. */
+/** The markup of the Selected Work card (an <article>) whose link goes to /work/<slug>. */
 const workCard = (slug) => {
   const s = sliceById('work');
-  const open = s.search(new RegExp(`<a[^>]*href="/work/${slug}"`));
-  assert.ok(open !== -1, `no card for ${slug}`);
-  return s.slice(open, s.indexOf('</a>', open));
+  const link = s.search(new RegExp(`<a[^>]*href="/work/${slug}"`));
+  assert.ok(link !== -1, `no card for ${slug}`);
+  const open = s.lastIndexOf('<article', link);
+  assert.ok(open !== -1, `the /work/${slug} link is not inside an <article> card`);
+  return s.slice(open, s.indexOf('</article>', link));
 };
 const plainText = (s) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '');
 test('story cards', () => {
@@ -291,6 +293,8 @@ test('band tones alternate', () => {
   // No two adjacent sections share a tone, so the page reads as visible bands.
   const order = [...html.matchAll(/<section[^>]*\sid="([\w-]+)"[^>]*>/g)].map(m => ({ id: m[1], raised: /bg-surface(?![-\w])/.test(m[0]) }));
   assert.deepEqual(order.map(o => o.id), ['top', 'impact', 'capabilities', 'work', 'experience', 'skills', 'achievements', 'contact']);
+  // Pin the starting tone too: the hero sits on the page bg, so the strip right under it is raised.
+  assert.deepEqual(order.map(o => o.raised), [false, true, false, true, false, true, false, true], 'band tones');
   for (let i = 1; i < order.length; i++) {
     assert.notEqual(order[i].raised, order[i - 1].raised, `#${order[i - 1].id} and #${order[i].id} share a tone`);
   }
@@ -527,6 +531,7 @@ test('header has contact and resume', () => {
   assert.ok(header.includes('href="/#contact"'), 'no href="/#contact" control in <header> outside the nav');
   assert.ok(header.includes('href="/Rahul_Pandey_Resume.pdf"'), 'no /Rahul_Pandey_Resume.pdf link in <header>');
 });
+const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 /** Removes every element (with its subtree) whose opening tag matches `isTarget`. Assumes well-formed HTML. */
 const dropElements = (src, isTarget) => {
   let out = src;
@@ -534,6 +539,11 @@ const dropElements = (src, isTarget) => {
     const open = [...out.matchAll(/<(\w+)(\s[^>]*)?>/g)].find(m => isTarget(m[0]));
     if (!open) return out;
     const tag = open[1];
+    // Void and self-closed elements have no subtree or closing tag: drop just the tag.
+    if (VOID_TAGS.has(tag.toLowerCase()) || open[0].endsWith('/>')) {
+      out = out.slice(0, open.index) + out.slice(open.index + open[0].length);
+      continue;
+    }
     const re = new RegExp(`<${tag}[\\s>]|</${tag}>`, 'g');
     re.lastIndex = open.index + open[0].length;
     let depth = 1, m;
@@ -591,8 +601,8 @@ test('reveal is progressive', () => {
   assert.ok(!sliceById('top').includes('reveal'), 'the hero uses .reveal');
 });
 test('section eyebrows', () => {
-  for (const [id, eyebrow] of [['experience', 'CAREER'], ['work', 'CASE STUDIES'], ['skills', 'TOOLKIT'],
-    ['achievements', 'RECOGNITION'], ['contact', 'GET IN TOUCH']]) {
+  for (const [id, eyebrow] of [['impact', 'AT A GLANCE'], ['capabilities', 'WHAT I DO'], ['experience', 'CAREER'],
+    ['work', 'CASE STUDIES'], ['skills', 'TOOLKIT'], ['achievements', 'RECOGNITION'], ['contact', 'GET IN TOUCH']]) {
     const s = sliceById(id);
     // Eyebrows are written in sentence case and uppercased in CSS (screen readers then read words, not letters).
     const p = s.match(/<p[^>]*uppercase[^>]*>([^<]*)<\/p>/);
@@ -802,5 +812,98 @@ test('share images resolve on the custom domain', () => {
   for (const [label, page] of [['home', html], ['case study', readBuiltPage('/work/devops-self-healing-ai')]]) {
     const urls = [metaContent(page, 'property', 'og:image'), metaContent(page, 'name', 'twitter:image')];
     for (const url of urls) assert.ok(url && url.startsWith(`${SITE}/`), `${label}: share image ${url} is not on ${SITE}/`);
+  }
+});
+
+// --- Task 9 quality pass ---
+test('no hidden content in server HTML', () => {
+  // Content is never shipped invisible and revealed by JS: no inline opacity:0 anywhere on the home page.
+  assert.ok(!/opacity:\s*0(?![.\d])/.test(html), 'home HTML contains an opacity:0 inline style');
+});
+test('print shows revealed content', () => {
+  // Inside the reveal's @supports/@media block, print resets .reveal to fully visible.
+  const print = cssRules(builtCss()).filter(r => /\.reveal(?![\w-])/.test(r.selector) && r.parents.some(p => p.replace(/\s/g, '') === '@mediaprint'));
+  assert.ok(print.length > 0, 'no .reveal rule under @media print');
+  const css = builtCss();
+  const body = css.slice(css.indexOf('@media print{.reveal{'));
+  const rule = body.slice(0, body.indexOf('}'));
+  for (const decl of ['animation:none!important', 'opacity:1!important', 'transform:none!important']) {
+    assert.ok(rule.replace(/\s/g, '').includes(decl), `print .reveal lacks ${decl}`);
+  }
+});
+test('capabilities: each pillar links its own evidence', () => {
+  // Per pillar, the "Proven in" links are exactly that pillar's evidence (in order), not just present somewhere.
+  const s = sliceById('capabilities');
+  const [legacy, devops, avatar, insurance] = STORY.map(c => c.slug);
+  // profile.pillars evidence, case studies only (other evidence projects have no page and are plain text).
+  const PILLAR_EVIDENCE = {
+    agentic: [legacy, devops],
+    'rag-llm': [avatar, devops, legacy],
+    'applied-ml': [insurance],
+    mlops: [insurance, legacy, avatar],
+  };
+  for (const [id, slugs] of Object.entries(PILLAR_EVIDENCE)) {
+    const list = s.match(new RegExp(`<ul[^>]*aria-labelledby="pillar-${id} pillar-${id}-proven"[^>]*>([\\s\\S]*?)</ul>`));
+    assert.ok(list, `no "Proven in" list for pillar ${id}`);
+    const hrefs = [...list[1].matchAll(/href="\/work\/([\w-]+)"/g)].map(m => m[1]);
+    assert.deepEqual(hrefs, slugs, `pillar ${id} "Proven in" links`);
+  }
+  const applied = s.match(/<ul[^>]*aria-labelledby="pillar-applied-ml pillar-applied-ml-proven"[^>]*>([\s\S]*?)<\/ul>/);
+  assert.ok(plainText(applied[1]).includes('Tata Play OTT Support POD'), 'applied-ml evidence lacks Tata Play');
+});
+test('work cards hold exactly one link', () => {
+  // Interactive content cannot nest inside a link; each card has one link (its title) stretched over the card.
+  for (const { slug } of STORY) {
+    const card = workCard(slug);
+    assert.equal((card.match(/<a[\s>]/g) || []).length, 1, `${slug} card has nested or extra links`);
+    const title = card.match(/<h3[^>]*>([\s\S]*?)<\/h3>/);
+    assert.ok(title && /<a[^>]*href="\/work\//.test(title[1]), `${slug} card link is not its title`);
+  }
+});
+test('full skills list: each group holds its items', () => {
+  const s = sliceById('skills');
+  const details = s.slice(s.indexOf('<details'), s.indexOf('</details>'));
+  const groups = [...details.matchAll(/<dt[^>]*>([^<]*)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/g)];
+  assert.deepEqual(groups.map(g => g[1]), SKILL_GROUPS.map(escHtml), 'group order');
+  for (const [, label, dd] of groups) {
+    assert.ok((dd.match(/<li[\s>]/g) || []).length >= 2, `${label} has fewer than 2 items`);
+  }
+});
+test('devops diagram has a parallel stage', () => {
+  const how = sliceById('how-it-works', readBuiltPage('/work/devops-self-healing-ai'));
+  assert.ok(plainText(how).includes('In parallel'), 'no "In parallel" frame on the devops diagram');
+});
+test('not-found page', () => {
+  const page = readBuiltPage('/_not-found');
+  assert.match(page, /<h1[^>]*>Page not found<\/h1>/, 'no <h1>Page not found</h1>');
+  const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
+  assert.match(main, /<a[^>]*href="\/"[^>]*>[\s\S]*?Home[\s\S]*?<\/a>/, 'no Home link in <main>');
+  assert.match(main, /<a[^>]*href="\/Rahul_Pandey_Resume\.pdf"[^>]*download="Rahul_Pandey_Resume\.pdf"/, 'no resume download in <main>');
+  assert.equal((page.match(/<h1[\s>]/g) || []).length, 1, 'not exactly one <h1>');
+});
+test('experience intro is derived from the profile', () => {
+  const s = sliceById('experience');
+  const intro = s.match(/<h2[^>]*>[^<]*<\/h2>\s*<p[^>]*>([^<]*)<\/p>/);
+  assert.ok(intro, 'no intro under the Experience h2');
+  assert.ok(intro[1].includes('B.Tech. in Computer Science and Engineering'), `intro lacks the resume degree: ${intro[1]}`);
+  assert.ok(intro[1].includes('since 2021'), `intro lacks the first role year: ${intro[1]}`);
+});
+test('reveal never changes opacity', () => {
+  // A scroll-linked animation holds its in-between state while the page is still: a fade would leave
+  // text near the viewport's bottom edge semi-transparent and below AA contrast.
+  const css = builtCss();
+  // The shorthand's tokens come in any order once minified: the name is the token with a @keyframes rule.
+  const names = [...css.matchAll(/\.reveal\{[^}]*?animation:([^;}!]+)/g)]
+    .flatMap(m => m[1].split(/[\s,]+/))
+    .filter(t => css.includes(`@keyframes ${t}{`));
+  assert.ok(names.length > 0, 'no .reveal animation with a @keyframes rule found');
+  for (const name of names) {
+    const start = css.indexOf(`@keyframes ${name}{`);
+    let depth = 0, end = start;
+    for (; end < css.length; end++) {
+      if (css[end] === '{') depth++;
+      else if (css[end] === '}' && --depth === 0) break;
+    }
+    assert.ok(!/opacity/.test(css.slice(start, end)), `@keyframes ${name} animates opacity`);
   }
 });

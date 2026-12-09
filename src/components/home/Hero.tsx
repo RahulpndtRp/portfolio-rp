@@ -8,10 +8,6 @@ import { Container } from '@/components/ui/Container';
 import { colorTransition, focusRing } from '@/components/ui/styles';
 import { cn } from '@/lib/utils';
 
-// Condensed from the first sentence of profile.summary (resume Professional Summary), keeping its
-// "5+ years" so the experience is on the first screen (spec §2). One string: no <!-- --> split in the HTML.
-const SUMMARY = `${profile.yearsOfExperience} years building Generative AI, Agentic AI and RAG systems, with strong foundations in Machine Learning, Deep Learning and Advanced NLP.`;
-
 const iconLink = cn(
   'inline-flex h-11 w-11 items-center justify-center rounded-md text-muted hover:text-fg',
   colorTransition,
@@ -50,7 +46,7 @@ export function Hero() {
               <span className="text-muted">·</span> <span className="whitespace-nowrap">{role.company}</span>
             </p>
 
-            <p className="mx-auto mt-5 max-w-[56ch] text-base leading-relaxed text-muted md:mx-0 md:text-[17px]">{SUMMARY}</p>
+            <p className="mx-auto mt-5 max-w-[56ch] text-base leading-relaxed text-muted md:mx-0 md:text-[17px]">{profile.heroSummary}</p>
 
             <ul role="list" aria-label="Highlights" className="mt-8 flex flex-col items-center gap-2.5 md:flex-row md:flex-wrap md:items-start">
               {profile.awards.map((award) => (
@@ -118,7 +114,7 @@ export function Hero() {
                   {/* Zoomed about a point below the face so the circle frames head and shoulders. */}
                   <Image
                     src="/images/rahul-photo.jpg"
-                    alt="Portrait of Rahul Pandey"
+                    alt={`Portrait of ${profile.name}`}
                     fill
                     preload
                     sizes="(min-width: 1024px) 440px, (min-width: 768px) 360px, 280px"

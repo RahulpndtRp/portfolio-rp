@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run",
     "test:html": "node --test tests/*.test.mjs",
-    "test": "npm run test:unit && npm run test:html"
+    "test": "npm run test:unit && npm run test:html",
+    "test:e2e": "playwright test",
+    "check:bundle": "node scripts/check-bundle.mjs"
   },
   "dependencies": {
     "@fontsource/space-grotesk": "^5.3.1",
@@ -23,6 +25,8 @@
     "tailwind-merge": "^3.3.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

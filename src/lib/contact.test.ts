@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { CONTACT_ENDPOINT, mailtoFallback, submitContact, validateContact, type ContactInput } from './contact';
+import {
+  CONTACT_ENDPOINT, MAILTO_MAX, MESSAGE_MAX, mailtoFallback, readHoneypot, submitContact, validateContact, type ContactInput,
+} from './contact';
 
 const valid: ContactInput = {
   name: 'Jane Recruiter',
@@ -67,5 +69,28 @@ describe('contact', () => {
     expect(href).toContain(`subject=${encodeURIComponent('Portfolio message from Jane Recruiter')}`);
     expect(href).toContain(`body=${encodeURIComponent(valid.message)}`);
     expect(href).not.toMatch(/\s/);
+  });
+
+  test('mailtoFallback: a long message is shortened to fit a mailto link', () => {
+    // Emoji are two UTF-16 units: shortening must never split one (encodeURIComponent throws on a lone surrogate).
+    const message = 'Ünïcödé 🙂 '.repeat(MESSAGE_MAX / 10).slice(0, MESSAGE_MAX);
+    const href = mailtoFallback({ ...valid, message }, 'pyrahulpndt@gmail.com');
+    expect(href.length).toBeLessThanOrEqual(MAILTO_MAX);
+    const body = decodeURIComponent(href.slice(href.indexOf('&body=') + 6));
+    expect(message.startsWith(body.slice(0, body.indexOf('\n\n[')))).toBe(true);
+    expect(body).toMatch(/\[Shortened: the full message is still in the form on the site\.\]$/);
+  });
+
+  test('mailtoFallback: a message that fits is not shortened', () => {
+    const message = 'x'.repeat(1000);
+    const href = mailtoFallback({ ...valid, message }, 'pyrahulpndt@gmail.com');
+    expect(href.endsWith(`body=${message}`)).toBe(true);
+  });
+
+  test('readHoneypot reads the submitted field, not component state', () => {
+    const data = new FormData();
+    expect(readHoneypot(data)).toBe('');
+    data.set('_gotcha', 'spam');
+    expect(readHoneypot(data)).toBe('spam');
   });
 });

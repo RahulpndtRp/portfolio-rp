@@ -60,9 +60,35 @@ export async function submitContact(input: ContactInput, fetchImpl: typeof fetch
   }
 }
 
-/** A `mailto:` link with the visitor's message prefilled, for when the form cannot send it. */
+/** Longest `mailto:` href built: some browsers and mail clients cut off or refuse longer URLs. */
+export const MAILTO_MAX = 2000;
+const SHORTENED_NOTE = '\n\n[Shortened: the full message is still in the form on the site.]';
+
+/**
+ * A `mailto:` link with the visitor's message prefilled, for when the form cannot send it. A message too
+ * long for a URL is cut (never mid-character) and ends with a note; the form keeps the full text.
+ */
 export function mailtoFallback(input: ContactInput, to: string): string {
   const name = input.name.trim();
   const subject = name ? `Portfolio message from ${name}` : 'Portfolio message';
-  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(input.message)}`;
+  const head = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=`;
+  const fits = (body: string) => head.length + encodeURIComponent(body).length <= MAILTO_MAX;
+  if (fits(input.message)) return head + encodeURIComponent(input.message);
+
+  // Whole code points only (an emoji is two UTF-16 units); binary search the longest prefix that fits.
+  const chars = Array.from(input.message);
+  let lo = 0;
+  let hi = chars.length;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (fits(chars.slice(0, mid).join('') + SHORTENED_NOTE)) lo = mid;
+    else hi = mid - 1;
+  }
+  return head + encodeURIComponent(chars.slice(0, lo).join('').trimEnd() + SHORTENED_NOTE);
+}
+
+/** The honeypot as submitted (read from the form's DOM fields, which is what a bot fills). */
+export function readHoneypot(data: FormData): string {
+  const value = data.get('_gotcha');
+  return typeof value === 'string' ? value : '';
 }

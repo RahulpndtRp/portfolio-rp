@@ -1,75 +1,71 @@
-# Rahul Pandey - AI Engineer Portfolio
+# Rahul Pandey — Portfolio
 
-A modern, responsive portfolio website showcasing 4+ years of Data Science and AI Engineering expertise. Built with Next.js 14, TypeScript, and Tailwind CSS.
+Source of [www.rahulpandey.xyz](https://www.rahulpandey.xyz): the portfolio of Rahul Pandey, Data Scientist (Generative & Agentic AI).
 
-## 🏆 Featured Achievements
+The home page has the hero, an at-a-glance strip, capability pillars, selected work, experience, skills, achievements and a contact form. Each of the four selected projects has a case-study page at `/work/<slug>`. Every fact on the site comes from the current resume.
 
-- **NVIDIA AI NIM Hackathon Winner 2024** - Top 1% among 500+ global participants
-- **15+ Enterprise Clients Served** - Including major insurance carriers
-- **95% Average Model Accuracy** - Across multiple AI projects
-- **4+ Years Experience** - From traditional ML to cutting-edge Generative AI
+## Stack
 
-## 🛠️ Tech Stack
+- [Next.js](https://nextjs.org) 16 (App Router, statically prerendered) and React 19
+- TypeScript
+- Tailwind CSS 3.4, with the design tokens in `tailwind.config.ts` and `src/ui/tokens.ts`
+- `next/font` (Inter and Space Grotesk) and `lucide-react` icons
+- No animation library. The only motion is CSS: colour transitions, plus a gentle scroll-driven rise (12px, no fade, so text keeps full contrast) that runs only in browsers that support it and is turned off under `prefers-reduced-motion`.
+- Vitest (unit tests), `node:test` (checks on the built HTML), Playwright with axe-core (end-to-end and accessibility tests)
+- Hosted on Vercel, with `@vercel/analytics`
 
-### Frontend
-- **Next.js 14** - React framework with App Router
-- **TypeScript** - Type-safe development
-- **Tailwind CSS** - Utility-first styling
-- **Framer Motion** - Smooth animations
-- **Lucide React** - Modern icons
+## Getting started
 
-### Features
-- ⚡ **Performance Optimized** - Lighthouse score 95+
-- 📱 **Fully Responsive** - Mobile-first design
-- ♿ **Accessible** - WCAG 2.1 compliant
-- 🎨 **Modern UI/UX** - Glassmorphism design
-- 🔍 **SEO Optimized** - Meta tags and structured data
-- 📊 **Interactive Sections** - Tabbed content and animations
+You need Node.js 22 (see `engines` in `package.json`).
 
-## 🚀 Quick Start
-
-### Prerequisites
-- Node.js 18+ 
-- npm or yarn package manager
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/RahulpndtRp/portfolio-rp.git
-   cd portfolio-rp
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   # or
-   yarn install
-   ```
-
-3. **Run development server**
-   ```bash
-   npm run dev
-   # or
-   yarn dev
-   ```
-
-4. **Open in browser**
-   Navigate to [http://localhost:3000](http://localhost:3000)
-
-## 📁 Project Structure
-
+```bash
+npm install
+npm run dev        # http://localhost:3000
 ```
-src/
-├── app/                    # Next.js App Router
-│   ├── globals.css        # Global styles
-│   ├── layout.tsx         # Root layout with SEO
-│   ├── page.tsx          # Homepage
-│   ├── loading.tsx       # Loading component
-│   └── not-found.tsx     # 404 page
-├── components/            # React components
-│   ├── common/           # Header, Footer, Layout
-│   ├── sections/         # Page sections
-│   └── ui/               # Reusable UI components
-├── data/                 # Static data
-│   ├──
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build (static prerender of every route) |
+| `npm run start` | Serves the production build |
+| `npm run lint` | ESLint (`eslint-config-next`) |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Runs `test:unit`, then `test:html` |
+| `npm run test:unit` | Vitest: the content model, selectors, the contact form logic, colour contrast |
+| `npm run test:html` | `node:test` checks on the built HTML in `.next/` and a scan of `src/` for banned claims. Run `npm run build` first. |
+| `npm run test:e2e` | Playwright against `next start` on port 3300: navigation, keyboard use, the contact form (Formspree is always stubbed), no horizontal overflow, and axe. Uses the installed Google Chrome (`channel: 'chrome'`). Run `npm run build` first. |
+| `npm run check:bundle` | Adds up the gzip size of the home page's JavaScript and fails if it is over 160 KiB (a regression guard: React and Next alone are about 134 kB; `BUNDLE_BUDGET_BYTES` overrides it). Run `npm run build` first. |
+
+A full check before a merge:
+
+```bash
+npm run build && npm test && npm run lint && npm run typecheck && npm run test:e2e && npm run check:bundle
+```
+
+## Editing content
+
+All the facts live in one file, **`src/content/profile.ts`**: name, titles, summary, roles and their projects, case-study stories, metrics, diagrams, skills, awards, certifications, education, open-source repos and the capability pillars. The types are in `src/content/types.ts`. Derived views, such as the at-a-glance tiles, the core stack and the case-study order, are in `src/content/selectors.ts`.
+
+- Copy numbers and their qualifiers exactly as the resume has them. `src/content/profile.test.ts` checks every number in the copy against the resume text.
+- A project becomes a case study when it has a `caseStudySlug`, a `story` (problem, what was built, result) and a `pillar`. Its page is generated at build time, and any other `/work/*` path returns a 404.
+- `tests/content.test.mjs` makes `npm test` fail if `src/` contains banned claims (for example "Top 1%" or a phone number).
+
+## Resume
+
+The PDF is `public/resume.pdf`. The site links to it as `/Rahul_Pandey_Resume.pdf`, a rewrite in `next.config.mjs` that serves the same file. Both URLs send `Content-Disposition: attachment; filename="Rahul_Pandey_Resume.pdf"`, so the download always has that name, and old links to `/resume.pdf` keep working. To update the resume, replace `public/resume.pdf`.
+
+## Contact form
+
+The form posts JSON to Formspree (`https://formspree.io/f/xrbkgagq`, in `src/lib/contact.ts`) with `Accept: application/json`. It needs no server code and no secrets. It validates on the client and includes Formspree's `_gotcha` honeypot field. If sending fails, it keeps the message and offers a `mailto:` link with the message filled in. The e2e tests stub every Formspree request, so tests never send a real message.
+
+## Deploy
+
+Deployed on Vercel, which runs `npm run build`. The canonical origin is fixed at `https://www.rahulpandey.xyz` in `src/content/profile.ts` (`siteUrl`), so canonical links, `og:url`, the sitemap and the share images always point to the custom domain, including on preview deployments. Analytics are on only for Vercel builds; turn on Web Analytics in the Vercel dashboard.
+
+Generated at build time from the App Router file conventions: the Open Graph image, the favicon and Apple icon, `sitemap.xml`, `robots.txt` and the web manifest.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

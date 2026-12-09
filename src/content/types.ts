@@ -57,6 +57,8 @@ export interface Profile {
   title: string;
   tagline: string;
   summary: string;
+  /** The hero's one-liner: the summary's first sentence, condensed, keeping "5+ years". */
+  heroSummary: string;
   yearsOfExperience: string;
   location: string;
   email: string;

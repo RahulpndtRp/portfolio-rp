@@ -3,29 +3,30 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { CheckCircle2, CircleAlert } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import { colorTransition, focusRing } from '@/components/ui/styles';
+import { buttonClass, colorTransition, focusRing } from '@/components/ui/styles';
 import {
   mailtoFallback,
+  readHoneypot,
   submitContact,
   validateContact,
   type ContactErrors,
   type ContactField,
   type ContactInput,
 } from '@/lib/contact';
-import { cn } from '@/lib/utils';
+import { clsx } from 'clsx';
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
 const FIELDS: ContactField[] = ['name', 'email', 'message'];
-const EMPTY: Required<ContactInput> = { name: '', email: '', message: '', _gotcha: '' };
+type Values = Omit<ContactInput, '_gotcha'>;
+const EMPTY: Values = { name: '', email: '', message: '' };
 
 const fieldId = (f: ContactField) => `contact-${f}`;
 const errorId = (f: ContactField) => `contact-${f}-error`;
 
 const labelClass = 'block text-sm font-medium text-fg';
 // Field edges use line-strong: >= 3:1 against the field fill (bg) and the form card (surface), WCAG 1.4.11.
-const controlClass = cn(
+const controlClass = clsx(
   'mt-2 block w-full rounded-md border border-line-strong bg-bg px-3.5 py-2.5 text-base text-fg placeholder:text-muted/70',
   'hover:border-muted aria-[invalid=true]:border-red-400',
   colorTransition,
@@ -37,7 +38,7 @@ const controlClass = cn(
  * and offers a prefilled mailto link, so a message is never silently lost.
  */
 export function ContactForm({ email, labelledBy }: { email: string; labelledBy: string }) {
-  const [values, setValues] = useState<Required<ContactInput>>(EMPTY);
+  const [values, setValues] = useState<Values>(EMPTY);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [status, setStatus] = useState<Status>('idle');
   const fallbackLink = useRef<HTMLAnchorElement>(null);
@@ -45,12 +46,12 @@ export function ContactForm({ email, labelledBy }: { email: string; labelledBy: 
   const submitting = status === 'submitting';
 
   function onChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-    const key = e.target.name as keyof ContactInput;
+    const key = e.target.name as ContactField;
     setValues((v) => ({ ...v, [key]: e.target.value }));
     // A new message is being written: the previous thank-you no longer applies.
     if (status === 'success') setStatus('idle');
     // Validation runs on submit; editing a field clears only that field's stale error.
-    if (key !== '_gotcha' && errors[key]) {
+    if (errors[key]) {
       setErrors((prev) => {
         const next = { ...prev };
         delete next[key];
@@ -72,8 +73,11 @@ export function ContactForm({ email, labelledBy }: { email: string; labelledBy: 
       return;
     }
 
+    // The honeypot is read from the DOM, not React state: a bot that sets input values directly
+    // fires no change event, so state would still say "empty".
+    const _gotcha = readHoneypot(new FormData(e.currentTarget));
     setStatus('submitting');
-    const result = await submitContact(values);
+    const result = await submitContact({ ...values, _gotcha });
     if (result.ok) {
       setValues(EMPTY);
       setStatus('success');
@@ -150,7 +154,7 @@ export function ContactForm({ email, labelledBy }: { email: string; labelledBy: 
           onChange={onChange}
           aria-invalid={errors.message ? true : undefined}
           aria-describedby={describedBy('message')}
-          className={cn(controlClass, 'min-h-[9rem] resize-y')}
+          className={clsx(controlClass, 'min-h-[9rem] resize-y')}
         />
         {fieldError('message')}
       </div>
@@ -164,22 +168,24 @@ export function ContactForm({ email, labelledBy }: { email: string; labelledBy: 
           type="text"
           tabIndex={-1}
           autoComplete="off"
-          value={values._gotcha}
-          onChange={onChange}
+          defaultValue=""
         />
       </div>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         {/* aria-disabled, not disabled: a disabled button drops keyboard focus to <body> mid-send.
             The `if (submitting) return` guard in onSubmit blocks double submits. */}
-        <Button
+        <button
           type="submit"
-          size="lg"
           aria-disabled={submitting || undefined}
-          className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50 sm:shrink-0"
+          className={clsx(
+            buttonClass('primary', 'lg'),
+            // While sending, hover keeps the resting colour so the button does not look clickable.
+            'aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-accent sm:shrink-0',
+          )}
         >
           {submitting ? 'Sending…' : 'Send message'}
-        </Button>
+        </button>
 
         <div role="status" aria-live="polite" className="text-sm md:text-base">
           {status === 'success' ? (
@@ -196,7 +202,7 @@ export function ContactForm({ email, labelledBy }: { email: string; labelledBy: 
                 <a
                   ref={fallbackLink}
                   href={mailtoFallback(values, email)}
-                  className={cn('rounded-sm font-medium text-accent underline underline-offset-4 hover:text-accent-strong', colorTransition, focusRing)}
+                  className={clsx('rounded-sm font-medium text-accent underline underline-offset-4 hover:text-accent-strong', colorTransition, focusRing)}
                 >
                   Email me instead
                 </a>

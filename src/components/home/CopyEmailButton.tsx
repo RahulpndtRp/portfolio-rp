@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { colorTransition, focusRing } from '@/components/ui/styles';
-import { cn } from '@/lib/utils';
+import { clsx } from 'clsx';
 
 type CopyStatus = 'idle' | 'copied' | 'failed';
 
@@ -16,8 +16,15 @@ const TIMEOUT_MS = 3000;
 export function CopyEmailButton({ email }: { email: string }) {
   const [status, setStatus] = useState<CopyStatus>('idle');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const mounted = useRef(false);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimeout(timer.current);
+    };
+  }, []);
 
   async function copy() {
     let next: CopyStatus = 'failed';
@@ -37,6 +44,8 @@ export function CopyEmailButton({ email }: { email: string }) {
     } catch {
       next = 'failed';
     }
+    // Unmounted while the clipboard write was pending: set no state and start no reset timer.
+    if (!mounted.current) return;
     setStatus(next);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setStatus('idle'), RESET_MS);
@@ -50,7 +59,7 @@ export function CopyEmailButton({ email }: { email: string }) {
         type="button"
         onClick={copy}
         aria-label="Copy email address"
-        className={cn(
+        className={clsx(
           'inline-flex h-9 items-center gap-1.5 rounded-md border border-line-strong px-2.5 text-sm text-muted hover:border-accent hover:text-fg',
           colorTransition,
           focusRing,
@@ -59,7 +68,7 @@ export function CopyEmailButton({ email }: { email: string }) {
         <Icon aria-hidden="true" className="h-4 w-4" />
         Copy
       </button>
-      <span aria-live="polite" className={cn('text-sm', status === 'failed' ? 'text-red-400' : 'text-accent')}>
+      <span aria-live="polite" className={clsx('text-sm', status === 'failed' ? 'text-red-400' : 'text-accent')}>
         {STATUS_TEXT[status]}
       </span>
     </span>
