@@ -61,7 +61,7 @@ export function Resume() {
 
                     <motion.div variants={ANIMATION_VARIANTS.fadeIn}>
                         <a
-                            href="/resume.pdf"
+                            href="/Rahul_Pandey_Resume.pdf"
                             download="Rahul_Pandey_Resume.pdf"
                             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-ai-blue text-ai-dark font-semibold hover:bg-ai-purple hover:text-white transition-colors duration-200"
                         >

@@ -14,7 +14,7 @@ test('anchors resolve', () => {
   assert.deepEqual(missing, []);
 });
 test('resume link', () => {
-  assert.match(html, /href="\/resume\.pdf"/);
+  assert.match(html, /href="\/Rahul_Pandey_Resume\.pdf"/);
   assert.ok(existsSync('public/resume.pdf'));
 });
 test('canonical is custom domain', () => assert.match(html, /rel="canonical" href="https:\/\/www\.rahulpandey\.xyz\/?"/));

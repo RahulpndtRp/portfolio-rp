@@ -111,7 +111,7 @@ export function Header() {
 
                         {/* Download Resume Button */}
                         <a
-                            href="/resume.pdf"
+                            href="/Rahul_Pandey_Resume.pdf"
                             download="Rahul_Pandey_Resume.pdf"
                             className="focus:outline-none focus:ring-2 focus:ring-ai-blue focus:ring-offset-2 focus:ring-offset-ai-dark rounded-lg"
                         >
@@ -165,7 +165,7 @@ export function Header() {
                             {/* Mobile Download Button */}
                             <div className="pt-2 border-t border-ai-blue/20">
                                 <a
-                                    href="/resume.pdf"
+                                    href="/Rahul_Pandey_Resume.pdf"
                                     download="Rahul_Pandey_Resume.pdf"
                                     className="block w-full px-3 py-2"
                                 >
