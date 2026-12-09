@@ -1,5 +1,6 @@
 import type { Config } from 'tailwindcss'
 import defaultTheme from 'tailwindcss/defaultTheme'
+import { colors } from './src/ui/tokens'
 
 const config: Config = {
   content: [
@@ -9,28 +10,8 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      // "Midnight Signal" (spec §6.3a). Text pairs are checked by src/ui/contrast.test.ts.
-      colors: {
-        bg: '#0B1020',
-        surface: '#121A2E',
-        'surface-2': '#182238',
-        line: {
-          DEFAULT: '#24304D', // decorative hairlines only
-          strong: '#59668B', // control boundaries: >= 3:1 on bg and surface (WCAG 1.4.11)
-        },
-        fg: '#E6EAF2',
-        muted: '#9AA6BF',
-        accent: {
-          DEFAULT: '#22D3EE',
-          strong: '#67E8F9', // hover
-          ink: '#0B1020', // text on accent
-        },
-        'accent-2': {
-          DEFAULT: '#A5B4FC', // eyebrows, tags, timeline nodes
-          strong: '#818CF8', // large or iconographic elements only
-        },
-        award: '#FBBF24', // reserved for the two hackathon wins
-      },
+      // "Midnight Signal" (spec §6.3a), defined in src/ui/tokens.ts.
+      colors,
       fontFamily: {
         display: ['var(--font-display)', 'var(--font-inter)', ...defaultTheme.fontFamily.sans],
       },

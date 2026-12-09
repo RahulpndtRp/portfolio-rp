@@ -76,7 +76,7 @@ test('hero h1', () => {
   assert.ok(sliceById('top').includes('<h1'), 'the <h1> is not inside the id="top" hero');
 });
 test('hero facts', () => {
-  // The display title stays on the page (<title>); the hero states it as its eyebrow, "·"-separated (v2 §5).
+  // The display title stays on the page (§6.4 renamed <title>); the hero states it as its eyebrow, "·"-separated (v2 §5).
   assert.ok(html.includes('Data Scientist — Generative &amp; Agentic AI'), 'missing: the display title');
   const hero = sliceById('top');
   const eyebrow = hero.match(/<p[^>]*uppercase[^>]*>([^<]*)<\/p>/);
@@ -720,3 +720,81 @@ test('framer-motion is not a dependency', () => {
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
   assert.ok(!('framer-motion' in { ...pkg.dependencies, ...pkg.devDependencies }), 'framer-motion is still in package.json');
 });
+
+// --- Phase 2 SEO and sharing (Task 8, spec §6.4) ---
+const SITE = 'https://www.rahulpandey.xyz';
+const readBuiltBody = (name) => {
+  const file = `.next/server/app/${name}.body`;
+  assert.ok(existsSync(file), `${file} not found: run npm run build first`);
+  return readFileSync(file, 'utf8');
+};
+const metaContent = (page, attr, key) => {
+  const tag = (page.match(/<meta\s[^>]*>/g) || []).find(t => t.includes(`${attr}="${key}"`));
+  return tag && (tag.match(/content="([^"]*)"/) || [])[1];
+};
+test('og image meta', () => {
+  assert.match(html, /property="og:image"/, 'no og:image');
+  assert.equal(metaContent(html, 'name', 'twitter:card'), 'summary_large_image', 'twitter:card is not summary_large_image');
+  assert.match(metaContent(html, 'property', 'og:image') || '', /\/opengraph-image(\?|$)/, 'og:image is not the generated /opengraph-image');
+  assert.equal(metaContent(html, 'property', 'og:image:width'), '1200');
+  assert.equal(metaContent(html, 'property', 'og:image:height'), '630');
+  assert.ok(metaContent(html, 'name', 'twitter:image'), 'no twitter:image');
+  assert.equal(metaContent(html, 'property', 'og:url'), SITE, 'og:url is not the custom domain');
+});
+test('home title and description (spec §6.4)', () => {
+  assert.match(html, /<title>Rahul Pandey — Data Scientist, Generative &amp; Agentic AI<\/title>/);
+  assert.match(metaContent(html, 'name', 'description') || '', /^Data Scientist with 5\+ years of experience/);
+});
+test('sitemap', () => {
+  const xml = readBuiltBody('sitemap.xml');
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  assert.equal(locs.length, 5, `expected 5 <loc>, found ${locs.length}`);
+  for (const loc of locs) assert.ok(loc.startsWith(SITE), `${loc} is not on ${SITE}`);
+  for (const { slug } of CASE_STUDIES) assert.ok(locs.includes(`${SITE}/work/${slug}`), `sitemap misses /work/${slug}`);
+  assert.equal((xml.match(/<lastmod>/g) || []).length, 5, 'every entry needs a <lastmod>');
+});
+test('robots', () => {
+  const txt = readBuiltBody('robots.txt');
+  assert.ok(txt.includes(`Sitemap: ${SITE}/sitemap.xml`), 'no Sitemap line');
+  assert.match(txt, /User-Agent: \*\nAllow: \//, 'robots does not allow all');
+});
+test('manifest', () => {
+  const m = JSON.parse(readBuiltBody('manifest.webmanifest'));
+  assert.equal(m.short_name, 'Rahul Pandey');
+  assert.equal(m.theme_color, '#0B1020');
+  assert.equal(m.background_color, '#0B1020');
+  assert.ok(m.icons?.length >= 2, 'manifest lists no generated icons');
+});
+test('jsonld', () => {
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  assert.equal(blocks.length, 1, 'expected one JSON-LD block');
+  const ld = JSON.parse(blocks[0]);
+  assert.equal(ld['@type'], 'Person');
+  assert.equal(ld.jobTitle, 'Data Scientist');
+  assert.equal(ld.url, SITE);
+  assert.ok(!('telephone' in ld) && !blocks[0].includes('telephone'), 'telephone in JSON-LD');
+});
+test('single generated favicon', () => {
+  assert.ok(!existsSync('src/app/favicon.ico'), 'src/app/favicon.ico still present beside icon.tsx');
+  assert.ok(existsSync('src/app/icon.tsx') && existsSync('src/app/apple-icon.tsx'), 'icon.tsx / apple-icon.tsx missing');
+  const icons = html.match(/<link rel="icon"[^>]*>/g) || [];
+  assert.equal(icons.length, 1, `expected one <link rel="icon">, found ${icons.length}`);
+  assert.match(icons[0], /href="\/icon(\?|")/, 'the icon link is not the generated /icon');
+  assert.match(html, /<link rel="apple-touch-icon" href="\/apple-icon(\?|")/, 'no generated apple-touch-icon');
+});
+test('vercel analytics wired', () => {
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+  assert.ok('@vercel/analytics' in pkg.dependencies, '@vercel/analytics is not a dependency');
+  assert.match(readFileSync('src/app/layout.tsx', 'utf8'), /from '@vercel\/analytics\/next'/);
+});
+for (const { slug, name } of CASE_STUDIES) {
+  test(`case study metadata: ${slug}`, () => {
+    const page = readBuiltPage(`/work/${slug}`);
+    assert.match(page, /<title>[^<]*<\/title>/);
+    assert.ok(page.match(/<title>([^<]*)<\/title>/)[1].includes(name), `<title> does not contain ${name}`);
+    assert.match(page, new RegExp(`rel="canonical" href="${SITE.replace(/\./g, '\\.')}/work/${slug}"`), 'canonical is not the custom domain');
+    assert.equal(metaContent(page, 'property', 'og:url'), `${SITE}/work/${slug}`, 'og:url is not the custom domain');
+    assert.match(page, /property="og:image"/, 'no og:image');
+    assert.equal(metaContent(page, 'name', 'twitter:card'), 'summary_large_image');
+  });
+}
