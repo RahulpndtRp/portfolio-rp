@@ -1,0 +1,115 @@
+Rahul Pandey
+Data Scientist
+Generative AI · Agentic AI · RAG · LLMs · MLOps
+pyrahulpndt@gmail.com · [phone omitted] · linkedin.com/in/rp-rahulpandey · rahulpandey.xyz · github.com/RahulpndtRp
+Professional Summary
+Data Scientist with 5+ years of experience building Generative AI, Agentic AI and RAG systems, with strong foundations
+in Machine Learning, Deep Learning, Advanced NLP, LLMs, PyTorch, TensorFlow, AWS, SageMaker, Azure and MLOps.
+Winner of the NVIDIA AI NIM Hackathon at the NVIDIA AI Summit 2024, showcasing innovative problem-solving and
+technical expertise.
+Work Experience
+Accenture — AI/ML Computational Science Senior Analyst May 2024 – Present
+Agentic AI Platform for Legacy Modernization & Workflow Intelligence
+Product Overview: Agentic AI platform designed to accelerate legacy insurance application modernization by reverse
+engineering enterprise systems, extracting workflow intelligence, and enabling contextual business logic analysis through
+autonomous AI agents.
+Responsibilities:
+• Developed AWS-hosted full-stack agentic AI platform using React, Python, LangChain, Google ADK, and Amazon Bedrock
+(Claude/OpenAI/Self-Hosted models).
+• Built autonomous AI agents to analyze and process 500K+ lines of VB6 code, logs, stored procedures, and enterprise database
+interactions.
+• Engineered automated pipelines generating 50K+ workflow mappings and dependency relationships across 1000+
+application components and database entities.
+• Implemented frontend-to-backend workflow tracing and table-level impact analysis for legacy modernization and business
+logic discovery.
+• Designed Aurora PostgreSQL-based structured knowledge systems enabling intelligent querying, contextual analysis, and
+workflow exploration.
+• Enabled engineering teams to accelerate modernization and forward engineering efforts by reducing manual dependency
+analysis effort by ~70%.
+• Built scalable streaming-based conversational interfaces and multi-agent orchestration workflows supporting real-time
+reasoning and enterprise tool integrations.
+• Developed CI/CD pipelines using Jenkins for automated deployment, workflow validation, and cloud-based platform
+operations on AWS infrastructure, with LLM evaluation (curated test sets, LLM-as-a-judge scoring and regression checks
+before releases).
+DevOps Self-Healing AI System
+Product Overview: Agentic DevOps automation framework that enables autonomous incident detection, root cause analysis
+(RCA), and intelligent remediation through a layered, multi-agent architecture.
+Responsibilities:
+• Developed LLM-driven incident classifiers to parse real-time logs and metrics from Splunk and Prometheus, enabling
+intelligent alert generation.
+• Engineered graph-based RCA agents using service dependency mapping and historical anomaly trends for proactive fault
+prediction.
+• Built multi-agent orchestration pipelines using LangGraph and Google ADK to coordinate alert parsing, severity analysis, and
+remediation via Ansible, enabling faster incident triage and root-cause identification and reducing manual intervention for
+routine remediations.
+• Implemented human-in-the-loop (HITL) workflows with Slack and ServiceNow integrations to validate and approve sensitive
+infrastructure changes.
+• Designed a Retrieval-Augmented Generation (RAG) system that leverages internal knowledge bases and FAISS-vectorized
+incident history to suggest resolution steps based on past occurrences.
+• Created a system-level brainmap capturing end-to-end agent workflows, signal routing, inter-agent dependencies, and HITL
+checkpoints to guide scalable implementation.
+Avatar-Based Conversational Advisor
+Product Overview: Avatar-based advisor that answers user queries in real time
+Responsibilities:
+• Developed a 95% accurate (on an internal evaluation set) avatar-based chatbot using NVIDIA Omniverse, ASR, and TTS for
+real-time responses.
+• Enhanced conversation flow by 30% through RAG and MemGPT integration.
+• Deployed NVIDIA ACE, RIVA ASR, and TTS for lifelike voice outputs, increasing user satisfaction by 30%.
+• Improved security and conversation accuracy using NVIDIA NeMo Guardrails, reducing error rates by 15%.
+• Leveraged NVIDIA NeMo and NIM for fine-tuning Llama, achieving 98% language generation accuracy on an internal
+evaluation set for targeted cases.
+• Optimized VectorDB for 10x faster data retrieval in dynamic chats.
+• Reduced latency by 20% using FastAPI for backend communication.
+• Dockerized and deployed on Azure App Services, boosting scalability by 40%.
+TO THE NEW — Software Engineer - Data Scientist September 2021 – April 2024
+Automatic Filling of Applications and SmartOffice
+Product Overview: The objective of the project was to leverage AI for automatically filling data into PDFs for 150+ insurance
+carriers, ensuring maximum accuracy in filling the form fields.
+Responsibilities:
+• Built an AI solution for auto-filling PDFs for 150+ insurance carriers with 95% accuracy.
+• Deployed a custom DistilBERT model for label prediction, achieving 98% accuracy.
+• Applied rule-based Section Mapping to improve data accuracy in PDFs.
+• Mapped web form data to PDF fields with 95% accuracy.
+• Integrated AWS SageMaker for real-time deployment and auto-retraining of models.
+Video Ready Revamp
+Product Overview: Video Ready is an internal product of TO THE NEW for OTT platforms.
+Responsibilities:
+• Built the recommendation engine for the VideoReady tool.
+• Utilized multiple algorithms like LightFM, SVD, TF-IDF, scikit-surprise for building content-based, collaborative and hybrid
+filtering models.
+• Built dashboards tracking multiple accuracy metrics to evaluate models.
+• Curated data from multiple sources and engineered features for model input.
+• Provided multiple on-demand recommendation rails.
+Tata Play OTT Support POD
+Product Overview: Tata Play is an internal account at TO THE NEW, aimed at resolving user queries through a support system
+built on Freshservice, where agents address tickets as they arise.
+Responsibilities:
+• Built a custom BERT model with few-shot learning to classify tickets, achieving 95% accuracy.
+• Created a generic script robust to data changes and containerized the whole solution using Docker and FastAPI.
+Technical Skills
+Generative AI: Retrieval-Augmented Generation (RAG), LlamaIndex, LangGraph, Fine-Tuning, LoRA, QLoRA,
+Parameter-Efficient Fine-Tuning (PEFT), SFT, LLMOps, LLM Evaluation
+LLMs: Anthropic Claude, Llama, OpenAI, ChatGPT, Gemini, Mistral AI, Hugging Face
+Agentic AI: LangChain, Google ADK, LangGraph, AutoGen, PydanticAI, CrewAI
+Machine Learning: Regression, Classification, Clustering, Ensemble learning, XGBoost, Random forest, Data Modeling,
+Forecasting, Predictive Analysis, Statistical Analysis, Probability Theory, Hypothesis Testing, ANOVA Testing
+Deep Learning: Natural language processing, Recurrent Neural Network, LSTM, Transformers, BERT, Convolutional Neural
+Network, Sentiment Analysis, Automatic Speech Recognition (ASR), Text-to-Speech (TTS)
+NVIDIA Tech: NemoClaw, Omniverse, MetaHuman, Avatar, NIMs, NeMo, RIVA, ACE Agent, Guardrails
+ML & DL Tools: NumPy, TensorFlow, PyTorch, Scikit-learn, Pandas, PySpark, NLTK, MLRun
+IDE/Build Tools: Git, Docker, CI/CD, Kubernetes, Jupyter Notebook, JupyterLab, VS Code, Jenkins, SonarQube
+Cloud Services: AWS, Azure, GCP, SageMaker, Databricks
+Database: Postgres, Vector DB, GraphDB, Milvus, Qdrant, Pinecone, MySQL, MongoDB
+Programming Languages/Frameworks: Python, FastAPI, Flask, REST API
+Academic Qualification
+B.Tech. in Computer Science and Engineering IMS Engineering College
+Achievements & Certifications
+August 2017 – July 2021
+• Winner of NVIDIA AI NIM Hackathon at NVIDIA AI Summit 2024.
+• Winner of India GSI Open Hackathon 2025.
+• Claude Certified Architect – Foundations Certification
+• Databricks Certified Machine Learning Associate
+• Introduction to TensorFlow for Artificial Intelligence, Machine Learning, and Deep Learning
+• Convolutional Neural Networks in TensorFlow
+• Statistics & Mathematics for Data Science & Data Analytics
+• NLP-Natural Language Processing with Python
