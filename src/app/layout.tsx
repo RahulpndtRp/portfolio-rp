@@ -2,6 +2,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
+import { Header } from '@/components/site/Header';
+import { Footer } from '@/components/site/Footer';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -82,7 +84,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0F0F23',
+  themeColor: '#0B0D12',
 };
 
 // JSON-LD structured data (facts from the current resume only)
@@ -150,7 +152,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`scroll-smooth ${inter.variable}`}>
+    <html lang="en" className={`scroll-smooth motion-reduce:scroll-auto ${inter.variable}`}>
       <head>
         {/* Favicon */}
         <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -161,18 +163,18 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className={`${inter.className} antialiased`}>
-        {/* Skip to main content for accessibility */}
+      <body id="top" className={inter.className}>
+        {/* Skip link: must stay the first focusable element in <body> */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-ai-blue text-white px-4 py-2 rounded-md z-50"
+          className="sr-only rounded-md bg-accent text-sm font-medium text-accent-ink focus:not-sr-only focus:fixed focus:px-4 focus:py-2 focus:left-4 focus:top-3 focus:z-50 focus-visible:[outline-style:solid] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Skip to main content
         </a>
 
-        <main id="main-content">
-          {children}
-        </main>
+        <Header />
+        <main id="main-content">{children}</main>
+        <Footer />
       </body>
     </html>
   );

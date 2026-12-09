@@ -9,12 +9,25 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Legacy palette, still used by the pre-redesign sections; removed in Task 9.
         ai: {
           blue: '#00D4FF',
           purple: '#6366F1',
           dark: '#0F0F23',
           gray: '#1A1A2E'
-        }
+        },
+        // Phase 2 design tokens.
+        bg: '#0B0D12',
+        surface: '#12151C',
+        'surface-2': '#181C25',
+        line: '#232836',
+        fg: '#E8EAF0',
+        muted: '#9AA3B2',
+        accent: {
+          DEFAULT: '#22D3EE',
+          strong: '#67E8F9',
+          ink: '#0B0D12',
+        },
       },
       animation: {
         'float': 'float 6s ease-in-out infinite',

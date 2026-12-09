@@ -16,32 +16,6 @@ export const SITE_CONFIG = {
     }
 };
 
-export const NAV_ITEMS = [
-    { label: 'Home', href: '#home' },
-    { label: 'About', href: '#about' },
-    { label: 'Projects', href: '#projects' },
-    { label: 'Contact', href: '#contact' },
-    { label: 'Resume', href: '#resume' }
-];
-
-export const SOCIAL_LINKS = [
-    {
-        name: 'GitHub',
-        url: SITE_CONFIG.links.github,
-        icon: 'Github'
-    },
-    {
-        name: 'LinkedIn',
-        url: SITE_CONFIG.links.linkedin,
-        icon: 'Linkedin'
-    },
-    {
-        name: 'Email',
-        url: `mailto:${SITE_CONFIG.links.email}`,
-        icon: 'Mail'
-    }
-];
-
 export const ANIMATION_VARIANTS = {
     fadeIn: {
         hidden: { opacity: 0, y: 20 },

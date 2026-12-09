@@ -1,6 +1,5 @@
 // src/app/not-found.tsx
 import React from 'react';
-import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 
 export default function NotFound() {
@@ -12,11 +11,9 @@ export default function NotFound() {
                 <p className="text-gray-400 mb-8 max-w-md mx-auto">
                     Sorry, the page you are looking for doesn&apos;t exist or has been moved.
                 </p>
-                <Link href="/">
-                    <Button size="lg">
-                        Return Home
-                    </Button>
-                </Link>
+                <Button href="/" size="lg">
+                    Return Home
+                </Button>
             </div>
         </div>
     );
