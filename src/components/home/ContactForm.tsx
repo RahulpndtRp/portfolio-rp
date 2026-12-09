@@ -25,10 +25,10 @@ const fieldId = (f: ContactField) => `contact-${f}`;
 const errorId = (f: ContactField) => `contact-${f}-error`;
 
 const labelClass = 'block text-sm font-medium text-fg';
-// Field edges use line-strong: >= 3:1 against the field fill (bg) and the form card (surface), WCAG 1.4.11.
+// Field edges use line-strong: >= 3:1 against the field fill (bg) and the glass tile around it, WCAG 1.4.11.
 const controlClass = clsx(
-  'mt-2 block w-full rounded-md border border-line-strong bg-bg px-3.5 py-2.5 text-base text-fg placeholder:text-muted/70',
-  'hover:border-muted aria-[invalid=true]:border-red-400',
+  'mt-2 block w-full rounded-2xl border border-line-strong bg-bg px-4 py-3 text-base text-fg placeholder:text-muted/70',
+  'hover:border-muted aria-[invalid=true]:border-red-300',
   colorTransition,
   focusRing,
 );
@@ -91,7 +91,7 @@ export function ContactForm({ email, labelledBy }: { email: string; labelledBy: 
   const describedBy = (f: ContactField) => (errors[f] ? errorId(f) : undefined);
   const fieldError = (f: ContactField) =>
     errors[f] ? (
-      <p id={errorId(f)} className="mt-2 text-sm text-red-400">
+      <p id={errorId(f)} className="mt-2 text-sm text-red-300">
         {errors[f]}
       </p>
     ) : null;
@@ -180,8 +180,8 @@ export function ContactForm({ email, labelledBy }: { email: string; labelledBy: 
           aria-disabled={submitting || undefined}
           className={clsx(
             buttonClass('primary', 'lg'),
-            // While sending, hover keeps the resting colour so the button does not look clickable.
-            'aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-accent sm:shrink-0',
+            // While sending, hover keeps the resting look so the button does not look clickable.
+            'aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:brightness-100 sm:shrink-0',
           )}
         >
           {submitting ? 'Sending…' : 'Send message'}
@@ -196,7 +196,7 @@ export function ContactForm({ email, labelledBy }: { email: string; labelledBy: 
           ) : null}
           {status === 'error' ? (
             <p className="flex items-start gap-2 text-fg">
-              <CircleAlert aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
+              <CircleAlert aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-red-300" />
               <span>
                 Message not sent.{' '}
                 <a

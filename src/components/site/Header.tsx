@@ -1,28 +1,25 @@
 import Link from 'next/link';
-import { Download, Mail } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { profile } from '@/content/profile';
-import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { colorTransition, focusRing } from '@/components/ui/styles';
 import { cn } from '@/lib/utils';
 import { ActiveSectionNav } from './ActiveSectionNav';
 import { MobileNav } from './MobileNav';
-import { navHref } from './nav';
 
 /**
- * Sticky header (spec v2 §5). Contact and Download Resume are one tap away on every
- * viewport: below lg as a mail icon button and a "Resume" button (accessible name
- * "Download Resume"), from lg as text buttons beside the nav. The contact control is
- * named "Contact me" so it never shares a name with the nav's "Contact" link.
+ * Sticky header (v3): name · Work · Experience · Contact · Résumé pill. Below lg the nav moves into the
+ * menu, so the bar holds the name, the résumé pill and the menu button. The pill's accessible name is
+ * "Download résumé"; it downloads the PDF under its resume file name.
  */
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-line bg-bg/95">
-      <Container className="flex h-full items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-bg/80 backdrop-blur-md">
+      <Container wide className="flex h-16 items-center justify-between gap-2 lg:grid lg:h-[72px] lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
         <Link
           href="/#top"
           className={cn(
-            '-mx-1.5 shrink-0 justify-self-start rounded-sm px-1.5 py-1 font-display text-base font-semibold tracking-tight text-fg hover:text-accent sm:text-lg',
+            '-mx-1.5 shrink-0 justify-self-start rounded-full px-1.5 py-1 font-display text-base font-bold tracking-tight text-fg hover:text-accent sm:text-lg',
             colorTransition,
             focusRing,
           )}
@@ -32,28 +29,19 @@ export function Header() {
 
         <ActiveSectionNav className="hidden lg:block" />
 
-        <div className="flex items-center gap-1.5 justify-self-end sm:gap-2">
-          <Link
-            href={navHref('contact')}
-            aria-label="Contact me"
+        <div className="flex items-center gap-2 justify-self-end">
+          <a
+            href={profile.resumeUrl}
+            download={profile.resumeFileName}
             className={cn(
-              'inline-flex h-11 w-11 items-center justify-center rounded-md border border-line-strong text-fg hover:border-accent lg:hidden',
+              'inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 text-sm font-bold text-accent-ink hover:bg-accent-strong sm:px-5 sm:text-[15px]',
               colorTransition,
               focusRing,
             )}
           >
-            <Mail aria-hidden="true" className="h-5 w-5" />
-          </Link>
-          <Button href={navHref('contact')} variant="secondary" className="hidden whitespace-nowrap lg:inline-flex">
-            Contact me
-          </Button>
-          <Button href={profile.resumeUrl} download={profile.resumeFileName} className="h-11 whitespace-nowrap px-3 sm:px-4 lg:h-10">
-            <Download aria-hidden="true" className="h-4 w-4" />
-            <span>
-              {/* not-sr-only resets white-space to normal, so restore nowrap or "Download" wraps at lg. */}
-              <span className="sr-only lg:not-sr-only lg:whitespace-nowrap">Download </span>Resume
-            </span>
-          </Button>
+            <span className="sr-only">Download </span>Résumé
+            <ArrowDown aria-hidden="true" className="h-4 w-4" strokeWidth={2.5} />
+          </a>
           <MobileNav />
         </div>
       </Container>

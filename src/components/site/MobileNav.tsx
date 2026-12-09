@@ -6,15 +6,14 @@ import Link from 'next/link';
 import { clsx } from 'clsx';
 import { Container } from '@/components/ui/Container';
 import { colorTransition, focusRing } from '@/components/ui/styles';
-import { NAV_ITEMS, navHref } from './nav';
+import { NAV_ITEMS } from './nav';
 
 const PANEL_ID = 'mobile-nav';
 
 /**
  * Menu toggle and drop-down panel for < lg. The panel is positioned against the
  * sticky <header>, so this component must not sit inside another positioned element.
- * It lists only the nav sections; Download Resume stays a header button and is
- * never repeated here. The header's mail button is "Contact me", distinct from "Contact".
+ * It lists only the nav links; the résumé stays a header pill and is never repeated here.
  */
 export function MobileNav() {
   const [open, setOpen] = useState(false);
@@ -42,7 +41,7 @@ export function MobileNav() {
         aria-label="Menu"
         onClick={() => setOpen((value) => !value)}
         className={clsx(
-          'inline-flex h-11 w-11 items-center justify-center rounded-md border border-line-strong text-fg hover:border-accent',
+          'inline-flex h-11 w-11 items-center justify-center rounded-full border border-line-strong bg-white/[0.06] text-fg hover:border-accent',
           colorTransition,
           focusRing,
         )}
@@ -50,17 +49,17 @@ export function MobileNav() {
         {open ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
       </button>
 
-      <div id={PANEL_ID} hidden={!open} className="absolute inset-x-0 top-full border-b border-line bg-bg">
-        <Container>
+      <div id={PANEL_ID} hidden={!open} className="absolute inset-x-0 top-full border-b border-white/10 bg-bg">
+        <Container wide>
           <nav aria-label="Sections">
             <ul role="list" className="flex flex-col py-3">
               {NAV_ITEMS.map((item) => (
-                <li key={item.id}>
+                <li key={item.href}>
                   <Link
-                    href={navHref(item.id)}
+                    href={item.href}
                     onClick={() => setOpen(false)}
                     className={clsx(
-                      'block rounded-md py-3 text-base text-fg hover:text-accent',
+                      'block rounded-full px-2 py-3 text-lg font-semibold text-fg hover:text-accent',
                       colorTransition,
                       focusRing,
                     )}

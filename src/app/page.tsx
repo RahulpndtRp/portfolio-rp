@@ -1,24 +1,19 @@
-// src/app/page.tsx
+// src/app/page.tsx — v3 "Aurora bento": one grid of tiles, little text; detail lives on /experience and /work/*.
+import { Container } from '@/components/ui/Container';
 import { Hero } from '@/components/home/Hero';
-import { AtAGlance } from '@/components/home/AtAGlance';
-import { Capabilities } from '@/components/home/Capabilities';
-import { SelectedWork } from '@/components/home/SelectedWork';
-import { Experience } from '@/components/home/Experience';
-import { Skills } from '@/components/home/Skills';
-import { Achievements } from '@/components/home/Achievements';
+import { Numbers } from '@/components/home/Numbers';
+import { Expertise } from '@/components/home/Expertise';
+import { Proof } from '@/components/home/Proof';
 import { Contact } from '@/components/home/Contact';
 
 export default function HomePage() {
   return (
-    <>
+    <Container wide className="space-y-4 pt-4 md:pt-6">
       <Hero />
-      <AtAGlance />
-      <Capabilities />
-      <SelectedWork />
-      <Experience />
-      <Skills />
-      <Achievements />
+      <Numbers />
+      <Expertise />
+      <Proof />
       <Contact />
-    </>
+    </Container>
   );
 }

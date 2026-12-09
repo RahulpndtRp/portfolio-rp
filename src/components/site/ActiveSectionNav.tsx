@@ -2,24 +2,26 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { clsx } from 'clsx';
 import { colorTransition, focusRing } from '@/components/ui/styles';
-import { NAV_ITEMS, navHref, type SectionId } from './nav';
+import { NAV_ITEMS, type SectionId } from './nav';
 
 /** Fine thresholds, so the visible height of a tall section is re-measured as it scrolls through the band. */
 const THRESHOLDS = Array.from({ length: 101 }, (_, i) => i / 100);
 
 /**
- * Desktop primary nav. Marks the section that fills most of the upper part of the viewport with
- * aria-current="true" (IntersectionObserver; no scroll listeners). On a tie the later section wins,
- * so the item moves on as soon as the next section takes over the reading band.
+ * Desktop primary nav. A page link (Experience) is aria-current="page" on its own route. On the home page,
+ * the section that fills most of the upper part of the viewport marks its link aria-current="true"
+ * (IntersectionObserver; no scroll listeners). On a tie the later section wins.
  */
 export function ActiveSectionNav({ className }: { className?: string }) {
+  const pathname = usePathname();
   const [active, setActive] = useState<SectionId | null>(null);
 
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const targets = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
+    if (pathname !== '/' || typeof IntersectionObserver === 'undefined') return;
+    const targets = NAV_ITEMS.flatMap((item) => (item.section ? [document.getElementById(item.section)] : [])).filter(
       (el): el is HTMLElement => el !== null,
     );
     if (targets.length === 0) return;
@@ -46,32 +48,38 @@ export function ActiveSectionNav({ className }: { className?: string }) {
         }
         setActive(best);
       },
-      // A band just below the 64px header, covering the top ~40% of the viewport.
+      // A band just below the header, covering the top ~40% of the viewport.
       { rootMargin: '-80px 0px -60% 0px', threshold: THRESHOLDS },
     );
     targets.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      observer.disconnect();
+      setActive(null);
+    };
+  }, [pathname]);
 
   return (
     <nav aria-label="Primary" className={className}>
       <ul role="list" className="flex items-center gap-1">
-        {NAV_ITEMS.map((item) => (
-          <li key={item.id}>
-            <Link
-              href={navHref(item.id)}
-              aria-current={active === item.id ? 'true' : undefined}
-              className={clsx(
-                // Active section: fg text plus a 2px accent underline, driven by aria-current.
-                'rounded-md px-3 py-2 text-sm text-muted decoration-accent decoration-2 underline-offset-[10px] hover:text-fg aria-[current=true]:text-fg aria-[current=true]:underline',
-                colorTransition,
-                focusRing,
-              )}
-            >
-              {item.label}
-            </Link>
-          </li>
-        ))}
+        {NAV_ITEMS.map((item) => {
+          const current = item.section ? (active === item.section ? 'true' : undefined) : pathname === item.href ? 'page' : undefined;
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={current}
+                className={clsx(
+                  // Current: fg text plus a 2px pink underline, driven by aria-current.
+                  'rounded-full px-3.5 py-2 text-[15px] text-muted decoration-accent decoration-2 underline-offset-[10px] hover:text-fg aria-[current]:text-fg aria-[current]:underline',
+                  colorTransition,
+                  focusRing,
+                )}
+              >
+                {item.label}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );
