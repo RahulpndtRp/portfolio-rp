@@ -99,7 +99,6 @@ export const projects: Project[] = [
         technologies: ['Streamlit', 'OpenAI GPT-4', 'FAISS', 'Python'],
         category: 'RAG Pipeline',
         githubUrl: 'https://github.com/RahulpndtRp/mem-rp',
-        liveUrl: 'https://memlite.streamlit.app',
         featured: false
     },
     {

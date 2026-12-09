@@ -37,7 +37,7 @@ export function Hero() {
         { icon: Code, text: '5+ Years Experience', color: 'text-ai-purple' },
         { icon: Trophy, text: 'NVIDIA AI NIM Hackathon Winner 2024', color: 'text-yellow-400' },
         { icon: Trophy, text: 'India GSI Open Hackathon Winner 2025', color: 'text-ai-blue' },
-        { icon: Award, text: 'Claude Certified Architect', color: 'text-green-400' }
+        { icon: Award, text: 'Claude Certified Architect – Foundations', color: 'text-green-400' }
     ];
 
     return (
