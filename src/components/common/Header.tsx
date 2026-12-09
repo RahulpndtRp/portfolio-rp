@@ -113,8 +113,6 @@ export function Header() {
                         <a
                             href="/resume.pdf"
                             download="Rahul_Pandey_Resume.pdf"
-                            target="_blank"
-                            rel="noopener noreferrer"
                             className="focus:outline-none focus:ring-2 focus:ring-ai-blue focus:ring-offset-2 focus:ring-offset-ai-dark rounded-lg"
                         >
                             <Button
@@ -169,8 +167,6 @@ export function Header() {
                                 <a
                                     href="/resume.pdf"
                                     download="Rahul_Pandey_Resume.pdf"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
                                     className="block w-full px-3 py-2"
                                 >
                                     <Button

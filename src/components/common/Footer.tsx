@@ -61,7 +61,7 @@ export function Footer() {
                             <li><a href="#contact" className="text-gray-400 hover:text-ai-blue transition-colors duration-200 flex items-center gap-2">
                                 <span className="w-1 h-1 bg-ai-blue rounded-full"></span>Contact
                             </a></li>
-                            <li><a href="/resume.pdf" download className="text-gray-400 hover:text-ai-blue transition-colors duration-200 flex items-center gap-2">
+                            <li><a href="/resume.pdf" download="Rahul_Pandey_Resume.pdf" className="text-gray-400 hover:text-ai-blue transition-colors duration-200 flex items-center gap-2">
                                 <span className="w-1 h-1 bg-ai-blue rounded-full"></span>Download Resume
                             </a></li>
                         </ul>
