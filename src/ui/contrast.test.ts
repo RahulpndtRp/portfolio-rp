@@ -51,6 +51,11 @@ describe('v2 theme tokens meet WCAG AA (4.5:1) for text', () => {
     expect(contrastRatio(token(fg), token(bg))).toBeGreaterThanOrEqual(4.5);
   });
 
+  // Non-text contrast: control boundaries (secondary buttons, icon buttons) need 3:1.
+  it.each([['line-strong', 'bg'], ['line-strong', 'surface']])('%s on %s is at least 3:1 (WCAG 1.4.11)', (fg, bg) => {
+    expect(contrastRatio(token(fg), token(bg))).toBeGreaterThanOrEqual(3);
+  });
+
   it('uses the Midnight Signal values', () => {
     expect(token('bg').toUpperCase()).toBe('#0B1020');
     expect(token('accent').toUpperCase()).toBe('#22D3EE');

@@ -327,12 +327,15 @@ test('reveal is progressive', () => {
   assert.ok(!sliceById('top').includes('reveal'), 'the hero uses .reveal');
 });
 test('section eyebrows', () => {
-  for (const [id, eyebrow] of [['experience', 'EXPERIENCE'], ['work', 'SELECTED WORK'], ['skills', 'SKILLS'],
-    ['achievements', 'RECOGNITION'], ['contact', 'CONTACT']]) {
+  for (const [id, eyebrow] of [['experience', 'CAREER'], ['work', 'CASE STUDIES'], ['skills', 'TOOLKIT'],
+    ['achievements', 'RECOGNITION'], ['contact', 'GET IN TOUCH']]) {
     const s = sliceById(id);
     // Eyebrows are written in sentence case and uppercased in CSS (screen readers then read words, not letters).
     const p = s.match(/<p[^>]*uppercase[^>]*>([^<]*)<\/p>/);
     assert.ok(p && p[1].toUpperCase() === eyebrow, `#${id} lacks the eyebrow ${eyebrow}`);
+    // An eyebrow must add information, not repeat the title (screen readers hear both).
+    const h2 = s.match(/<h2[^>]*>([^<]*)<\/h2>/);
+    assert.ok(h2 && h2[1].toUpperCase() !== eyebrow, `#${id} eyebrow repeats its title`);
     assert.match(s, /<h2[^>]*font-display/, `#${id} h2 not in font-display`);
   }
   assert.match(html.match(/<section[^>]*\sid="achievements"[^>]*>/)[0], /bg-surface/, '#achievements is not raised');

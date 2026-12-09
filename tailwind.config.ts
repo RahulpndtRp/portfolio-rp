@@ -19,7 +19,7 @@ const config: Config = {
         'surface-2': '#182238',
         line: {
           DEFAULT: '#24304D', // decorative hairlines only
-          strong: '#2E3B5C', // borders that must read (secondary buttons, dividers)
+          strong: '#59668B', // control boundaries: >= 3:1 on bg and surface (WCAG 1.4.11)
         },
         fg: '#E6EAF2',
         muted: '#9AA6BF',
