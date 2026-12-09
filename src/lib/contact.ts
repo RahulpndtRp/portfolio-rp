@@ -25,14 +25,14 @@ export function validateContact(input: ContactInput): ContactErrors {
   const message = input.message.trim();
 
   if (!name) errors.name = 'Please enter your name.';
-  else if (name.length > NAME_MAX) errors.name = `Please keep your name under ${NAME_MAX + 1} characters.`;
+  else if (name.length > NAME_MAX) errors.name = `Please use at most ${NAME_MAX} characters for your name.`;
 
   if (!email) errors.email = 'Please enter your email address.';
   else if (!EMAIL_PATTERN.test(email)) errors.email = 'Please enter a valid email address, like name@example.com.';
 
   if (!message) errors.message = 'Please enter a message.';
-  else if (message.length < MESSAGE_MIN) errors.message = `Please write at least ${MESSAGE_MIN} characters.`;
-  else if (message.length > MESSAGE_MAX) errors.message = `Please keep your message under ${MESSAGE_MAX + 1} characters.`;
+  else if (message.length < MESSAGE_MIN) errors.message = `Please use at least ${MESSAGE_MIN} characters for your message.`;
+  else if (message.length > MESSAGE_MAX) errors.message = `Please use at most ${MESSAGE_MAX} characters for your message.`;
 
   return errors;
 }

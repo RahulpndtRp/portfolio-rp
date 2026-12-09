@@ -240,7 +240,9 @@ test('contact section', () => {
   for (const f of ['name', 'email', 'message']) {
     assert.ok(s.includes(`for="contact-${f}"`) && s.includes(`id="contact-${f}"`), `label/input pair missing for ${f}`);
   }
-  assert.ok(/aria-live="polite"/.test(s), 'no aria-live="polite" status region');
+  const status = s.match(/<form[\s\S]*?<div[^>]*role="status"[^>]*>/);
+  assert.ok(status, 'no role="status" region inside the contact form');
+  assert.match(status[0].slice(status[0].lastIndexOf('<div')), /aria-live="polite"/, 'form status region lacks aria-live="polite"');
   const mailtos = (html.match(/<a\s[^>]*href="mailto:[^"]*"[^>]*>/g) || []);
   assert.ok(mailtos.length > 0, 'no mailto links found');
   for (const a of mailtos) assert.ok(!a.includes('target="_blank"'), `mailto opens in a new tab: ${a}`);

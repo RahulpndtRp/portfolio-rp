@@ -9,8 +9,10 @@ type CopyStatus = 'idle' | 'copied' | 'failed';
 
 const STATUS_TEXT: Record<CopyStatus, string> = { idle: '', copied: 'Copied', failed: 'Copy failed' };
 const RESET_MS = 2000;
+/** A clipboard write that has not settled by now (e.g. a permission prompt left open) counts as failed. */
+const TIMEOUT_MS = 3000;
 
-/** Copies the address to the clipboard. Never throws: no clipboard API or a rejection shows "Copy failed". */
+/** Copies the address to the clipboard. Never throws: no clipboard API, a rejection or a timeout shows "Copy failed". */
 export function CopyEmailButton({ email }: { email: string }) {
   const [status, setStatus] = useState<CopyStatus>('idle');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -21,7 +23,15 @@ export function CopyEmailButton({ email }: { email: string }) {
     let next: CopyStatus = 'failed';
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(email);
+        let timeout: ReturnType<typeof setTimeout> | undefined;
+        const timedOut = new Promise<never>((_, reject) => {
+          timeout = setTimeout(() => reject(new Error('clipboard timeout')), TIMEOUT_MS);
+        });
+        try {
+          await Promise.race([navigator.clipboard.writeText(email), timedOut]);
+        } finally {
+          clearTimeout(timeout);
+        }
         next = 'copied';
       }
     } catch {

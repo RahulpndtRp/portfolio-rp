@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { CheckCircle2, CircleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { colorTransition, focusRing } from '@/components/ui/styles';
@@ -38,12 +39,15 @@ export function ContactForm({ email, labelledBy }: { email: string; labelledBy: 
   const [values, setValues] = useState<Required<ContactInput>>(EMPTY);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [status, setStatus] = useState<Status>('idle');
+  const fallbackLink = useRef<HTMLAnchorElement>(null);
 
   const submitting = status === 'submitting';
 
   function onChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     const key = e.target.name as keyof ContactInput;
     setValues((v) => ({ ...v, [key]: e.target.value }));
+    // A new message is being written: the previous thank-you no longer applies.
+    if (status === 'success') setStatus('idle');
     // Validation runs on submit; editing a field clears only that field's stale error.
     if (key !== '_gotcha' && errors[key]) {
       setErrors((prev) => {
@@ -59,7 +63,8 @@ export function ContactForm({ email, labelledBy }: { email: string; labelledBy: 
     if (submitting) return;
 
     const found = validateContact(values);
-    setErrors(found);
+    // Commit the errors before focusing, so the field is announced with its aria-describedby message.
+    flushSync(() => setErrors(found));
     const firstInvalid = FIELDS.find((f) => found[f]);
     if (firstInvalid) {
       (e.currentTarget.elements.namedItem(firstInvalid) as HTMLElement | null)?.focus();
@@ -72,7 +77,9 @@ export function ContactForm({ email, labelledBy }: { email: string; labelledBy: 
       setValues(EMPTY);
       setStatus('success');
     } else {
-      setStatus('error');
+      flushSync(() => setStatus('error'));
+      // Focus was on the submit button; take it to the way out instead of leaving it there.
+      fallbackLink.current?.focus();
     }
   }
 
@@ -98,6 +105,7 @@ export function ContactForm({ email, labelledBy }: { email: string; labelledBy: 
             autoComplete="name"
             required
             value={values.name}
+            readOnly={submitting}
             onChange={onChange}
             aria-invalid={errors.name ? true : undefined}
             aria-describedby={describedBy('name')}
@@ -117,6 +125,7 @@ export function ContactForm({ email, labelledBy }: { email: string; labelledBy: 
             inputMode="email"
             required
             value={values.email}
+            readOnly={submitting}
             onChange={onChange}
             aria-invalid={errors.email ? true : undefined}
             aria-describedby={describedBy('email')}
@@ -136,6 +145,7 @@ export function ContactForm({ email, labelledBy }: { email: string; labelledBy: 
           rows={6}
           required
           value={values.message}
+          readOnly={submitting}
           onChange={onChange}
           aria-invalid={errors.message ? true : undefined}
           aria-describedby={describedBy('message')}
@@ -159,11 +169,18 @@ export function ContactForm({ email, labelledBy }: { email: string; labelledBy: 
       </div>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <Button type="submit" size="lg" disabled={submitting} className="sm:shrink-0">
+        {/* aria-disabled, not disabled: a disabled button drops keyboard focus to <body> mid-send.
+            The `if (submitting) return` guard in onSubmit blocks double submits. */}
+        <Button
+          type="submit"
+          size="lg"
+          aria-disabled={submitting || undefined}
+          className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50 sm:shrink-0"
+        >
           {submitting ? 'Sending…' : 'Send message'}
         </Button>
 
-        <div aria-live="polite" className="text-sm md:text-base">
+        <div role="status" aria-live="polite" className="text-sm md:text-base">
           {status === 'success' ? (
             <p className="flex items-start gap-2 text-fg">
               <CheckCircle2 aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
@@ -176,6 +193,7 @@ export function ContactForm({ email, labelledBy }: { email: string; labelledBy: 
               <span>
                 Message not sent.{' '}
                 <a
+                  ref={fallbackLink}
                   href={mailtoFallback(values, email)}
                   className={cn('rounded-sm font-medium text-accent underline underline-offset-4 hover:text-accent-strong', colorTransition, focusRing)}
                 >
