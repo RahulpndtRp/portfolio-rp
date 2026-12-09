@@ -85,7 +85,7 @@ function WorkCard({ study }: { study: CaseStudy }) {
 
       {/* Stack and cue sit at the bottom, so they line up across a row of cards. Metrics live on the case-study pages. */}
       <div className="mt-auto pt-6">
-        <ul aria-label="Tech stack" className="flex flex-wrap gap-2">
+        <ul role="list" aria-label="Tech stack" className="flex flex-wrap gap-2">
           {chips.map((t) => (
             <li key={t}>
               <Chip className="px-2.5 py-0.5 text-[13px]">{t}</Chip>
@@ -123,7 +123,7 @@ function OpenSource() {
       <h3 id="open-source-title" className={eyebrow}>
         Open source (GitHub)
       </h3>
-      <ul aria-labelledby="open-source-title" className="mt-4 grid gap-4 md:grid-cols-3">
+      <ul role="list" aria-labelledby="open-source-title" className="mt-4 grid gap-4 md:grid-cols-3">
         {profile.openSource.map((repo) => (
           <li key={repo.href} className="flex flex-col rounded-xl border border-line bg-bg p-5">
             <p className="font-display font-semibold text-fg">{repo.name}</p>
@@ -159,7 +159,7 @@ export function SelectedWork() {
       intro="The problem, what I built, and what changed."
       tone="raised"
     >
-      <ul className="grid gap-6 lg:grid-cols-2">
+      <ul role="list" className="grid gap-6 lg:grid-cols-2">
         {caseStudies().map((study) => (
           <li key={study.project.id}>
             <WorkCard study={study} />

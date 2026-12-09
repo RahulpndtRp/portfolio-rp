@@ -107,7 +107,8 @@ export const profile: Profile = {
                 { id: 'rag', label: 'RAG over FAISS incident history', caption: 'Suggests resolution steps' },
               ],
               [{ id: 'hitl', label: 'Human approval via Slack & ServiceNow', caption: 'For sensitive infrastructure changes' }],
-              [{ id: 'remediation', label: 'Remediation via Ansible' }],
+              // Caption from the orchestration bullet: routine fixes are not all human-gated (only sensitive changes are).
+              [{ id: 'remediation', label: 'Remediation via Ansible', caption: 'Routine remediations with reduced manual intervention' }],
             ],
             rail: 'Orchestrated with LangGraph + Google ADK',
           },
@@ -144,7 +145,7 @@ export const profile: Profile = {
             built:
               'An avatar-based chatbot on NVIDIA Omniverse with RIVA ASR and TTS, Llama fine-tuned with NeMo and NIM, RAG with MemGPT, and NeMo Guardrails, on a FastAPI backend.',
             result:
-              '95% accuracy on an internal evaluation set, 98% language generation accuracy on an internal evaluation set for targeted cases, 10x faster VectorDB retrieval and 20% lower latency.',
+              '95% accuracy on an internal evaluation set, 98% language generation accuracy on an internal evaluation set for targeted cases, 10x faster VectorDB retrieval in dynamic chats and 20% lower latency.',
           },
           // resume: bullets (Omniverse, RIVA ASR/TTS, ACE, NeMo/NIM fine-tuned Llama, RAG + MemGPT, VectorDB, Guardrails, FastAPI, Docker, Azure).
           diagram: {
@@ -246,7 +247,7 @@ export const profile: Profile = {
           id: 'video-ready-revamp',
           pillar: 'applied-ml',
           name: 'Video Ready Revamp',
-          shortName: 'Video Ready Recommendations',
+          shortName: 'Video Ready Revamp', // the resume's project name
           // resume: bullets 1-2 (recommendation engine; LightFM, SVD, TF-IDF). The resume gives no number.
           highlight: 'Recommendation engine with LightFM, SVD and TF-IDF',
           summary: "Recommendation engine for Video Ready, TO THE NEW's internal product for OTT platforms.",
@@ -266,7 +267,7 @@ export const profile: Profile = {
           id: 'tata-play-ott-support-pod',
           pillar: 'applied-ml',
           name: 'Tata Play OTT Support POD',
-          shortName: 'Tata Play Ticket Classifier',
+          shortName: 'Tata Play OTT Support POD', // the resume's project name
           // resume: bullet 1 (custom BERT model with few-shot learning to classify tickets, 95% accuracy).
           highlight: 'Few-shot BERT ticket classifier — 95% accuracy',
           summary:

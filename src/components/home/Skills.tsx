@@ -28,7 +28,7 @@ function ProjectName({ project }: { project: WorkProject }) {
 export function Skills() {
   return (
     <Section id="skills" eyebrow="Toolkit" title="Skills" intro="The core stack behind each capability, and where I used it." tone="raised">
-      <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+      <ul role="list" className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
         {coreStack().map(({ pillar, items }) => {
           const Icon = PILLAR_ICONS[pillar.icon];
           return (
@@ -37,7 +37,7 @@ export function Skills() {
                 <Icon aria-hidden="true" size={18} strokeWidth={1.75} className="shrink-0 text-accent" />
                 {pillar.title}
               </h3>
-              <ul className="mt-4 space-y-3 sm:mt-5 sm:space-y-4" aria-label={`${pillar.title} core tools`}>
+              <ul role="list" className="mt-4 space-y-3 sm:mt-5 sm:space-y-4" aria-label={`${pillar.title} core tools`}>
                 {items.map(({ name, usedIn }) => (
                   <li key={name} className="grid grid-cols-[8.75rem_1fr] items-start gap-x-3 sm:block">
                     <Chip className="justify-self-start border-line-strong/50 bg-surface-2 px-2.5 py-0.5 text-[14px] font-medium text-fg">{name}</Chip>
@@ -80,7 +80,7 @@ export function Skills() {
             <div key={group.label} className="grid gap-3 border-b border-line py-5 md:grid-cols-12 md:gap-6">
               <dt className="text-base font-semibold text-muted md:col-span-3">{group.label}</dt>
               <dd className="md:col-span-9">
-                <ul className="flex flex-wrap gap-2">
+                <ul role="list" className="flex flex-wrap gap-2">
                   {group.items.map((item) => (
                     <li key={item}>
                       <Chip>{item}</Chip>

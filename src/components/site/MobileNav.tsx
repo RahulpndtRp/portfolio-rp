@@ -53,7 +53,7 @@ export function MobileNav() {
       <div id={PANEL_ID} hidden={!open} className="absolute inset-x-0 top-full border-b border-line bg-bg">
         <Container>
           <nav aria-label="Sections">
-            <ul className="flex flex-col py-3">
+            <ul role="list" className="flex flex-col py-3">
               {NAV_ITEMS.map((item) => (
                 <li key={item.id}>
                   <Link

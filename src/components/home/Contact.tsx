@@ -45,7 +45,7 @@ export function Contact() {
             Email is the most direct way to reach me, or send a message with the form.
           </p>
 
-          <ul className="mt-8 space-y-2">
+          <ul role="list" className="mt-8 space-y-2">
             <Row icon={<Mail className="h-5 w-5" />}>
               <a href={`mailto:${profile.email}`} className={cn(textLink, 'break-all')}>
                 {profile.email}
@@ -73,7 +73,8 @@ export function Contact() {
         </div>
 
         <div className="md:col-span-7">
-          <Card className="bg-surface-2 md:p-8">
+          {/* The card keeps the section's `surface` (not surface-2) so line-strong field edges stay >= 3:1 on it. */}
+          <Card className="md:p-8">
             <h3 id={FORM_TITLE_ID} className="text-xl font-semibold tracking-tight text-fg">
               Send a message
             </h3>

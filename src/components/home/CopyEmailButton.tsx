@@ -51,7 +51,7 @@ export function CopyEmailButton({ email }: { email: string }) {
         onClick={copy}
         aria-label="Copy email address"
         className={cn(
-          'inline-flex h-9 items-center gap-1.5 rounded-md border border-line px-2.5 text-sm text-muted hover:border-accent hover:text-fg',
+          'inline-flex h-9 items-center gap-1.5 rounded-md border border-line-strong px-2.5 text-sm text-muted hover:border-accent hover:text-fg',
           colorTransition,
           focusRing,
         )}

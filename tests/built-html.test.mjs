@@ -85,7 +85,16 @@ test('hero facts', () => {
   for (const s of ['AI/ML Computational Science Senior Analyst', 'Accenture', 'NVIDIA AI NIM Hackathon', 'India GSI Open Hackathon']) {
     assert.ok(hero.includes(s), `missing from the hero: ${s}`);
   }
-  // "5+ years" moved from a bare hero bullet to the At-a-glance strip (asserted in 'glance tiles').
+  // "5+ years" is on the first screen again (spec §2), in the summary line rather than a bare bullet.
+});
+test('hero states years of experience', () => {
+  const years = readFileSync('src/content/profile.ts', 'utf8').match(/yearsOfExperience: '([^']+)'/);
+  assert.ok(years, 'profile.yearsOfExperience not found');
+  assert.equal(years[1], '5+');
+  // plainText is declared further down; strip tags locally.
+  const text = sliceById('top').replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '');
+  assert.ok(text.includes(`${years[1]} years building Generative AI`),
+    `the hero does not say "${years[1]} years building Generative AI"`);
 });
 test('hero ctas', () => {
   const hero = sliceById('top');
@@ -238,7 +247,7 @@ const STORY = [
     result: 'Faster incident triage and root-cause identification, and less manual intervention for routine remediations.' },
   { slug: 'avatar-conversational-advisor', pillar: 'RAG &amp; LLM engineering', badge: 'NVIDIA stack',
     numbers: ['95%', '98%', '10x', '20%'], tile: 'chatbot accuracy (on an internal evaluation set)',
-    result: '95% accuracy on an internal evaluation set, 98% language generation accuracy on an internal evaluation set for targeted cases, 10x faster VectorDB retrieval and 20% lower latency.' },
+    result: '95% accuracy on an internal evaluation set, 98% language generation accuracy on an internal evaluation set for targeted cases, 10x faster VectorDB retrieval in dynamic chats and 20% lower latency.' },
   { slug: 'insurance-pdf-autofill', pillar: 'Applied ML &amp; NLP', numbers: ['95%', '150+', '98%'],
     result: '95% PDF auto-fill accuracy across 150+ insurance carriers, and 98% DistilBERT label prediction accuracy.' },
 ];
@@ -452,6 +461,23 @@ test('contact section', () => {
   assert.ok(mailtos.length > 0, 'no mailto links found');
   for (const a of mailtos) assert.ok(!a.includes('target="_blank"'), `mailto opens in a new tab: ${a}`);
 });
+test('contact field edges are line-strong on a surface card', () => {
+  const s = sliceById('contact');
+  const form = s.slice(s.indexOf('<form'), s.indexOf('</form>'));
+  const controls = [...form.matchAll(/<(input|textarea)\s[^>]*>/g)].filter(m => /id="contact-(name|email|message)"/.test(m[0]));
+  assert.equal(controls.length, 3, 'expected the three contact fields');
+  for (const [tag] of controls) {
+    assert.match(tag, /border-line-strong(?![-\w])/, `a contact field lacks border-line-strong: ${tag.slice(0, 80)}`);
+    assert.match(tag, /\bbg-bg(?![-\w])/, 'the field fill is no longer bg (update the contrast test pair)');
+  }
+  // The card holding the form: its fill must be one the contrast test checks line-strong against (surface).
+  const cardOpen = s.lastIndexOf('<div', s.indexOf('id="contact-form-title"'));
+  const card = s.slice(cardOpen, s.indexOf('>', cardOpen));
+  assert.match(card, /\bbg-surface(?![-\w])/, `the form card is not bg-surface: ${card}`);
+  assert.ok(!/bg-surface-2/.test(card), 'the form card is bg-surface-2 (line-strong is below 3:1 there)');
+  const copy = s.match(/<button[^>]*aria-label="Copy email address"[^>]*>/);
+  assert.ok(copy && /border-line-strong(?![-\w])/.test(copy[0]), 'the copy button lacks border-line-strong');
+});
 test('old contact section removed', () => {
   assert.equal((html.match(/\sid="contact"/g) || []).length, 1, 'expected exactly one id="contact"');
   assert.ok(!/Available now|24h response|Quick topics/i.test(html), 'old contact copy still present');
@@ -609,7 +635,9 @@ test('core stack', () => {
   }
   assert.ok(core.includes('Used in'), 'no "Used in" line');
   assert.ok(core.includes('href="/work/legacy-modernization-agentic-platform"'), 'used-in names do not link to case studies');
-  assert.ok(core.includes('>Tata Play Ticket Classifier<'), 'a used-in project without a case study is missing');
+  // Short names are the resume's project names for projects without a case study (review: one name per project).
+  assert.ok(core.includes('>Tata Play OTT Support POD<'), 'a used-in project without a case study is missing');
+  assert.ok(!/Ticket Classifier<|Video Ready Recommendations/.test(s), 'an old non-resume short name is still shown');
 });
 test('full skills behind details', () => {
   const s = sliceById('skills');
@@ -638,7 +666,57 @@ test('footer', () => {
   assert.ok(footer.includes('Rahul Pandey'), 'footer lacks the name');
   assert.ok(/<a[^>]*href="\/Rahul_Pandey_Resume\.pdf"[^>]*download="Rahul_Pandey_Resume\.pdf"/.test(footer), 'no resume download in footer');
   assert.ok(footer.includes('Download resume'), 'no "Download resume" link text');
-  for (const label of ['LinkedIn', 'GitHub']) assert.ok(footer.includes(`aria-label="${label}"`), `no ${label} icon link`);
+  // External links say they open a new tab, as in the hero and contact section.
+  for (const label of ['LinkedIn', 'GitHub']) {
+    assert.ok(footer.includes(`aria-label="${label} (opens in a new tab)"`), `no ${label} icon link named "(opens in a new tab)"`);
+  }
   assert.match(footer, /href="mailto:[^"]+"[^>]*aria-label="Email/, 'no email icon link');
   assert.ok(footer.includes('©'), 'no ©');
+});
+
+// --- Final review fix wave ---
+/** Every <ul>/<ol> opening tag in `src`. */
+const listTags = (src) => src.match(/<(?:ul|ol)[\s>][^>]*>?/g) || [];
+test('styled lists keep list semantics (role="list")', () => {
+  // Safari/VoiceOver drops list semantics from list-style:none lists unless role="list" is set.
+  const pages = { home: html, ...Object.fromEntries(CASE_STUDIES.map(({ slug }) => [slug, readBuiltPage(`/work/${slug}`)])) };
+  for (const [name, page] of Object.entries(pages)) {
+    const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
+    const footer = page.slice(page.indexOf('<footer'), page.indexOf('</footer>'));
+    for (const tag of [...listTags(main), ...listTags(footer)]) {
+      assert.match(tag, /role="list"/, `${name}: a list without role="list": ${tag.slice(0, 100)}`);
+    }
+  }
+});
+test('experience case-study links have spaced names', () => {
+  const s = sliceById('experience');
+  const link = s.match(/<a[^>]*href="\/work\/legacy-modernization-agentic-platform"[^>]*>([\s\S]*?)<\/a>/);
+  assert.ok(link, 'no Legacy Modernization link in #experience');
+  assert.equal(plainText(link[1]).replace(/\s+/g, ' ').trim(), 'Legacy Modernization Platform, Agentic AI systems (case study)');
+});
+test('prev/next case-study links have spaced names', () => {
+  const page = readBuiltPage('/work/devops-self-healing-ai');
+  const nav = page.match(/<nav[^>]*aria-label="More case studies"[^>]*>([\s\S]*?)<\/nav>/);
+  assert.ok(nav, 'no "More case studies" nav');
+  const names = [...nav[1].matchAll(/<a[^>]*>([\s\S]*?)<\/a>/g)].map(m => plainText(m[1]).replace(/\s+/g, ' ').trim());
+  assert.deepEqual(names, [
+    'Previous case study: Agentic AI Platform for Legacy Modernization &amp; Workflow Intelligence',
+    'Next case study: Avatar-Based Conversational Advisor',
+  ]);
+});
+test('capabilities "Proven in" lists are named', () => {
+  const s = sliceById('capabilities');
+  const lists = [...s.matchAll(/<ul[^>]*aria-labelledby="(pillar-[\w-]+) (pillar-[\w-]+-proven)"[^>]*>/g)];
+  assert.equal(lists.length, 4, 'expected four "Proven in" lists labelled by pillar title + "Proven in"');
+  for (const [, title, proven] of lists) {
+    assert.ok(s.includes(`id="${title}"`) && s.includes(`id="${proven}"`), `dangling aria-labelledby ${title} ${proven}`);
+  }
+});
+test('devops diagram: routine remediations are not human-gated', () => {
+  const how = sliceById('how-it-works', readBuiltPage('/work/devops-self-healing-ai'));
+  assert.ok(plainText(how).includes('Routine remediations with reduced manual intervention'), 'no routine-remediation caption');
+});
+test('framer-motion is not a dependency', () => {
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+  assert.ok(!('framer-motion' in { ...pkg.dependencies, ...pkg.devDependencies }), 'framer-motion is still in package.json');
 });

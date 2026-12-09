@@ -7,6 +7,7 @@ import type { Role, WorkProject } from '@/content/types';
 import { Button } from '@/components/ui/Button';
 import { Section } from '@/components/ui/Section';
 import { colorTransition, focusRing } from '@/components/ui/styles';
+import { yearTicks } from '@/lib/timeline';
 import { cn } from '@/lib/utils';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -74,8 +75,7 @@ function TimelineBar() {
   const last = Math.max(...periods.map((p) => p.end)) + 1; // a period covers its end month
   const span = last - first;
   const pct = (month: number) => `${((month - first) / span) * 100}%`;
-  const years: number[] = [];
-  for (let y = Math.ceil(first / 12); y * 12 < last; y++) years.push(y);
+  const years = yearTicks(first, last); // none within ~6 months of "Now"
 
   return (
     <div aria-hidden="true" data-timeline-bar className="hidden lg:block">
@@ -129,7 +129,13 @@ function ProjectLine({ project }: { project: WorkProject }) {
             <span className="block font-medium text-fg underline decoration-line-strong underline-offset-4 group-hover:decoration-accent">
               {project.shortName ?? project.name}
             </span>
-            {pillar ? <span className="mt-1 block text-sm text-muted">{pillar.title}</span> : null}
+            {/* sr-only separators: block spans alone give the link name "…PlatformAgentic AI systems". */}
+            {pillar ? (
+              <>
+                <span className="sr-only">, </span>
+                <span className="mt-1 block text-sm text-muted">{pillar.title}</span>
+              </>
+            ) : null}
             <span className="sr-only"> (case study)</span>
           </span>
           <ArrowRight aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-muted group-hover:text-accent" />
@@ -170,7 +176,7 @@ function RoleCard({ role }: { role: Role }) {
       <p className="mt-1 font-medium text-fg">{role.company}</p>
 
       <p className="mt-6 border-t border-line pt-5 text-xs font-medium uppercase tracking-[0.08em] text-accent-2">Projects</p>
-      <ul className="mt-2">
+      <ul role="list" className="mt-2">
         {role.projects.map((project) => (
           <ProjectLine key={project.id} project={project} />
         ))}
@@ -192,7 +198,7 @@ export function Experience() {
     >
       <TimelineBar />
 
-      <ol className="space-y-6 lg:mt-10 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0">
+      <ol role="list" className="space-y-6 lg:mt-10 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0">
         {roles.map((role) => (
           <RailItem key={role.id} tone={roleTone(role)}>
             <RoleCard role={role} />

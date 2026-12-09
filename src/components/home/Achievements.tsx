@@ -7,7 +7,7 @@ import { Section } from '@/components/ui/Section';
 export function Achievements() {
   return (
     <Section id="achievements" eyebrow="Recognition" title="Achievements" intro="Hackathon wins and certifications.">
-      <ul className="grid gap-5 md:grid-cols-2 md:gap-6">
+      <ul role="list" className="grid gap-5 md:grid-cols-2 md:gap-6">
         {profile.awards.map((award) => {
           const detail = awardDetail(award);
           return (
@@ -33,7 +33,7 @@ export function Achievements() {
         <h3 id="certifications-title" className="font-display text-xl font-semibold tracking-tight text-fg md:text-[22px]">
           Certifications
         </h3>
-        <ul aria-labelledby="certifications-title" className="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <ul role="list" aria-labelledby="certifications-title" className="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {profile.certifications.map((cert) => (
             <li key={cert} className="flex gap-3 rounded-lg border border-line bg-surface px-4 py-3.5 text-[15px] leading-snug text-fg">
               <BadgeCheck aria-hidden="true" size={20} strokeWidth={1.5} className="mt-px shrink-0 text-accent" />
