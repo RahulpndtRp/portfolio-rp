@@ -147,6 +147,18 @@ test('keyboard: full skills list', async ({ page }) => {
   await expect(summary).toBeFocused();
 });
 
+test('keyboard: work card focus ring', async ({ page }) => {
+  await page.goto('/');
+  const slug = WORK_SLUGS[0];
+  await tabTo(page, `#work a[href="/work/${slug}"]`);
+  // The title link is stretched over the card, so the visible ring is drawn on the card itself.
+  const card = page.locator('#work article').filter({ has: page.locator(`a[href="/work/${slug}"]`) });
+  await expect(card).toHaveCSS('outline-style', 'solid');
+  await expect(card).toHaveCSS('outline-width', '2px');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`/work/${slug}$`));
+});
+
 test('contact: failure state', async ({ page }) => {
   const bodies = await stubFormspree(page, 500);
   await page.goto('/#contact');

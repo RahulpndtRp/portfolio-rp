@@ -180,8 +180,17 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
 
         {prev || next ? (
           <nav aria-label="More case studies" className="mt-16 grid gap-4 sm:grid-cols-2 md:mt-24">
-            <div>{prev ? <AdjacentLink study={prev} direction="prev" /> : null}</div>
-            <div>{next ? <AdjacentLink study={next} direction="next" /> : null}</div>
+            {prev ? (
+              <div>
+                <AdjacentLink study={prev} direction="prev" />
+              </div>
+            ) : null}
+            {/* Next stays in the right-hand column even when there is no previous study. */}
+            {next ? (
+              <div className="sm:col-start-2">
+                <AdjacentLink study={next} direction="next" />
+              </div>
+            ) : null}
           </nav>
         ) : null}
 

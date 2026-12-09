@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { profile } from '@/content/profile';
 import { caseStudies, roleDates, type CaseStudy } from '@/content/selectors';
 import { GitHubIcon } from '@/components/icons';
 import { Badge } from '@/components/ui/Badge';
-import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { Section } from '@/components/ui/Section';
 import { colorTransition, focusRing } from '@/components/ui/styles';
@@ -12,9 +12,11 @@ import { cn } from '@/lib/utils';
 
 const MAX_CARD_CHIPS = 4;
 
-// Number tokens such as ~70%, 500K+, 150+, 95%, 10x (the content test's tokenizer, minus bare years and
-// digits inside words like "VB6"). The capture group keeps the tokens when the text is split.
-const NUMBER = /((?<![\w.])~?\d[\d,.]*(?:K\+|%|\+|x(?![a-z])|×))/;
+// Number tokens with a unit suffix: ~70%, 500K+, 150+, 95%, 10x. Unlike the content test's NUMBER_TOKEN
+// (profile.test.ts), the suffix is required, so bare numbers and years are never highlighted, and no word
+// character or "." may come right before, so digits inside words ("VB6") are skipped. Separators sit only
+// between digits. The capture group keeps the tokens when the text is split.
+const NUMBER = /((?<![\w.])~?\d(?:[\d,.]*\d)?(?:K\+|%|\+|x(?![a-z])|×))/;
 
 /** The text with every number token in accent display type, so results scan without separate tiles. */
 function highlightNumbers(text: string): ReactNode[] {
@@ -41,7 +43,11 @@ function StoryRow({ label, children, strong = false }: { label: string; children
   );
 }
 
-/** One case-study card. The whole card is the link (named by its title), so nothing inside it is interactive. */
+/**
+ * One case-study card. The title is the only link and its ::after covers the card, so the whole card is
+ * clickable while the link's name is just the title (its visible label: WCAG 2.5.3) and the card's lists and
+ * text stay outside the link. Nothing else inside is interactive. The focus ring is drawn on the card.
+ */
 function WorkCard({ study }: { study: CaseStudy }) {
   const { project, role } = study;
   const story = project.story;
@@ -53,10 +59,13 @@ function WorkCard({ study }: { study: CaseStudy }) {
   const more = project.tech.length - chips.length;
 
   return (
-    <Card
-      href={`/work/${project.caseStudySlug}`}
+    <article
       aria-labelledby={titleId}
-      className="hairline-gradient group flex h-full flex-col overflow-hidden rounded-2xl bg-bg p-5 hover:border-accent/50 md:p-7"
+      className={cn(
+        'hairline-gradient group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-bg p-5 hover:border-accent/50 md:p-7',
+        'has-[a:focus-visible]:[outline-style:solid] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-accent',
+        colorTransition,
+      )}
     >
       <div className="flex flex-wrap gap-2">
         {pillar ? <Badge>{pillar.title}</Badge> : null}
@@ -66,7 +75,9 @@ function WorkCard({ study }: { study: CaseStudy }) {
       </div>
 
       <h3 id={titleId} className="mt-5 font-display text-[20px] font-semibold leading-snug tracking-tight text-fg md:text-[22px]">
-        {project.name}
+        <Link href={`/work/${project.caseStudySlug}`} className="outline-none after:absolute after:inset-0 after:content-['']">
+          {project.name}
+        </Link>
       </h3>
       <p className="mt-1.5 text-sm">
         <span className="font-medium text-fg">{role.company}</span>{' '}
@@ -113,7 +124,7 @@ function WorkCard({ study }: { study: CaseStudy }) {
           <ArrowRight className="h-4 w-4" />
         </span>
       </div>
-    </Card>
+    </article>
   );
 }
 
