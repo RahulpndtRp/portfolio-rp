@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { profile } from '@/content/profile';
 import { caseStudies, roleDates, type CaseStudy } from '@/content/selectors';
 import { GitHubIcon } from '@/components/icons';
@@ -9,8 +9,24 @@ import { Section } from '@/components/ui/Section';
 import { colorTransition, focusRing } from '@/components/ui/styles';
 import { cn } from '@/lib/utils';
 
-const MAX_CARD_METRICS = 2;
 const MAX_CARD_CHIPS = 4;
+
+// Number tokens such as ~70%, 500K+, 150+, 95%, 10x (the content test's tokenizer, minus bare years and
+// digits inside words like "VB6"). The capture group keeps the tokens when the text is split.
+const NUMBER = /((?<![\w.])~?\d[\d,.]*(?:K\+|%|\+|x(?![a-z])|×))/;
+
+/** The text with every number token in accent display type, so results scan without separate tiles. */
+function highlightNumbers(text: string): ReactNode[] {
+  return text.split(NUMBER).map((part, i) =>
+    i % 2 === 1 ? (
+      <strong key={i} className="font-display font-semibold text-accent tabular-nums">
+        {part}
+      </strong>
+    ) : (
+      part
+    ),
+  );
+}
 
 const eyebrow = 'text-xs font-medium uppercase tracking-[0.08em] text-accent-2';
 
@@ -41,8 +57,6 @@ function WorkCard({ study }: { study: CaseStudy }) {
 
   const titleId = `work-${project.id}-title`;
   const pillar = profile.pillars.find((p) => p.id === project.pillar);
-  const metrics = project.metrics.slice(0, MAX_CARD_METRICS);
-  const outcomes = metrics.length === 0 ? project.outcomes.slice(0, MAX_CARD_METRICS) : [];
   const chips = project.tech.slice(0, MAX_CARD_CHIPS);
   const more = project.tech.length - chips.length;
 
@@ -73,37 +87,13 @@ function WorkCard({ study }: { study: CaseStudy }) {
         <StoryRow label="Problem">{story.problem}</StoryRow>
         <StoryRow label="What I built">{story.built}</StoryRow>
         <StoryRow label="Result" strong>
-          {story.result}
+          {highlightNumbers(story.result)}
         </StoryRow>
       </dl>
 
-      {/* Evidence, stack and cue sit at the bottom, so they line up across a row of cards. */}
+      {/* Stack and cue sit at the bottom, so they line up across a row of cards. Metrics live on the case-study pages. */}
       <div className="mt-auto pt-6">
-        {metrics.length > 0 ? (
-          <ul className="grid grid-cols-2 gap-3">
-            {metrics.map((m) => (
-              <li key={m.label} className="rounded-xl border border-line bg-surface-2 p-4">
-                <p className="font-display text-[32px] font-semibold leading-none tracking-tight text-accent tabular-nums">
-                  {m.value}
-                </p>
-                <p className="mt-2 text-[13px] leading-snug text-muted">{m.label}</p>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        {outcomes.length > 0 ? (
-          <ul className="space-y-3 rounded-xl border border-line bg-surface-2 p-4">
-            {outcomes.map((o) => (
-              <li key={o} className="flex gap-3 text-[15px] leading-snug text-fg">
-                <Check aria-hidden="true" size={20} strokeWidth={1.5} className="mt-px shrink-0 text-accent" />
-                <span>{o}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        <ul aria-label="Tech stack" className="mt-6 flex flex-wrap gap-2">
+        <ul aria-label="Tech stack" className="flex flex-wrap gap-2">
           {chips.map((t) => (
             <li key={t}>
               <Chip className="px-2.5 py-0.5 text-[13px]">{t}</Chip>

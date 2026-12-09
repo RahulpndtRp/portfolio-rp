@@ -232,13 +232,14 @@ test('work before experience', () => {
     '#work does not come right after #capabilities');
 });
 const STORY = [
-  { slug: 'legacy-modernization-agentic-platform', pillar: 'Agentic AI systems',
+  { slug: 'legacy-modernization-agentic-platform', pillar: 'Agentic AI systems', numbers: ['~70%'], tile: 'lines of VB6 code analyzed',
     result: '~70% less manual dependency analysis effort, helping engineering teams accelerate modernization and forward engineering.' },
-  { slug: 'devops-self-healing-ai', pillar: 'Agentic AI systems',
+  { slug: 'devops-self-healing-ai', pillar: 'Agentic AI systems', numbers: [], tile: 'Faster incident triage and root-cause identification.',
     result: 'Faster incident triage and root-cause identification, and less manual intervention for routine remediations.' },
   { slug: 'avatar-conversational-advisor', pillar: 'RAG &amp; LLM engineering', badge: 'NVIDIA stack',
+    numbers: ['95%', '98%', '10x', '20%'], tile: 'chatbot accuracy (on an internal evaluation set)',
     result: '95% accuracy on an internal evaluation set, 98% language generation accuracy on an internal evaluation set for targeted cases, 10x faster VectorDB retrieval and 20% lower latency.' },
-  { slug: 'insurance-pdf-autofill', pillar: 'Applied ML &amp; NLP',
+  { slug: 'insurance-pdf-autofill', pillar: 'Applied ML &amp; NLP', numbers: ['95%', '150+', '98%'],
     result: '95% PDF auto-fill accuracy across 150+ insurance carriers, and 98% DistilBERT label prediction accuracy.' },
 ];
 /** The markup of the Selected Work card that links to /work/<slug>. */
@@ -248,19 +249,26 @@ const workCard = (slug) => {
   assert.ok(open !== -1, `no card for ${slug}`);
   return s.slice(open, s.indexOf('</a>', open));
 };
+const plainText = (s) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '');
 test('story cards', () => {
-  for (const { slug, result } of STORY) {
+  for (const { slug, result, numbers, tile } of STORY) {
     const card = workCard(slug);
     for (const label of ['Problem', 'What I built', 'Result']) {
       assert.ok(new RegExp(`>${label}<`).test(card), `${slug} card lacks the ${label} label`);
     }
-    assert.ok(card.includes(result), `${slug} card lacks its story.result`);
+    assert.ok(plainText(card).includes(result), `${slug} card lacks its story.result`);
     assert.ok(card.includes('hairline-gradient'), `${slug} card has no gradient hairline`);
     const name = card.match(/aria-labelledby="([^"]+)"/);
     assert.ok(name && card.includes(`id="${name[1]}"`), `${slug} card is not named by its title`);
+    // Ruling Q6: no metric tiles or outcome box on home cards; the Result row highlights its own numbers instead.
+    if (tile) assert.ok(!card.includes(tile), `${slug} card still shows a metric tile / outcome line: ${tile}`);
+    const lists = card.match(/<ul[\s>][^>]*>?/g) || [];
+    assert.equal(lists.length, 1, `${slug} card has lists besides the tech stack (metric tiles or outcomes?)`);
+    assert.match(lists[0], /aria-label="Tech stack"/, `${slug} card's only list is not the tech stack`);
+    const strong = [...card.matchAll(/<strong[^>]*>([^<]*)<\/strong>/g)];
+    assert.deepEqual(strong.map(m => m[1]), numbers, `${slug} highlighted numbers`);
+    for (const m of strong) assert.match(m[0], /text-accent(?![-\w])/, `${slug} number highlight is not accent`);
   }
-  const devops = workCard('devops-self-healing-ai');
-  assert.ok(devops.includes('Faster incident triage and root-cause identification.'), 'devops card lacks its outcome lines');
 });
 test('pillar badge', () => {
   for (const { slug, pillar, badge } of STORY) {
