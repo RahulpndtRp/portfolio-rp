@@ -14,9 +14,9 @@ import {
     Trophy,
     Shield
 } from 'lucide-react';
-import { Card, CardHeader, CardContent } from '@/components/ui/Card';
+import { Card, CardHeader, CardContent } from '@/components/legacy/Card';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/legacy/Button';
 import {
     experiences,
     education,

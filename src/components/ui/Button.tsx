@@ -1,41 +1,63 @@
-// src/components/ui/Button.tsx
-import React from 'react';
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { colorTransition, focusRing } from './styles';
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-    variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
-    size?: 'sm' | 'md' | 'lg';
-    children: React.ReactNode;
+type Variant = 'primary' | 'secondary' | 'ghost';
+type Size = 'md' | 'lg';
+
+interface CommonProps {
+  variant?: Variant;
+  size?: Size;
+  className?: string;
+  children: ReactNode;
 }
 
-export function Button({
-    variant = 'primary',
-    size = 'md',
-    className,
-    children,
-    ...props
-}: ButtonProps) {
-    const baseStyles = 'inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+type LinkButtonProps = CommonProps &
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof CommonProps | 'href' | 'download'> & {
+    href: string;
+    download?: string;
+  };
 
-    const variants = {
-        primary: 'bg-gradient-to-r from-ai-blue to-ai-purple text-white hover:shadow-lg hover:scale-105 focus:ring-ai-blue',
-        secondary: 'bg-ai-gray text-white hover:bg-ai-purple focus:ring-ai-purple',
-        outline: 'border-2 border-ai-blue text-ai-blue hover:bg-ai-blue hover:text-ai-dark focus:ring-ai-blue',
-        ghost: 'text-ai-blue hover:bg-ai-blue hover:bg-opacity-10 focus:ring-ai-blue'
-    };
+type NativeButtonProps = CommonProps &
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof CommonProps> & {
+    href?: undefined;
+    download?: undefined;
+  };
 
-    const sizes = {
-        sm: 'px-4 py-2 text-sm',
-        md: 'px-6 py-3 text-base',
-        lg: 'px-8 py-4 text-lg'
-    };
+export type ButtonProps = LinkButtonProps | NativeButtonProps;
 
+const base =
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium disabled:pointer-events-none disabled:opacity-50';
+
+const variants: Record<Variant, string> = {
+  primary: 'bg-accent text-accent-ink hover:bg-accent-strong',
+  secondary: 'border border-line text-fg hover:border-accent',
+  ghost: 'text-muted hover:text-fg',
+};
+
+const sizes: Record<Size, string> = {
+  md: 'h-10 px-4 text-sm',
+  lg: 'h-12 px-6 text-base',
+};
+
+const classesFor = (variant: Variant = 'primary', size: Size = 'md', className?: string) =>
+  cn(base, variants[variant], sizes[size], colorTransition, focusRing, className);
+
+/** Renders an `<a>` when `href` is given, otherwise a `<button type="button">`. */
+export function Button(props: ButtonProps) {
+  if (props.href !== undefined) {
+    const { variant, size, className, children, ...rest } = props;
     return (
-        <button
-            className={cn(baseStyles, variants[variant], sizes[size], className)}
-            {...props}
-        >
-            {children}
-        </button>
+      <a {...rest} className={classesFor(variant, size, className)}>
+        {children}
+      </a>
     );
+  }
+
+  const { variant, size, className, children, type = 'button', ...rest } = props;
+  return (
+    <button {...rest} type={type} className={classesFor(variant, size, className)}>
+      {children}
+    </button>
+  );
 }

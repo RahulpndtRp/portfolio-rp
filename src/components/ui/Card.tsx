@@ -1,47 +1,24 @@
-// src/components/ui/Card.tsx
-import React from 'react';
+import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { colorTransition, focusRing } from './styles';
 
 interface CardProps {
-    children: React.ReactNode;
-    className?: string;
-    hover?: boolean;
+  href?: string;
+  children: ReactNode;
+  className?: string;
 }
 
-export function Card({ children, className, hover = true }: CardProps) {
-    return (
-        <div
-            className={cn(
-                'glass-effect rounded-xl p-6',
-                hover && 'hover:scale-105 hover:shadow-xl transition-all duration-300 cursor-pointer',
-                className
-            )}
-        >
-            {children}
-        </div>
-    );
-}
+const base = 'block rounded-lg border border-line bg-surface p-6';
 
-export function CardHeader({ children, className }: { children: React.ReactNode; className?: string }) {
+/** A bordered surface. With `href` it is a link whose border turns accent on hover; without it, it is static. */
+export function Card({ href, children, className }: CardProps) {
+  if (href) {
     return (
-        <div className={cn('mb-4', className)}>
-            {children}
-        </div>
+      <Link href={href} className={cn(base, 'hover:border-accent', colorTransition, focusRing, className)}>
+        {children}
+      </Link>
     );
-}
-
-export function CardContent({ children, className }: { children: React.ReactNode; className?: string }) {
-    return (
-        <div className={cn('mb-4', className)}>
-            {children}
-        </div>
-    );
-}
-
-export function CardFooter({ children, className }: { children: React.ReactNode; className?: string }) {
-    return (
-        <div className={cn('', className)}>
-            {children}
-        </div>
-    );
+  }
+  return <div className={cn(base, className)}>{children}</div>;
 }

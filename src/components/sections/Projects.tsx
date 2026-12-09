@@ -11,9 +11,9 @@ import {
     Award,
     X
 } from 'lucide-react';
-import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/Card';
+import { Card, CardHeader, CardContent, CardFooter } from '@/components/legacy/Card';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/legacy/Button';
 import { Modal } from '@/components/ui/Modal';
 import { projects, projectCategories, projectFilterCategories, portfolioStats } from '@/data/projects';
 import { ANIMATION_VARIANTS } from '@/lib/constants';

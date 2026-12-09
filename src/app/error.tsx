@@ -22,7 +22,7 @@ export default function Error({
                     <Button onClick={reset}>
                         Try Again
                     </Button>
-                    <Button variant="outline" onClick={() => window.location.href = '/'}>
+                    <Button variant="secondary" href="/">
                         Go Home
                     </Button>
                 </div>

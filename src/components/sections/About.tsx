@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Card } from '@/components/ui/Card';
+import { Card } from '@/components/legacy/Card';
 import { Badge } from '@/components/ui/Badge';
 import { skills } from '@/data/skills';
 import {
