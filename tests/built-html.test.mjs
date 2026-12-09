@@ -93,3 +93,55 @@ test('main shows content, not a loader', () => {
   assert.ok(main.includes('<h1'), 'no <h1 inside <main>');
   assert.ok(!main.includes('Loading Portfolio'), '<main> contains "Loading Portfolio"');
 });
+
+// --- Phase 2 experience (Task 4) ---
+test('experience roles', () => {
+  const s = sliceById('experience');
+  for (const t of ['AI/ML Computational Science Senior Analyst', 'Software Engineer - Data Scientist',
+    'Accenture', 'TO THE NEW', 'May 2024 – Present', 'September 2021 – April 2024']) {
+    assert.ok(s.includes(t), `missing from #experience: ${t}`);
+  }
+});
+test('experience projects', () => {
+  const s = sliceById('experience');
+  for (const n of ['Agentic AI Platform for Legacy Modernization &amp; Workflow Intelligence',
+    'DevOps Self-Healing AI System', 'Avatar-Based Conversational Advisor',
+    'Automatic Filling of Applications and SmartOffice', 'Video Ready Revamp', 'Tata Play OTT Support POD']) {
+    assert.ok(s.includes(n), `missing project in #experience: ${n}`);
+  }
+});
+test('education', () => {
+  const s = sliceById('experience');
+  assert.ok(s.includes('B.Tech'), 'missing B.Tech');
+  assert.ok(s.includes('IMS Engineering College'), 'missing IMS Engineering College');
+});
+test('case study links', () => {
+  const s = sliceById('experience');
+  for (const slug of ['legacy-modernization-agentic-platform', 'devops-self-healing-ai',
+    'avatar-conversational-advisor', 'insurance-pdf-autofill']) {
+    assert.ok(s.includes(`href="/work/${slug}"`), `missing href="/work/${slug}"`);
+  }
+});
+test('experience expanders: all bullets in HTML, extras hidden, buttons wired', () => {
+  const s = sliceById('experience');
+  // Last (8th) bullet of the legacy-modernization project is server-rendered.
+  assert.ok(s.includes('LLM-as-a-judge scoring and regression checks before releases'), 'hidden bullet not in server HTML');
+  const buttons = s.match(/<button\s[^>]*>/g) || [];
+  assert.ok(buttons.length > 0, 'no expander buttons in #experience');
+  const ctrlIds = [];
+  for (const b of buttons) {
+    assert.match(b, /aria-expanded="false"/, `button not collapsed: ${b}`);
+    const ctrl = b.match(/aria-controls="([^"]+)"/);
+    assert.ok(ctrl, `button without aria-controls: ${b}`);
+    ctrlIds.push(ctrl[1]);
+    const target = s.match(new RegExp(`<\\w+[^>]*\\sid="${ctrl[1]}"[^>]*>`));
+    assert.ok(target, `aria-controls target id="${ctrl[1]}" not found`);
+    assert.match(target[0], /\shidden(=""|\s|>)/, `target id="${ctrl[1]}" is not hidden`);
+  }
+  assert.equal(new Set(ctrlIds).size, ctrlIds.length, 'aria-controls ids are not unique');
+  assert.ok(s.includes('Show all <!-- -->8') || s.includes('Show all 8'), 'no "Show all 8" label');
+});
+test('old resume section removed', () => {
+  assert.ok(!/\sid="resume"/.test(html), 'id="resume" still present');
+  assert.ok(!/role="tablist"/.test(sliceById('experience')), 'tabs inside #experience');
+});
