@@ -907,3 +907,18 @@ test('reveal never changes opacity', () => {
     assert.ok(!/opacity/.test(css.slice(start, end)), `@keyframes ${name} animates opacity`);
   }
 });
+
+// --- Release-gate minors ---
+test('print styles reset colour and gradient text', () => {
+  const css = builtCss();
+  const i = css.indexOf('@media print');
+  assert.ok(i !== -1, 'no @media print block in built CSS');
+  const block = css.slice(i);
+  assert.match(block, /\.text-gradient\{[^}]*-webkit-text-fill-color:currentColor!important/);
+  assert.match(block, /\*\{[^}]*color:#000!important/);
+});
+test('404 is noindex with no home canonical', () => {
+  const nf = readBuiltPage('/_not-found');
+  assert.match(nf, /<meta name="robots" content="noindex/);
+  assert.ok(!/rel="canonical"/.test(nf), 'canonical link present on 404');
+});

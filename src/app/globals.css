@@ -134,4 +134,19 @@
     background: white !important;
     color: black !important;
   }
+  * {
+    color: #000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    border-color: #999 !important;
+  }
+  .text-gradient {
+    background: none !important;
+    -webkit-text-fill-color: currentColor !important;
+    color: #000 !important;
+  }
+  .glow-accent {
+    display: none !important;
+  }
 }
