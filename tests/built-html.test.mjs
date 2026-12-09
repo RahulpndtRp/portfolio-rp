@@ -414,3 +414,16 @@ test('section eyebrows', () => {
   }
   assert.match(html.match(/<section[^>]*\sid="achievements"[^>]*>/)[0], /bg-surface/, '#achievements is not raised');
 });
+
+test('capabilities', () => {
+  const s = sliceById('capabilities');
+  for (const t of ['Agentic AI systems', 'RAG &amp; LLM engineering', 'Applied ML &amp; NLP', 'Production &amp; MLOps']) {
+    assert.ok(s.includes(t), `#capabilities lacks the pillar title: ${t}`);
+  }
+  for (const slug of ['legacy-modernization-agentic-platform', 'devops-self-healing-ai', 'avatar-conversational-advisor', 'insurance-pdf-autofill']) {
+    assert.ok(s.includes(`href="/work/${slug}"`), `#capabilities lacks a link to /work/${slug}`);
+  }
+  const lines = [...s.matchAll(/<p[^>]*text-muted[^>]*>([^<]*)<\/p>/g)].map(m => m[1]);
+  assert.ok(lines.length >= 4, 'pillar lines not found');
+  assert.ok(lines.every(l => !l.includes('%')), 'a pillar line contains a % character');
+});
