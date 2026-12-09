@@ -48,20 +48,13 @@ interface Period {
 }
 
 /**
- * The horizontal bar, 2017 to the present, with one proportional segment per period.
- * Decorative: every fact on it is repeated as text in the role cards and the education row.
+ * The horizontal bar, first job to the present, with one proportional segment per role.
+ * Decorative: every fact on it is repeated as text in the role cards.
  */
 function TimelineBar() {
-  const { education, roles } = profile;
+  const { roles } = profile;
+  // Work roles only: a degree is not work experience, so education never sits on this bar.
   const periods: Period[] = [
-    {
-      key: 'edu',
-      label: 'B.Tech',
-      dates: `${shortDate(education.start)} – ${shortDate(education.end)}`,
-      start: monthIndex(education.start),
-      end: monthIndex(education.end),
-      tone: 'edu',
-    },
     ...[...roles].reverse().map((role) => ({
       key: role.id,
       label: role.company,
@@ -194,7 +187,7 @@ const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
 export function Experience() {
   const { roles, education } = profile;
   const since = Math.min(...roles.map((r) => Number(r.start.split(' ')[1])));
-  const intro = `Where the work above was done: ${COUNT_WORDS[roles.length] ?? roles.length} roles since ${since}, after a ${education.degree}.`;
+  const intro = `Where the work above was done: ${COUNT_WORDS[roles.length] ?? roles.length} roles since ${since}.`;
 
   return (
     <Section
@@ -206,13 +199,16 @@ export function Experience() {
       <TimelineBar />
 
       <ol role="list" className="space-y-6 lg:mt-10 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0">
-        {roles.map((role) => (
-          <RailItem key={role.id} tone={roleTone(role)}>
+        {roles.map((role, i) => (
+          <RailItem key={role.id} tone={roleTone(role)} last={i === roles.length - 1}>
             <RoleCard role={role} />
           </RailItem>
         ))}
 
-        <RailItem tone="edu" last className="lg:col-span-2">
+      </ol>
+
+      {/* Education is its own block, outside the work timeline. */}
+      <div data-education className="mt-6">
           <div className="flex items-start gap-4 rounded-2xl border border-line p-5 md:items-center md:p-6">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-line bg-surface-2 text-accent-2">
               <GraduationCap aria-hidden="true" size={20} strokeWidth={1.5} />
@@ -231,8 +227,8 @@ export function Experience() {
               </p>
             </div>
           </div>
-        </RailItem>
-      </ol>
+      </div>
+
 
       <div className="mt-10 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
         <div>
