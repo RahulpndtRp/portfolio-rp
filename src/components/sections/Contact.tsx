@@ -501,7 +501,7 @@ export function Contact() {
                                                     Message sent successfully!
                                                 </p>
                                                 <p className="text-green-300/80 text-xs">
-                                                    Thanks for reaching out! I'll get back to you within 24 hours.
+                                                    Thanks for reaching out! I&apos;ll get back to you within 24 hours.
                                                 </p>
                                             </div>
                                         </div>

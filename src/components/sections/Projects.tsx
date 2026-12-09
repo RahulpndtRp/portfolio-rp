@@ -463,7 +463,7 @@ export function Projects() {
                         ) : (
                             <div className="col-span-full text-center py-12">
                                 <p className="text-gray-400 text-lg mb-4">
-                                    No projects found for "{activeFilter}"
+                                    No projects found for &quot;{activeFilter}&quot;
                                 </p>
                                 <Button
                                     variant="outline"
@@ -489,7 +489,7 @@ export function Projects() {
                             Interested in Similar Solutions?
                         </h3>
                         <p className="text-gray-300 mb-6">
-                            I build custom AI solutions for enterprises. Let's discuss your project requirements
+                            I build custom AI solutions for enterprises. Let&apos;s discuss your project requirements
                             and create something amazing together.
                         </p>
                         <div className="flex gap-4 justify-center">

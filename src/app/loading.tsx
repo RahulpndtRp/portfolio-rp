@@ -33,7 +33,7 @@ export default function Loading() {
                 {/* Fun tech facts while loading */}
                 <div className="mt-8 max-w-md mx-auto">
                     <p className="text-sm text-gray-500 italic">
-                        "Building the future of AI, one algorithm at a time..."
+                        &quot;Building the future of AI, one algorithm at a time...&quot;
                     </p>
                 </div>
             </div>

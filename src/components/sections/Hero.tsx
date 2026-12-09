@@ -55,7 +55,7 @@ export function Hero() {
                         {/* Main Heading with Rotating Specialty */}
                         <motion.div variants={ANIMATION_VARIANTS.fadeIn} className="space-y-4">
                             <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold leading-tight">
-                                Hi, I'm <span className="gradient-text">Rahul Pandey</span>
+                                Hi, I&apos;m <span className="gradient-text">Rahul Pandey</span>
                             </h1>
                             <div className="text-2xl md:text-4xl lg:text-5xl font-bold">
                                 <span className="text-white">Data Scientist & </span>
