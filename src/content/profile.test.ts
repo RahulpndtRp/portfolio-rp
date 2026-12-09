@@ -149,6 +149,18 @@ describe('content model', () => {
     }
   });
 
+  test('highlights for projects without a case study', () => {
+    // The home timeline lists these projects as one line each; the line is a resume fact, not a bullet.
+    for (const p of projects.filter((x) => !x.caseStudySlug)) {
+      expect(p.highlight, `${p.id} has no highlight`).toBeDefined();
+      expect(p.highlight!.length, `${p.id} highlight is too long`).toBeLessThanOrEqual(60);
+      expect(p.bullets, `${p.id} highlight copies a bullet`).not.toContain(p.highlight);
+    }
+    expect(projects.find((p) => p.id === 'tata-play-ott-support-pod')?.highlight).toBe(
+      'Few-shot BERT ticket classifier — 95% accuracy',
+    );
+  });
+
   test('every number in story, pillars, glance and diagrams is on the resume', () => {
     const tiles = glanceTiles();
     const awardsTile = tiles.find((t) => t.label === 'Hackathon winner');
@@ -157,6 +169,7 @@ describe('content model', () => {
     const copy: string[] = [
       ...projects.flatMap((p) => [
         ...(p.story ? [p.story.problem, p.story.built, p.story.result] : []),
+        p.highlight ?? '',
         ...(p.badges ?? []),
         ...(p.diagram
           ? [

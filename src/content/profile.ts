@@ -247,6 +247,8 @@ export const profile: Profile = {
           pillar: 'applied-ml',
           name: 'Video Ready Revamp',
           shortName: 'Video Ready Recommendations',
+          // resume: bullets 1-2 (recommendation engine; LightFM, SVD, TF-IDF). The resume gives no number.
+          highlight: 'Recommendation engine with LightFM, SVD and TF-IDF',
           summary: "Recommendation engine for Video Ready, TO THE NEW's internal product for OTT platforms.",
           overview: 'Video Ready is an internal product of TO THE NEW for OTT platforms.',
           bullets: [
@@ -265,6 +267,8 @@ export const profile: Profile = {
           pillar: 'applied-ml',
           name: 'Tata Play OTT Support POD',
           shortName: 'Tata Play Ticket Classifier',
+          // resume: bullet 1 (custom BERT model with few-shot learning to classify tickets, 95% accuracy).
+          highlight: 'Few-shot BERT ticket classifier — 95% accuracy',
           summary:
             'Freshservice-based support system for resolving Tata Play user queries, where agents address tickets as they arise.',
           overview:

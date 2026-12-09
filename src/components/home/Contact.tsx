@@ -35,7 +35,7 @@ function Row({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 
 export function Contact() {
   return (
-    <Section id="contact" eyebrow="Get in touch" title="Contact">
+    <Section id="contact" eyebrow="Get in touch" title="Contact" tone="raised">
       <div className="grid gap-12 md:grid-cols-12 md:gap-8">
         <div className="md:col-span-5">
           <h3 className="text-xl font-semibold tracking-tight text-fg md:text-2xl">
@@ -73,7 +73,7 @@ export function Contact() {
         </div>
 
         <div className="md:col-span-7">
-          <Card className="md:p-8">
+          <Card className="bg-surface-2 md:p-8">
             <h3 id={FORM_TITLE_ID} className="text-xl font-semibold tracking-tight text-fg">
               Send a message
             </h3>
