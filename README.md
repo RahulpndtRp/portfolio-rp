@@ -10,7 +10,7 @@ The home page has the hero, an at-a-glance strip, capability pillars, selected w
 - TypeScript
 - Tailwind CSS 3.4, with the design tokens in `tailwind.config.ts` and `src/ui/tokens.ts`
 - `next/font` (Inter and Space Grotesk) and `lucide-react` icons
-- No animation library. The only motion is CSS: colour transitions, plus a scroll-driven fade-in that runs only in browsers that support it and is turned off under `prefers-reduced-motion`.
+- No animation library. The only motion is CSS: colour transitions, plus a gentle scroll-driven rise (12px, no fade, so text keeps full contrast) that runs only in browsers that support it and is turned off under `prefers-reduced-motion`.
 - Vitest (unit tests), `node:test` (checks on the built HTML), Playwright with axe-core (end-to-end and accessibility tests)
 - Hosted on Vercel, with `@vercel/analytics`
 
@@ -50,7 +50,7 @@ All the facts live in one file, **`src/content/profile.ts`**: name, titles, summ
 
 - Copy numbers and their qualifiers exactly as the resume has them. `src/content/profile.test.ts` checks every number in the copy against the resume text.
 - A project becomes a case study when it has a `caseStudySlug`, a `story` (problem, what was built, result) and a `pillar`. Its page is generated at build time, and any other `/work/*` path returns a 404.
-- `tests/content.test.mjs` fails the build if `src/` contains banned claims (for example "Top 1%" or a phone number).
+- `tests/content.test.mjs` makes `npm test` fail if `src/` contains banned claims (for example "Top 1%" or a phone number).
 
 ## Resume
 

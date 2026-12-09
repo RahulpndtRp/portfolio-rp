@@ -112,7 +112,7 @@ function WorkCard({ study }: { study: CaseStudy }) {
           ) : null}
         </ul>
 
-        {/* Visual affordance only; the card itself is the link. */}
+        {/* Visual affordance only; the title link is stretched over the card. */}
         <span
           aria-hidden="true"
           className={cn(

@@ -41,6 +41,12 @@ async function fillContact(page: Page, message: string) {
   await page.getByRole('button', { name: 'Send message' }).click();
 }
 
+// Safety net for every test: no request ever reaches the real Formspree endpoint. Tests that exercise the
+// form add their own page.route (stubFormspree), which takes precedence over this one.
+test.beforeEach(async ({ page }) => {
+  await page.route('https://formspree.io/**', (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{}' }));
+});
+
 test('home renders', async ({ page }) => {
   const res = await page.goto('/');
   expect(res?.status()).toBe(200);
