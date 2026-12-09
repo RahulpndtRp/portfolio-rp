@@ -187,6 +187,37 @@ No invented architecture details. A simple architecture diagram is optional and 
 
 The owner reviews the look on the `dev` preview after the layout-shell and hero branches land. Visual changes after that are expected and cheap.
 
+### 6.3a v2 visual and information design (supersedes §6.3 and the §5.2 order; owner feedback 2026-12-09)
+After seeing the first redesign, the owner wrote that "previous one was better representation", that the information should be easier to understand rather than "just replica of my resume", and "keep working make it better". A side-by-side review of the old live site and the new dev build was run (`docs/superpowers/specs/2026-12-09-design-review-v2.md`). Its verdict: keep the new structure, accessibility and honesty, and bring back the old site's personality under strict rules.
+
+- **Theme "Midnight Signal".**
+  - Colours: `bg #0B1020`, `surface #121A2E`, `surface-2 #182238`, `line #24304D`, `line-strong #2E3B5C`, `fg #E6EAF2`, `muted #9AA6BF`, `accent #22D3EE` (hover `#67E8F9`, text on accent `#0B1020`), `accent-2 #A5B4FC` (large or icon elements may use `#818CF8`), `award #FBBF24`, reserved for the two hackathon wins.
+  - Every text pair meets WCAG AA. Never put white text on cyan.
+- **One gradient, `linear-gradient(135deg, #22D3EE, #818CF8)`, in four places only:**
+  1. the hero surname, as gradient text with a solid fallback;
+  2. a 2px ring around the circular hero photo;
+  3. a 1px top hairline on the At-a-glance strip and the Selected Work cards;
+  4. one static radial glow behind the hero photo.
+
+  No gradients anywhere else, and no glassmorphism, particles or emoji.
+- **Typography:** Space Grotesk (display: H1, H2, card titles, metric numerals) and Inter (body). Every H2 has an eyebrow (`01 · IMPACT` style, `accent-2`) and a one-line intro.
+- **Visual devices:**
+  - Lucide icons in 40×40 tiles.
+  - Cards: radius 16, hairline border; hover changes only the border.
+  - Pillar badges.
+  - Alternating `bg` and `surface` section bands.
+  - Optional scroll-driven fade-up in CSS only. Content stays visible where the browser doesn't support it, and the effect is disabled under reduced motion.
+- **Information design (resume facts only):**
+  - An At-a-glance strip of 5 tiles.
+  - "What I do": 4 capability pillars, each with a plain-English line, linked to the projects that prove it.
+  - Selected Work cards read Problem → What I built → Result, with metric tiles that keep their qualifiers.
+  - A condensed Experience timeline: no bullets on the home page; project names link to the case studies.
+  - Evidence-linked core skills, with the full list behind `<details>`.
+  - Case studies open with a metric strip, then Problem and a data-driven, accessible flow diagram drawn only from resume bullets.
+- **Page order:** Header → Hero → At-a-glance → What I do → Selected Work → Experience → Skills → Achievements → Contact → Footer.
+- **Navigation:** Work · Experience · Skills · Achievements · Contact. The header shows Contact and Download Resume on every viewport.
+- **Contact:** no claims that aren't on the resume ("24h response", "available now", "global reach", timezone banners).
+
 ### 6.4 SEO & sharing
 - `metadataBase`, canonical, and `og:url` all point to `https://www.rahulpandey.xyz`. Read it from `NEXT_PUBLIC_SITE_URL`, falling back to that value.
 - Title: "Rahul Pandey — Data Scientist, Generative & Agentic AI". Description from the resume summary.
