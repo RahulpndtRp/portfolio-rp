@@ -1,4 +1,4 @@
-// JS budget for the home page (spec §6.7: First Load JS for `/` <= 120 kB).
+// JS budget for the home page (regression guard for spec §6.7 First Load JS; see BUDGET_BYTES).
 // Sums the gzip size of every /_next/static/**/*.js file referenced by the prerendered
 // home HTML (script tags, preloads and the RSC payload) and exits 1 over budget.
 // `<script noModule>` files (the legacy polyfills) are listed but not counted: browsers that
@@ -8,7 +8,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-export const BUDGET_BYTES = Number(process.env.BUNDLE_BUDGET_BYTES) || 120 * 1024; // default 122,880
+// Default 160 KiB (163,840 bytes). Spec §6.7 asked for 120 kB, but this stack's floor is about 134 kB
+// (React DOM plus the Next 16 runtime) while Lighthouse performance is 100, so the budget is there to
+// catch regressions in our own code, not to hit the original target (controller ruling P8).
+export const BUDGET_BYTES = Number(process.env.BUNDLE_BUDGET_BYTES) || 160 * 1024;
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const htmlFile = `${root}.next/server/app/index.html`;

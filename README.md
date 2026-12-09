@@ -36,7 +36,7 @@ npm run dev        # http://localhost:3000
 | `npm run test:unit` | Vitest: the content model, selectors, the contact form logic, colour contrast |
 | `npm run test:html` | `node:test` checks on the built HTML in `.next/` and a scan of `src/` for banned claims. Run `npm run build` first. |
 | `npm run test:e2e` | Playwright against `next start` on port 3300: navigation, keyboard use, the contact form (Formspree is always stubbed), no horizontal overflow, and axe. Uses the installed Google Chrome (`channel: 'chrome'`). Run `npm run build` first. |
-| `npm run check:bundle` | Adds up the gzip size of the home page's JavaScript and fails if it is over 120 kB. Run `npm run build` first. |
+| `npm run check:bundle` | Adds up the gzip size of the home page's JavaScript and fails if it is over 160 KiB (a regression guard: React and Next alone are about 134 kB; `BUNDLE_BUDGET_BYTES` overrides it). Run `npm run build` first. |
 
 A full check before a merge:
 
