@@ -96,7 +96,7 @@ export function Experience() {
   const { roles, education } = profile;
 
   return (
-    <Section id="experience" title="Experience">
+    <Section id="experience" eyebrow="Career" title="Experience" intro="Roles, projects and education.">
       <ol>
         {roles.map((role) => (
           <TimelineItem key={role.id}>

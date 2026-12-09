@@ -1,6 +1,6 @@
 // src/app/layout.tsx
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { Header } from '@/components/site/Header';
 import { Footer } from '@/components/site/Footer';
@@ -9,6 +9,14 @@ const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-inter'
+});
+
+// Display face for H1, H2, card titles and metric numerals (Tailwind `font-display`).
+const spaceGrotesk = Space_Grotesk({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  display: 'swap',
+  variable: '--font-display',
 });
 
 const SITE_URL = 'https://www.rahulpandey.xyz';
@@ -84,7 +92,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0B0D12',
+  themeColor: '#0B1020',
 };
 
 // JSON-LD structured data (facts from the current resume only)
@@ -152,7 +160,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`scroll-smooth motion-reduce:scroll-auto ${inter.variable}`}>
+    <html lang="en" className={`scroll-smooth motion-reduce:scroll-auto ${inter.variable} ${spaceGrotesk.variable}`}>
       <head>
         {/* Favicon */}
         <link rel="icon" href="/favicon.ico" sizes="any" />

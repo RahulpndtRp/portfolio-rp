@@ -117,7 +117,7 @@ function OpenSource() {
 
 export function SelectedWork() {
   return (
-    <Section id="work" title="Selected Work">
+    <Section id="work" eyebrow="Case studies" title="Selected Work" intro="Problems I've solved, and what changed.">
       <ul className="grid gap-6 md:grid-cols-2">
         {caseStudies().map((study) => (
           <li key={study.project.id}>

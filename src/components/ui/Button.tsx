@@ -31,7 +31,7 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary: 'bg-accent text-accent-ink hover:bg-accent-strong',
-  secondary: 'border border-line text-fg hover:border-accent',
+  secondary: 'border border-line-strong text-fg hover:border-accent',
   ghost: 'text-muted hover:text-fg',
 };
 

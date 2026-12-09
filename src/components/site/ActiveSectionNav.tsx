@@ -45,7 +45,8 @@ export function ActiveSectionNav({ className }: { className?: string }) {
               href={navHref(item.id)}
               aria-current={active === item.id ? 'true' : undefined}
               className={cn(
-                'rounded-md px-3 py-2 text-sm text-muted hover:text-fg aria-[current=true]:text-accent',
+                // Active section: fg text plus a 2px accent underline, driven by aria-current.
+                'rounded-md px-3 py-2 text-sm text-muted decoration-accent decoration-2 underline-offset-[10px] hover:text-fg aria-[current=true]:text-fg aria-[current=true]:underline',
                 colorTransition,
                 focusRing,
               )}

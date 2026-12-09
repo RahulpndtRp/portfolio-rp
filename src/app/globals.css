@@ -2,14 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* CSS Variables for consistent theming */
-:root {
-  --color-ai-blue: #00D4FF;
-  --color-ai-purple: #6366F1;
-  --color-ai-dark: #0F0F23;
-  --color-ai-gray: #1A1A2E;
-}
-
 @layer base {
   body {
     @apply bg-bg text-fg antialiased;
@@ -20,88 +12,102 @@
   }
 }
 
-/* Enhanced gradient text with better contrast */
-.gradient-text {
-  background: linear-gradient(135deg, var(--color-ai-blue), var(--color-ai-purple));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  font-weight: 700;
+/*
+ * The v2 gradient: cyan to indigo, 135deg. Spec §6.3a allows it in exactly four places:
+ * the hero surname (.text-gradient), the hero photo ring (.ring-gradient), the top
+ * hairline on the At-a-glance strip and Selected Work cards (.hairline-gradient), and one
+ * static glow behind the hero photo (.glow-accent, on an aria-hidden element).
+ */
+@layer utilities {
+  /* Solid accent first: the fallback wherever background-clip:text is unsupported. */
+  .text-gradient {
+    color: #22d3ee;
+  }
+
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .text-gradient {
+      background-image: linear-gradient(135deg, #22d3ee, #818cf8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  }
+
+  /* A 2px ring: put it on a wrapper with the same radius as the child (e.g. rounded-full). */
+  .ring-gradient {
+    padding: 2px;
+    background-image: linear-gradient(135deg, #22d3ee, #818cf8);
+  }
+
+  /* A 1px gradient line along the top edge. The host needs a radius-matching overflow clip. */
+  .hairline-gradient {
+    position: relative;
+  }
+
+  .hairline-gradient::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background-image: linear-gradient(135deg, #22d3ee, #818cf8);
+    pointer-events: none;
+  }
+
+  .glow-accent {
+    background-image: radial-gradient(#22d3ee33, transparent 70%);
+    filter: blur(80px);
+    pointer-events: none;
+  }
+
+  @media (forced-colors: active) {
+    .text-gradient {
+      background: none;
+      color: CanvasText;
+      -webkit-text-fill-color: currentColor;
+    }
+
+    .ring-gradient {
+      background: none;
+      border: 2px solid CanvasText;
+      padding: 0;
+    }
+
+    .glow-accent {
+      display: none;
+    }
+  }
 }
 
-/* Improved glass effect with better performance */
-.glass-effect {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-}
+/*
+ * Section entry: a CSS scroll-driven fade-up. It exists only where the browser supports
+ * view timelines and the visitor has not asked for reduced motion; everywhere else
+ * .reveal has no styles and content is simply visible. Never used on the hero.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes reveal-fade-up {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
 
-/* Enhanced hero gradient with better performance */
-.hero-gradient {
-  background:
-    radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.3) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(0, 212, 255, 0.3) 0%, transparent 50%),
-    linear-gradient(135deg, var(--color-ai-dark) 0%, #1A1A2E 100%);
-}
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
 
-/* Safe project card enhancements */
-.project-card-enhanced {
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: transform;
-}
-
-.project-card-enhanced:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 25px rgba(0, 212, 255, 0.15);
-}
-
-/* Enhanced modal backdrop */
-.modal-backdrop {
-  background: rgba(15, 15, 35, 0.95);
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
-}
-
-/* Improved metric glow effect */
-.metric-glow {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: transform, box-shadow;
-}
-
-.metric-glow:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(0, 212, 255, 0.2);
-}
-
-/* Enhanced resume section animations */
-.timeline-item {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: transform;
-}
-
-.timeline-item:hover {
-  transform: translateX(4px);
-}
-
-.cert-card {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: transform, box-shadow;
-}
-
-.cert-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(0, 212, 255, 0.15);
-}
-
-/* Performance optimizations */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+    /*
+     * The fade ends 160px after the wrapper's top edge enters, whatever its height.
+     * (A percentage range such as "cover 25%" scales with height: tall sections were
+     * still half-transparent with their heading near the top of the viewport.)
+     */
+    .reveal {
+      animation: reveal-fade-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 160px;
+    }
+  }
 }
 
 /* Reduce motion for users who prefer it */
@@ -113,70 +119,9 @@
   }
 }
 
-/* Print styles */
 @media print {
-  .no-print {
-    display: none !important;
-  }
-
   body {
     background: white !important;
     color: black !important;
   }
-
-  .gradient-text {
-    -webkit-text-fill-color: initial;
-    background: none;
-    color: black;
-  }
-}
-
-/* Loading animations */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateX(-20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-/* Utility classes */
-.animate-fade-in {
-  animation: fadeIn 0.6s ease-out;
-}
-
-.animate-slide-in {
-  animation: slideIn 0.6s ease-out;
-}
-
-.animate-scale-in {
-  animation: scaleIn 0.6s ease-out;
 }
