@@ -39,11 +39,6 @@ export interface Education {
     relevantCourses?: string[];
 }
 
-export interface Skill {
-    name: string;
-    category: 'Generative AI' | 'LLMs' | 'Agentic AI' | 'Machine Learning' | 'Deep Learning' | 'NVIDIA Tech' | 'ML & DL Tools' | 'IDE/Build Tools' | 'Cloud Services' | 'Database' | 'Programming Languages/Frameworks';
-}
-
 export interface ContactForm {
     name: string;
     email: string;

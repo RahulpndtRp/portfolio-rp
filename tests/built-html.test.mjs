@@ -209,3 +209,24 @@ test('case study shows all bullets', () => {
   const page = readBuiltPage('/work/legacy-modernization-agentic-platform');
   assert.ok(page.includes('LLM-as-a-judge scoring and regression checks before releases'), 'last bullet missing');
 });
+
+// --- Phase 2 skills and achievements (Task 6) ---
+const escHtml = (s) => s.replace(/&/g, '&amp;');
+test('skills groups', () => {
+  const s = sliceById('skills');
+  for (const g of ['Generative AI', 'LLMs', 'Agentic AI', 'Machine Learning', 'Deep Learning', 'NVIDIA Tech', 'ML & DL Tools',
+    'IDE/Build Tools', 'Cloud Services', 'Database', 'Programming Languages/Frameworks']) {
+    assert.ok(s.includes(escHtml(g)), `missing skill group: ${g}`);
+  }
+});
+test('achievements', () => {
+  const s = sliceById('achievements');
+  for (const a of ['Winner of NVIDIA AI NIM Hackathon at NVIDIA AI Summit 2024', 'Winner of India GSI Open Hackathon 2025',
+    'Claude Certified Architect – Foundations Certification', 'Databricks Certified Machine Learning Associate',
+    'Introduction to TensorFlow for Artificial Intelligence, Machine Learning, and Deep Learning',
+    'Convolutional Neural Networks in TensorFlow', 'Statistics &amp; Mathematics for Data Science &amp; Data Analytics',
+    'NLP-Natural Language Processing with Python']) {
+    assert.ok(s.includes(a), `missing from achievements: ${a}`);
+  }
+});
+test('no percentages in skills', () => assert.ok(!sliceById('skills').includes('%'), '% found in skills'));

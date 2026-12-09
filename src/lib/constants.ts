@@ -1,8 +1,5 @@
 // src/lib/constants.ts
 
-// Import professional data
-import { professionalHighlights } from '@/data/professional';
-
 export const SITE_CONFIG = {
     brandName: 'Rahul Pandey',
     name: 'Rahul Pandey - Data Scientist Portfolio',
@@ -36,21 +33,6 @@ export const ANIMATION_VARIANTS = {
             }
         }
     }
-};
-
-// Heading colours for skill categories (keys match src/data/skills.ts)
-export const TECH_CATEGORIES = {
-    'Generative AI': '#00D4FF',
-    'LLMs': '#6366F1',
-    'Agentic AI': '#00D4FF',
-    'Machine Learning': '#6366F1',
-    'Deep Learning': '#00D4FF',
-    'NVIDIA Tech': '#6366F1',
-    'ML & DL Tools': '#00D4FF',
-    'IDE/Build Tools': '#6366F1',
-    'Cloud Services': '#00D4FF',
-    'Database': '#6366F1',
-    'Programming Languages/Frameworks': '#00D4FF'
 };
 
 export const CONTACT_INFO = {
@@ -101,6 +83,3 @@ export const FORM_CONFIG = {
         message: 'Tell me about the role…'
     }
 };
-
-// Export professional data for components
-export const PROFESSIONAL_HIGHLIGHTS = professionalHighlights;
