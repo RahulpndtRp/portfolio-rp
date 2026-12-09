@@ -107,6 +107,15 @@
       animation-timeline: view();
       animation-range: entry 0% entry 160px;
     }
+
+    /* Print and full-page capture: the reveal sits at its start state off-screen, so show everything. */
+    @media print {
+      .reveal {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
   }
 }
 

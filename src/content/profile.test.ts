@@ -59,6 +59,13 @@ describe('content model', () => {
     expect(profile.yearsOfExperience).toBe('5+');
   });
 
+  test('every project has a short name of at most 32 chars', () => {
+    for (const p of projects) {
+      expect(p.shortName, `no shortName: ${p.id}`).toBeTruthy();
+      expect(p.shortName!.length).toBeLessThanOrEqual(32);
+    }
+  });
+
   test('case study slugs', () => {
     expect(caseStudies().map((c) => c.project.caseStudySlug)).toEqual(SLUGS);
   });

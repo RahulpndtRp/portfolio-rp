@@ -24,6 +24,8 @@ export interface Diagram { title: string; steps: DiagramNode[][]; rail?: string 
 export interface WorkProject {
   id: string;
   name: string;
+  /** Compact name (<= 32 chars) for dense lists such as the capability pillars. */
+  shortName?: string;
   summary: string;
   overview: string;
   bullets: string[];
