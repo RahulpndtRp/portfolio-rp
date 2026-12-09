@@ -798,3 +798,9 @@ for (const { slug, name } of CASE_STUDIES) {
     assert.equal(metaContent(page, 'name', 'twitter:card'), 'summary_large_image');
   });
 }
+test('share images resolve on the custom domain', () => {
+  for (const [label, page] of [['home', html], ['case study', readBuiltPage('/work/devops-self-healing-ai')]]) {
+    const urls = [metaContent(page, 'property', 'og:image'), metaContent(page, 'name', 'twitter:image')];
+    for (const url of urls) assert.ok(url && url.startsWith(`${SITE}/`), `${label}: share image ${url} is not on ${SITE}/`);
+  }
+});

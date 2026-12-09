@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Params }, parent: R
   if (!study) return {};
   const title = `${study.project.name} — Rahul Pandey`;
   const description = study.project.summary;
-  // Absolute on the custom domain, whatever metadataBase (NEXT_PUBLIC_SITE_URL) is.
+  // Absolute URL on the custom domain (the same origin as metadataBase).
   const url = absoluteUrl(`/work/${slug}`);
   // A page-level openGraph/twitter object replaces the root one, so carry the shared card from
   // app/opengraph-image.tsx over explicitly.

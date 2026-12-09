@@ -23,6 +23,11 @@ describe('personJsonLd', () => {
     ]);
   });
 
+  it('lists the four capability pillars as knowsAbout', () => {
+    expect(ld.knowsAbout).toEqual(profile.pillars.map((p) => p.title));
+    expect(ld.knowsAbout).toHaveLength(4);
+  });
+
   it('never carries a telephone', () => {
     expect(JSON.stringify(ld)).not.toMatch(/telephone/i);
   });

@@ -14,6 +14,7 @@ export function personJsonLd(): Record<string, unknown> {
     sameAs: [profile.links.linkedin, profile.links.github],
     alumniOf: { '@type': 'CollegeOrUniversity', name: profile.education.institution },
     award: profile.awards.map((a) => a.title),
+    knowsAbout: profile.pillars.map((p) => p.title),
   };
 }
 
