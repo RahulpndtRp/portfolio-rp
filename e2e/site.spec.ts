@@ -211,3 +211,15 @@ for (const path of ['/', `/work/${WORK_SLUGS[0]}`, '/work/foo']) {
     ).toEqual([]);
   });
 }
+
+// With motion allowed (most visitors), the scroll-linked reveal can rest mid-animation; text must still pass contrast.
+test.describe('motion allowed', () => {
+  test.use({ reducedMotion: 'no-preference' });
+  for (const path of ['/', ...WORK_SLUGS.map((s) => `/work/${s}`)]) {
+    test(`contrast with the scroll reveal: ${path}`, async ({ page }) => {
+      await page.goto(path);
+      const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+      expect(results.violations.flatMap((v) => v.nodes.map((n) => n.target.join(' ')))).toEqual([]);
+    });
+  }
+});

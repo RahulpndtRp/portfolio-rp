@@ -888,3 +888,22 @@ test('experience intro is derived from the profile', () => {
   assert.ok(intro[1].includes('B.Tech. in Computer Science and Engineering'), `intro lacks the resume degree: ${intro[1]}`);
   assert.ok(intro[1].includes('since 2021'), `intro lacks the first role year: ${intro[1]}`);
 });
+test('reveal never changes opacity', () => {
+  // A scroll-linked animation holds its in-between state while the page is still: a fade would leave
+  // text near the viewport's bottom edge semi-transparent and below AA contrast.
+  const css = builtCss();
+  // The shorthand's tokens come in any order once minified: the name is the token with a @keyframes rule.
+  const names = [...css.matchAll(/\.reveal\{[^}]*?animation:([^;}!]+)/g)]
+    .flatMap(m => m[1].split(/[\s,]+/))
+    .filter(t => css.includes(`@keyframes ${t}{`));
+  assert.ok(names.length > 0, 'no .reveal animation with a @keyframes rule found');
+  for (const name of names) {
+    const start = css.indexOf(`@keyframes ${name}{`);
+    let depth = 0, end = start;
+    for (; end < css.length; end++) {
+      if (css[end] === '{') depth++;
+      else if (css[end] === '}' && --depth === 0) break;
+    }
+    assert.ok(!/opacity/.test(css.slice(start, end)), `@keyframes ${name} animates opacity`);
+  }
+});
