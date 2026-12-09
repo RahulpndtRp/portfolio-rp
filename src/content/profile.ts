@@ -13,7 +13,7 @@ export const profile: Profile = {
   location: 'India',
   email: 'pyrahulpndt@gmail.com',
   siteUrl: 'https://www.rahulpandey.xyz',
-  resumeUrl: '/resume.pdf',
+  resumeUrl: '/Rahul_Pandey_Resume.pdf',
   resumeFileName: 'Rahul_Pandey_Resume.pdf',
   links: {
     linkedin: 'https://www.linkedin.com/in/rp-rahulpandey/',

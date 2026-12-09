@@ -14,7 +14,7 @@ test('anchors resolve', () => {
   assert.deepEqual(missing, []);
 });
 test('resume link', () => {
-  assert.match(html, /href="\/resume\.pdf"/);
+  assert.match(html, /href="\/Rahul_Pandey_Resume\.pdf"/);
   assert.ok(existsSync('public/resume.pdf'));
 });
 test('canonical is custom domain', () => assert.match(html, /rel="canonical" href="https:\/\/www\.rahulpandey\.xyz\/?"/));
@@ -36,8 +36,8 @@ const sliceTag = (tag) => {
 test('header has download resume', () => {
   const anchors = sliceTag('header').match(/<a\s[^>]*>/g) || [];
   assert.ok(
-    anchors.some(a => a.includes('href="/resume.pdf"') && a.includes('download="Rahul_Pandey_Resume.pdf"')),
-    'no <a href="/resume.pdf" download="Rahul_Pandey_Resume.pdf"> inside <header>'
+    anchors.some(a => a.includes('href="/Rahul_Pandey_Resume.pdf"') && a.includes('download="Rahul_Pandey_Resume.pdf"')),
+    'no <a href="/Rahul_Pandey_Resume.pdf" download="Rahul_Pandey_Resume.pdf"> inside <header>'
   );
 });
 test('skip link first', () => {
@@ -83,7 +83,7 @@ test('hero facts', () => {
 });
 test('hero ctas', () => {
   const hero = sliceById('top');
-  assert.ok(hero.includes('href="/resume.pdf"'), 'no href="/resume.pdf" in the hero');
+  assert.ok(hero.includes('href="/Rahul_Pandey_Resume.pdf"'), 'no href="/Rahul_Pandey_Resume.pdf" in the hero');
   assert.ok(hero.includes('href="#contact"'), 'no href="#contact" in the hero');
 });
 test('hero visible without JS', () => assert.ok(!/opacity:\s*0(?![.\d])/.test(sliceById('top')), 'hero contains opacity:0'));
@@ -186,7 +186,7 @@ for (const { slug, name, dates } of CASE_STUDIES) {
     assert.ok(h1s[0].includes(name), `<h1> does not contain ${name}`);
     assert.equal((page.match(/<main[\s>]/g) || []).length, 1, 'expected exactly one <main>');
     assert.ok(page.includes(dates), `missing role dates ${dates}`);
-    assert.ok(page.includes('href="/resume.pdf"'), 'no href="/resume.pdf"');
+    assert.ok(page.includes('href="/Rahul_Pandey_Resume.pdf"'), 'no href="/Rahul_Pandey_Resume.pdf"');
     assert.ok(page.includes('href="/#contact"'), 'no href="/#contact"');
     assert.ok(page.includes('href="/#work"'), 'no "All work" breadcrumb to /#work');
     assert.match(page, new RegExp(`<title>[^<]*${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} — Rahul Pandey</title>`), 'title');
@@ -294,7 +294,7 @@ test('header has contact and resume', () => {
   // Outside the nav lists: Contact and Resume are direct header controls, one tap on every viewport.
   const header = sliceTag('header').replace(/<nav[\s\S]*?<\/nav>/g, '');
   assert.ok(header.includes('href="/#contact"'), 'no href="/#contact" control in <header> outside the nav');
-  assert.ok(header.includes('href="/resume.pdf"'), 'no /resume.pdf link in <header>');
+  assert.ok(header.includes('href="/Rahul_Pandey_Resume.pdf"'), 'no /Rahul_Pandey_Resume.pdf link in <header>');
 });
 /** Removes every element (with its subtree) whose opening tag matches `isTarget`. Assumes well-formed HTML. */
 const dropElements = (src, isTarget) => {
