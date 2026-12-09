@@ -1,5 +1,5 @@
 import { profile } from './profile';
-import type { GlanceTile, Metric, Pillar, Role, WorkProject } from './types';
+import type { Award, GlanceTile, Metric, Pillar, Role, WorkProject } from './types';
 
 export type CaseStudy = { project: WorkProject; role: Role };
 
@@ -81,4 +81,26 @@ export function pillarProjects(pillarId: Pillar['id']): WorkProject[] {
   const pillar = profile.pillars.find((p) => p.id === pillarId);
   if (!pillar) throw new Error(`no pillar: ${pillarId}`);
   return pillar.evidence.map(findProject);
+}
+
+export type CoreStackGroup = { pillar: Pillar; items: { name: string; usedIn: WorkProject[] }[] };
+
+// Each pillar's 4 tools with the projects whose `tech` lists the tool (exact match), in profile.roles order.
+// A tool with no project gets an empty `usedIn` and the UI shows no "Used in" line for it (never invented).
+export function coreStack(): CoreStackGroup[] {
+  const projects = profile.roles.flatMap((r) => r.projects);
+  return profile.pillars.map((pillar) => ({
+    pillar,
+    items: pillar.tools.map((name) => ({ name, usedIn: projects.filter((p) => p.tech.includes(name)) })),
+  }));
+}
+
+// What an award's resume title says beyond its event and year, e.g. "at NVIDIA AI Summit"; '' when nothing.
+export function awardDetail(award: Award): string {
+  return award.title
+    .replace(/^Winner of\s+/, '')
+    .replace(award.event, '')
+    .replace(new RegExp(`\\s*${award.year}$`), '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }

@@ -425,7 +425,8 @@ test('skills groups', () => {
 });
 test('achievements', () => {
   const s = sliceById('achievements');
-  for (const a of ['Winner of NVIDIA AI NIM Hackathon at NVIDIA AI Summit 2024', 'Winner of India GSI Open Hackathon 2025',
+  // Award wins are checked by 'awards amber' (event + year + venue, without the duplicated title line).
+  for (const a of ['NVIDIA AI NIM Hackathon', 'India GSI Open Hackathon',
     'Claude Certified Architect – Foundations Certification', 'Databricks Certified Machine Learning Associate',
     'Introduction to TensorFlow for Artificial Intelligence, Machine Learning, and Deep Learning',
     'Convolutional Neural Networks in TensorFlow', 'Statistics &amp; Mathematics for Data Science &amp; Data Analytics',
@@ -588,4 +589,56 @@ test('capabilities', () => {
   const lines = [...s.matchAll(/<p[^>]*text-muted[^>]*>([^<]*)<\/p>/g)].map(m => m[1]);
   assert.ok(lines.length >= 4, 'pillar lines not found');
   assert.ok(lines.every(l => !l.includes('%')), 'a pillar line contains a % character');
+});
+
+// --- Phase 2b skills, achievements, footer (v2 Task 7) ---
+const PILLAR_TOOLS = {
+  'Agentic AI systems': ['LangGraph', 'Google ADK', 'LangChain', 'Amazon Bedrock'],
+  'RAG &amp; LLM engineering': ['RAG', 'FAISS', 'Llama', 'NeMo'],
+  'Applied ML &amp; NLP': ['DistilBERT', 'BERT', 'LightFM', 'SVD'],
+  'Production &amp; MLOps': ['AWS SageMaker', 'Jenkins', 'Docker', 'FastAPI'],
+};
+const SKILL_GROUPS = ['Generative AI', 'LLMs', 'Agentic AI', 'Machine Learning', 'Deep Learning', 'NVIDIA Tech', 'ML & DL Tools',
+  'IDE/Build Tools', 'Cloud Services', 'Database', 'Programming Languages/Frameworks'];
+test('core stack', () => {
+  const s = sliceById('skills');
+  const core = s.slice(0, s.indexOf('<details'));
+  for (const [title, tools] of Object.entries(PILLAR_TOOLS)) {
+    assert.ok(core.includes(`>${title}<`), `core stack lacks the pillar ${title}`);
+    for (const tool of tools) assert.ok(core.includes(`>${tool}<`), `core stack lacks the tool ${tool} (${title})`);
+  }
+  assert.ok(core.includes('Used in'), 'no "Used in" line');
+  assert.ok(core.includes('href="/work/legacy-modernization-agentic-platform"'), 'used-in names do not link to case studies');
+  assert.ok(core.includes('>Tata Play Ticket Classifier<'), 'a used-in project without a case study is missing');
+});
+test('full skills behind details', () => {
+  const s = sliceById('skills');
+  const start = s.indexOf('<details');
+  assert.ok(start !== -1, 'no <details> in #skills');
+  const details = s.slice(start, s.indexOf('</details>', start));
+  assert.match(details, /<summary[^>]*>[\s\S]*Full skills list \(11 groups\)/, 'summary text');
+  for (const g of SKILL_GROUPS) assert.ok(details.includes(`<dt`) && details.includes(escHtml(g)), `details lacks the group ${g}`);
+  assert.equal((details.match(/<dt[\s>]/g) || []).length, 11, 'details does not hold 11 groups');
+});
+test('awards amber', () => {
+  const s = sliceById('achievements');
+  assert.match(s, /text-award(?![-\w])/, 'no text-award in #achievements');
+  for (const event of ['NVIDIA AI NIM Hackathon', 'India GSI Open Hackathon']) {
+    assert.equal(s.split(`>${event}<`).length - 1, 1, `${event} should appear exactly once as text`);
+  }
+  // The resume title line is not repeated under the event name (review §2.5).
+  assert.ok(!s.includes('Winner of NVIDIA AI NIM Hackathon'), 'duplicated award title line');
+  assert.ok(!s.includes('Winner of India GSI Open Hackathon'), 'duplicated award title line');
+  assert.ok(s.includes('at NVIDIA AI Summit'), 'the venue from the resume title is lost');
+  for (const year of ['2024', '2025']) assert.match(s, new RegExp(`Winner(?:<!-- -->)? · (?:<!-- -->)?${year}`), `no "Winner · ${year}"`);
+});
+test('footer', () => {
+  const footer = sliceTag('footer');
+  assert.ok(footer.includes('Data Scientist — Generative &amp; Agentic AI'), 'footer lacks the display title');
+  assert.ok(footer.includes('Rahul Pandey'), 'footer lacks the name');
+  assert.ok(/<a[^>]*href="\/Rahul_Pandey_Resume\.pdf"[^>]*download="Rahul_Pandey_Resume\.pdf"/.test(footer), 'no resume download in footer');
+  assert.ok(footer.includes('Download resume'), 'no "Download resume" link text');
+  for (const label of ['LinkedIn', 'GitHub']) assert.ok(footer.includes(`aria-label="${label}"`), `no ${label} icon link`);
+  assert.match(footer, /href="mailto:[^"]+"[^>]*aria-label="Email/, 'no email icon link');
+  assert.ok(footer.includes('©'), 'no ©');
 });

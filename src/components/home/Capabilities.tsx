@@ -9,7 +9,7 @@ import { Chip } from '@/components/ui/Chip';
 import { colorTransition, focusRing } from '@/components/ui/styles';
 import { cn } from '@/lib/utils';
 
-const ICONS: Record<Pillar['icon'], LucideIcon> = { Bot, DatabaseZap, Brain, Rocket };
+export const PILLAR_ICONS: Record<Pillar['icon'], LucideIcon> = { Bot, DatabaseZap, Brain, Rocket };
 
 /** Four plain-English capability pillars; titles, lines, evidence and tools come only from profile.pillars. */
 export function Capabilities() {
@@ -22,7 +22,7 @@ export function Capabilities() {
     >
       <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         {profile.pillars.map((pillar) => {
-          const Icon = ICONS[pillar.icon];
+          const Icon = PILLAR_ICONS[pillar.icon];
           const titleId = `pillar-${pillar.id}`;
           return (
             <li key={pillar.id} className="flex">
