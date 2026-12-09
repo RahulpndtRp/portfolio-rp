@@ -44,13 +44,14 @@ export function Header() {
           >
             <Mail aria-hidden="true" className="h-5 w-5" />
           </Link>
-          <Button href={navHref('contact')} variant="secondary" className="hidden lg:inline-flex">
+          <Button href={navHref('contact')} variant="secondary" className="hidden whitespace-nowrap lg:inline-flex">
             Contact me
           </Button>
-          <Button href={profile.resumeUrl} download={profile.resumeFileName} className="h-11 px-3 sm:px-4 lg:h-10">
+          <Button href={profile.resumeUrl} download={profile.resumeFileName} className="h-11 whitespace-nowrap px-3 sm:px-4 lg:h-10">
             <Download aria-hidden="true" className="h-4 w-4" />
             <span>
-              <span className="sr-only lg:not-sr-only">Download </span>Resume
+              {/* not-sr-only resets white-space to normal, so restore nowrap or "Download" wraps at lg. */}
+              <span className="sr-only lg:not-sr-only lg:whitespace-nowrap">Download </span>Resume
             </span>
           </Button>
           <MobileNav />

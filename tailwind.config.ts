@@ -7,9 +7,6 @@ const config: Config = {
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
-  // The gradient utilities in globals.css are defined once for the v2 theme and
-  // used by later sections; keep them in the build even before their first use.
-  safelist: ['text-gradient', 'ring-gradient', 'hairline-gradient', 'glow-accent'],
   theme: {
     extend: {
       // "Midnight Signal" (spec §6.3a). Text pairs are checked by src/ui/contrast.test.ts.

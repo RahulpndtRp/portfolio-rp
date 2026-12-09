@@ -71,15 +71,21 @@ const sliceById = (id, src = html) => {
 test('hero h1', () => {
   const h1s = html.match(/<h1[\s>][\s\S]*?<\/h1>/g) || [];
   assert.equal(h1s.length, 1, `expected exactly one <h1>, found ${h1s.length}`);
-  assert.ok(h1s[0].includes('Rahul Pandey'), 'the <h1> does not contain "Rahul Pandey"');
+  // Text content, not raw HTML: the surname sits in its own gradient <span>.
+  assert.ok(h1s[0].replace(/<[^>]+>/g, '').includes('Rahul Pandey'), 'the <h1> does not contain "Rahul Pandey"');
   assert.ok(sliceById('top').includes('<h1'), 'the <h1> is not inside the id="top" hero');
 });
 test('hero facts', () => {
-  for (const s of ['Data Scientist — Generative &amp; Agentic AI', 'AI/ML Computational Science Senior Analyst',
-    'Accenture', '5+ years', 'NVIDIA AI NIM Hackathon', 'India GSI Open Hackathon']) {
-    assert.ok(html.includes(s), `missing: ${s}`);
-    assert.ok(sliceById('top').includes(s), `missing from the hero: ${s}`);
+  // The display title stays on the page (<title>); the hero states it as its eyebrow, "·"-separated (v2 §5).
+  assert.ok(html.includes('Data Scientist — Generative &amp; Agentic AI'), 'missing: the display title');
+  const hero = sliceById('top');
+  const eyebrow = hero.match(/<p[^>]*uppercase[^>]*>([^<]*)<\/p>/);
+  assert.ok(eyebrow && eyebrow[1].toUpperCase() === 'DATA SCIENTIST · GENERATIVE &AMP; AGENTIC AI',
+    `hero eyebrow is not DATA SCIENTIST · GENERATIVE & AGENTIC AI (${eyebrow && eyebrow[1]})`);
+  for (const s of ['AI/ML Computational Science Senior Analyst', 'Accenture', 'NVIDIA AI NIM Hackathon', 'India GSI Open Hackathon']) {
+    assert.ok(hero.includes(s), `missing from the hero: ${s}`);
   }
+  // "5+ years" moved from a bare hero bullet to the At-a-glance strip (asserted in 'glance tiles').
 });
 test('hero ctas', () => {
   const hero = sliceById('top');
@@ -87,6 +93,41 @@ test('hero ctas', () => {
   assert.ok(hero.includes('href="#contact"'), 'no href="#contact" in the hero');
 });
 test('hero visible without JS', () => assert.ok(!/opacity:\s*0(?![.\d])/.test(sliceById('top')), 'hero contains opacity:0'));
+// --- Phase 2b hero v2 and At-a-glance (Task 3) ---
+test('hero gradient surname', () => {
+  const hero = sliceById('top');
+  assert.match(hero, /<span[^>]*\sclass="text-gradient[^"]*"[^>]*>Pandey<\/span>/, 'no <span class="text-gradient…">Pandey</span> in the hero');
+  // The h1's accessible name is still "Rahul Pandey" (text content, no aria-label override).
+  const h1 = hero.match(/<h1([^>]*)>([\s\S]*?)<\/h1>/);
+  assert.ok(h1 && !/aria-label/.test(h1[1]), 'the <h1> uses aria-label');
+  assert.equal(h1[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(), 'Rahul Pandey');
+});
+test('hero proof chips', () => {
+  const hero = sliceById('top');
+  for (const s of ['NVIDIA AI NIM Hackathon Winner 2024', 'India GSI Open Hackathon Winner 2025', 'Claude Certified Architect']) {
+    assert.ok(hero.includes(s), `hero proof chips miss: ${s}`);
+  }
+  assert.ok(!/<li[^>]*>\s*(<[^>]+>\s*)*5\+ years/.test(hero), 'the bare "5+ years" bullet is still in the hero');
+});
+test('hero photo ring', () => {
+  const hero = sliceById('top');
+  assert.ok(hero.includes('ring-gradient'), 'no ring-gradient in the hero');
+  assert.match(hero, /<img[^>]*\salt="Portrait of Rahul Pandey"/, 'the hero photo lost its alt text');
+  const glow = hero.match(/<[^>]*glow-accent[^>]*>/);
+  assert.ok(glow && /aria-hidden="true"/.test(glow[0]), 'the hero glow is missing or not aria-hidden');
+});
+test('glance tiles', () => {
+  const s = sliceById('impact');
+  for (const v of ['5+', '500K+', '~70%', '150+', '2×']) assert.ok(s.includes(`>${v}<`), `#impact misses the tile value ${v}`);
+  for (const t of ['years building GenAI, Agentic AI &amp; RAG', 'lines of VB6 code analyzed', 'PDF auto-fill at 95% accuracy',
+    'NVIDIA AI NIM 2024 · India GSI Open 2025']) assert.ok(s.includes(t), `#impact misses: ${t}`);
+  assert.ok(s.includes('hairline-gradient'), 'the At-a-glance strip has no gradient hairline');
+  assert.match(html.match(/<section[^>]*\sid="impact"[^>]*>/)[0], /bg-surface/, '#impact is not raised');
+  const top = html.search(/\sid="top"/);
+  const impact = html.search(/\sid="impact"/);
+  assert.ok(impact > top && !/<section[^>]*\sid="/.test(html.slice(top + 1, impact).replace(/^[^>]*>/, '')),
+    '#impact does not come right after the hero');
+});
 test('exactly one id="top"', () => assert.equal((html.match(/\sid="top"/g) || []).length, 1));
 test('main shows content, not a loader', () => {
   const main = sliceTag('main');
