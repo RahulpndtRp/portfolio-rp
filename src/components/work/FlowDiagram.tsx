@@ -75,7 +75,7 @@ function ParallelGroup({ nodes, step }: { nodes: DiagramNode[]; step: string }) 
         </span>
         In parallel
       </p>
-      <ul className="flex flex-1 flex-col gap-2">
+      <ul role="list" className="flex flex-1 flex-col gap-2">
         {nodes.map((node) => (
           <li key={node.id} className="flex-1">
             <Node node={node} />
@@ -98,7 +98,7 @@ export function FlowDiagram({ diagram }: { diagram: Diagram }) {
     <figure className="rounded-2xl border border-line bg-surface p-5 md:p-8">
       <figcaption className="font-display text-lg font-semibold tracking-tight text-fg md:text-xl">{diagram.title}</figcaption>
 
-      <ol className={cn('mt-6 grid gap-10 md:mt-8 md:gap-x-12 md:gap-y-12', MD_COLS[cols.md], LG_COLS[cols.lg])}>
+      <ol role="list" className={cn('mt-6 grid gap-10 md:mt-8 md:gap-x-12 md:gap-y-12', MD_COLS[cols.md], LG_COLS[cols.lg])}>
         {diagram.steps.map((nodes, i) => {
           const step = stepNumber(i);
           return (

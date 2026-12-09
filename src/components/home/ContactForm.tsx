@@ -24,8 +24,9 @@ const fieldId = (f: ContactField) => `contact-${f}`;
 const errorId = (f: ContactField) => `contact-${f}-error`;
 
 const labelClass = 'block text-sm font-medium text-fg';
+// Field edges use line-strong: >= 3:1 against the field fill (bg) and the form card (surface), WCAG 1.4.11.
 const controlClass = cn(
-  'mt-2 block w-full rounded-md border border-line bg-bg px-3.5 py-2.5 text-base text-fg placeholder:text-muted/70',
+  'mt-2 block w-full rounded-md border border-line-strong bg-bg px-3.5 py-2.5 text-base text-fg placeholder:text-muted/70',
   'hover:border-muted aria-[invalid=true]:border-red-400',
   colorTransition,
   focusRing,

@@ -56,6 +56,20 @@ describe('v2 theme tokens meet WCAG AA (4.5:1) for text', () => {
     expect(contrastRatio(token(fg), token(bg))).toBeGreaterThanOrEqual(3);
   });
 
+  // Contact form (ContactForm.tsx / Contact.tsx / CopyEmailButton.tsx): field edges are line-strong, the field
+  // fill is bg and the form card is surface (it sits in the raised, surface-toned Contact band). A field edge
+  // must stand out at 3:1 from both the fill inside it and the card around it.
+  it.each([
+    ['line-strong', 'bg', 'field fill'],
+    ['line-strong', 'surface', 'form card and Contact band (copy button)'],
+  ])('contact form: %s vs %s (%s) is at least 3:1', (edge, fill) => {
+    expect(contrastRatio(token(edge), token(fill))).toBeGreaterThanOrEqual(3);
+  });
+
+  it('surface-2 is too light a card for line-strong field edges (why the form card is surface)', () => {
+    expect(contrastRatio(token('line-strong'), token('surface-2'))).toBeLessThan(3);
+  });
+
   it('uses the Midnight Signal values', () => {
     expect(token('bg').toUpperCase()).toBe('#0B1020');
     expect(token('accent').toUpperCase()).toBe('#22D3EE');

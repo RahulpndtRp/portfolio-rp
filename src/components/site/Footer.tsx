@@ -13,7 +13,7 @@ function IconLink({ href, label, external, children }: { href: string; label: st
   return (
     <a
       href={href}
-      aria-label={label}
+      aria-label={external ? `${label} (opens in a new tab)` : label}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       className={cn('inline-flex h-11 w-11 items-center justify-center rounded-md border border-line hover:border-line-strong', linkClass)}
     >
@@ -33,7 +33,7 @@ export function Footer() {
             <p className="mt-1 text-sm text-muted">{profile.title}</p>
           </div>
           <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-5">
-            <ul className="flex items-center gap-2" aria-label="Profiles and email">
+            <ul role="list" className="flex items-center gap-2" aria-label="Profiles and email">
               <li>
                 <IconLink href={profile.links.linkedin} label="LinkedIn" external>
                   <LinkedInIcon className="h-[18px] w-[18px]" />

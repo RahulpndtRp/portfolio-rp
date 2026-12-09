@@ -20,10 +20,11 @@ export function Capabilities() {
       title="Capabilities"
       intro="Four areas I work in, and where I've proven them."
     >
-      <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+      <ul role="list" className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         {profile.pillars.map((pillar) => {
           const Icon = PILLAR_ICONS[pillar.icon];
           const titleId = `pillar-${pillar.id}`;
+          const provenId = `pillar-${pillar.id}-proven`;
           return (
             <li key={pillar.id} className="flex">
               <Card className="flex w-full flex-col">
@@ -34,8 +35,11 @@ export function Capabilities() {
                   {pillar.title}
                 </h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-muted">{pillar.line}</p>
-                <p className="mt-5 text-xs font-medium uppercase tracking-[0.08em] text-accent-2">Proven in</p>
-                <ul className="mt-2 space-y-1.5 text-[15px] leading-snug">
+                <p id={provenId} className="mt-5 text-xs font-medium uppercase tracking-[0.08em] text-accent-2">
+                  Proven in
+                </p>
+                {/* Named "<pillar> Proven in", like the tools list below ("<pillar> tools"). */}
+                <ul role="list" aria-labelledby={`${titleId} ${provenId}`} className="mt-2 space-y-1.5 text-[15px] leading-snug">
                   {pillarProjects(pillar.id).map((p) => (
                     <li key={p.id}>
                       {p.caseStudySlug ? (
@@ -51,7 +55,7 @@ export function Capabilities() {
                     </li>
                   ))}
                 </ul>
-                <ul className="mt-auto flex flex-wrap gap-2 pt-5" aria-label={`${pillar.title} tools`}>
+                <ul role="list" className="mt-auto flex flex-wrap gap-2 pt-5" aria-label={`${pillar.title} tools`}>
                   {pillar.tools.map((tool) => (
                     <li key={tool}>
                       <Chip className="px-2.5 py-0.5 text-[13px]">{tool}</Chip>

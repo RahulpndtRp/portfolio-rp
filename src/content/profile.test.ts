@@ -66,6 +66,27 @@ describe('content model', () => {
     }
   });
 
+  test('projects without a case study use the resume project name as their short name', () => {
+    // Every section shows the names a recruiter sees on the PDF.
+    for (const p of projects.filter((x) => !x.caseStudySlug)) {
+      expect(p.shortName, p.id).toBe(p.name);
+      expect(resume).toContain(p.name);
+    }
+  });
+
+  test('qualifiers stay attached to their numbers', () => {
+    const avatar = projects.find((p) => p.id === 'avatar-conversational-advisor')!;
+    // resume: "Optimized VectorDB for 10x faster data retrieval in dynamic chats."
+    expect(avatar.story!.result).toContain('10x faster VectorDB retrieval in dynamic chats');
+  });
+
+  test('devops diagram shows that routine remediations are not human-gated', () => {
+    const devops = projects.find((p) => p.id === 'devops-self-healing-ai')!;
+    const node = devops.diagram!.steps.flat().find((n) => n.id === 'remediation');
+    // resume: "...reducing manual intervention for routine remediations."
+    expect(node?.caption).toBe('Routine remediations with reduced manual intervention');
+  });
+
   test('case study slugs', () => {
     expect(caseStudies().map((c) => c.project.caseStudySlug)).toEqual(SLUGS);
   });

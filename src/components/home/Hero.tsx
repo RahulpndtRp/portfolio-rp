@@ -8,10 +8,9 @@ import { Container } from '@/components/ui/Container';
 import { colorTransition, focusRing } from '@/components/ui/styles';
 import { cn } from '@/lib/utils';
 
-// Condensed from the first sentence of profile.summary (resume Professional Summary);
-// "5+ years" is the first At-a-glance tile, right below the hero.
-const SUMMARY =
-  'Building Generative AI, Agentic AI and RAG systems, with strong foundations in Machine Learning, Deep Learning and Advanced NLP.';
+// Condensed from the first sentence of profile.summary (resume Professional Summary), keeping its
+// "5+ years" so the experience is on the first screen (spec §2). One string: no <!-- --> split in the HTML.
+const SUMMARY = `${profile.yearsOfExperience} years building Generative AI, Agentic AI and RAG systems, with strong foundations in Machine Learning, Deep Learning and Advanced NLP.`;
 
 const iconLink = cn(
   'inline-flex h-11 w-11 items-center justify-center rounded-md text-muted hover:text-fg',
@@ -53,7 +52,7 @@ export function Hero() {
 
             <p className="mx-auto mt-5 max-w-[56ch] text-base leading-relaxed text-muted md:mx-0 md:text-[17px]">{SUMMARY}</p>
 
-            <ul aria-label="Highlights" className="mt-8 flex flex-col items-center gap-2.5 md:flex-row md:flex-wrap md:items-start">
+            <ul role="list" aria-label="Highlights" className="mt-8 flex flex-col items-center gap-2.5 md:flex-row md:flex-wrap md:items-start">
               {profile.awards.map((award) => (
                 <li key={award.title} className={cn(chip, 'border-award/35 bg-award/[0.06]')}>
                   <Trophy aria-hidden="true" strokeWidth={1.75} className="h-4 w-4 shrink-0 text-award" />
@@ -78,7 +77,7 @@ export function Hero() {
                   Contact me
                 </Button>
               </div>
-              <ul className="flex items-center justify-center gap-1 sm:-ml-2">
+              <ul role="list" className="flex items-center justify-center gap-1 sm:-ml-2">
                 <li>
                   <a
                     href={profile.links.linkedin}

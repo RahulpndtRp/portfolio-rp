@@ -8,7 +8,7 @@ export function AtAGlance() {
   return (
     <Section id="impact" eyebrow="At a glance" title="Impact in numbers" tone="raised">
       {/* gap-px over a `line` background draws the dividers at every breakpoint. */}
-      <ul className="hairline-gradient grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-5">
+      <ul role="list" className="hairline-gradient grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-5">
         {tiles.map((tile, i) => (
           <li
             key={tile.label}

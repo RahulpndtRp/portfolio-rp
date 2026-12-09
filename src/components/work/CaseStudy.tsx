@@ -30,7 +30,7 @@ function Block({ id, title, children }: { id: string; title: string; children: R
 function MetricStrip({ metrics }: { metrics: Metric[] }) {
   const odd = metrics.length % 2 === 1;
   return (
-    <ul className={cn('grid grid-cols-2 gap-3 md:gap-4', metrics.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4')}>
+    <ul role="list" className={cn('grid grid-cols-2 gap-3 md:gap-4', metrics.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4')}>
       {metrics.map((m, i) => (
         <li
           key={m.label}
@@ -52,7 +52,7 @@ function MetricStrip({ metrics }: { metrics: Metric[] }) {
 /** Qualitative outcomes (no resume numbers) as tiles with a check mark. */
 function OutcomeStrip({ outcomes }: { outcomes: string[] }) {
   return (
-    <ul className="grid gap-3 md:grid-cols-3 md:gap-4">
+    <ul role="list" className="grid gap-3 md:grid-cols-3 md:gap-4">
       {outcomes.map((text) => (
         <li key={text} className="flex gap-3.5 rounded-xl border border-line bg-surface-2 p-4 md:p-5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-bg text-accent">
@@ -68,7 +68,7 @@ function OutcomeStrip({ outcomes }: { outcomes: string[] }) {
 function Bullets({ items }: { items: string[] }) {
   return (
     // Columns (not a grid) so each column reads top to bottom with no holes beside tall items.
-    <ul className="text-base leading-relaxed text-fg md:text-[17px] lg:columns-2 lg:gap-12">
+    <ul role="list" className="text-base leading-relaxed text-fg md:text-[17px] lg:columns-2 lg:gap-12">
       {items.map((text) => (
         <li key={text} className="mb-4 flex break-inside-avoid gap-3.5">
           <span aria-hidden="true" className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-[1px] bg-accent-2" />
@@ -87,6 +87,8 @@ function AdjacentLink({ study, direction }: { study: CaseStudyData; direction: '
         {next ? null : <ArrowLeft aria-hidden="true" className="h-4 w-4" />}
         {next ? 'Next case study' : 'Previous case study'}
         {next ? <ArrowRight aria-hidden="true" className="h-4 w-4" /> : null}
+        {/* Separator for the link name: "Previous case study: <name>", not "…study<name>". */}
+        <span className="sr-only">: </span>
       </span>
       <span className="mt-2 block font-display font-semibold text-fg">{study.project.name}</span>
     </Card>
@@ -167,7 +169,7 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
         </Block>
 
         <Block id="stack" title="Stack">
-          <ul aria-label="Tech stack" className="flex flex-wrap gap-2">
+          <ul role="list" aria-label="Tech stack" className="flex flex-wrap gap-2">
             {project.tech.map((t) => (
               <li key={t}>
                 <Chip>{t}</Chip>
