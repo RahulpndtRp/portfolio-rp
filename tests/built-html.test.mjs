@@ -230,3 +230,22 @@ test('achievements', () => {
   }
 });
 test('no percentages in skills', () => assert.ok(!sliceById('skills').includes('%'), '% found in skills'));
+
+// --- Phase 2 contact (Task 7) ---
+test('contact section', () => {
+  const s = sliceById('contact');
+  assert.ok(s.includes('name="_gotcha"'), 'honeypot name="_gotcha" missing');
+  assert.ok(s.includes('mailto:pyrahulpndt@gmail.com'), 'mailto:pyrahulpndt@gmail.com missing');
+  assert.ok(s.includes('Open to Data Scientist / AI/ML Engineer roles'), 'direct line missing');
+  for (const f of ['name', 'email', 'message']) {
+    assert.ok(s.includes(`for="contact-${f}"`) && s.includes(`id="contact-${f}"`), `label/input pair missing for ${f}`);
+  }
+  assert.ok(/aria-live="polite"/.test(s), 'no aria-live="polite" status region');
+  const mailtos = (html.match(/<a\s[^>]*href="mailto:[^"]*"[^>]*>/g) || []);
+  assert.ok(mailtos.length > 0, 'no mailto links found');
+  for (const a of mailtos) assert.ok(!a.includes('target="_blank"'), `mailto opens in a new tab: ${a}`);
+});
+test('old contact section removed', () => {
+  assert.equal((html.match(/\sid="contact"/g) || []).length, 1, 'expected exactly one id="contact"');
+  assert.ok(!/Available now|24h response|Quick topics/i.test(html), 'old contact copy still present');
+});
