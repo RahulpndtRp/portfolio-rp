@@ -5,7 +5,7 @@ import { Section } from '@/components/ui/Section';
 
 export function Achievements() {
   return (
-    <Section id="achievements" eyebrow="Recognition" title="Achievements" intro="Hackathon wins and certifications." tone="raised">
+    <Section id="achievements" eyebrow="Recognition" title="Achievements" intro="Hackathon wins and certifications.">
       <ul className="grid gap-6 md:grid-cols-2">
         {profile.awards.map((award) => (
           <li key={award.title}>

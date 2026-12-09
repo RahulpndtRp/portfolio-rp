@@ -26,6 +26,8 @@ export interface WorkProject {
   name: string;
   /** Compact name (<= 32 chars) for dense lists such as the capability pillars. */
   shortName?: string;
+  /** One-line result for projects without a case study (home timeline); numbers verbatim from a bullet. */
+  highlight?: string;
   summary: string;
   overview: string;
   bullets: string[];
