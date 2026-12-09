@@ -60,7 +60,7 @@ export function CopyEmailButton({ email }: { email: string }) {
         onClick={copy}
         aria-label="Copy email address"
         className={clsx(
-          'inline-flex h-9 items-center gap-1.5 rounded-md border border-line-strong px-2.5 text-sm text-muted hover:border-accent hover:text-fg',
+          'inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong px-3 text-sm text-muted hover:border-accent hover:text-fg',
           colorTransition,
           focusRing,
         )}
@@ -68,7 +68,7 @@ export function CopyEmailButton({ email }: { email: string }) {
         <Icon aria-hidden="true" className="h-4 w-4" />
         Copy
       </button>
-      <span aria-live="polite" className={clsx('text-sm', status === 'failed' ? 'text-red-400' : 'text-accent')}>
+      <span aria-live="polite" className={clsx('text-sm', status === 'failed' ? 'text-red-300' : 'text-accent')}>
         {STATUS_TEXT[status]}
       </span>
     </span>

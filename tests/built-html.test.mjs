@@ -52,90 +52,76 @@ test('footer has no stats', () => {
   assert.ok(!footer.includes('%'), 'footer contains "%"');
 });
 test('nav targets exist', () => {
+  // Hash links point at home sections that exist; page links point at prerendered routes.
   const src = readFileSync('src/components/site/nav.ts', 'utf8');
-  const ids = [...src.matchAll(/id: '(\w+)'/g)].map(m => m[1]);
-  assert.ok(ids.length > 0, 'no NAV_ITEMS ids parsed');
-  const missing = ids.filter(id => !html.includes(`id="${id}"`));
-  assert.deepEqual(missing, []);
+  const hrefs = [...src.matchAll(/href: '([^']+)'/g)].map(m => m[1]);
+  assert.deepEqual(hrefs, ['/#work', '/experience', '/#contact'], `nav hrefs: ${hrefs.join(', ')}`);
+  for (const href of hrefs) {
+    if (href.startsWith('/#')) assert.ok(html.includes(`id="${href.slice(2)}"`), `no id for ${href}`);
+    else assert.ok(readBuiltPage(href).includes('<h1'), `${href} is not a built page with an <h1>`);
+  }
 });
 
-// --- Phase 2 hero (Task 3) ---
+// --- Shared helpers ---
 const sliceById = (id, src = html) => {
   const open = src.search(new RegExp(`<(\\w+)[^>]*\\sid="${id}"`));
   assert.ok(open !== -1, `id="${id}" not found`);
   const tag = src.slice(open + 1).match(/^\w+/)[0];
-  const end = src.indexOf(`</${tag}>`, open);
-  assert.ok(end !== -1, `closing </${tag}> for id="${id}" not found`);
-  return src.slice(open, end);
+  // Nested elements of the same tag: track depth so the slice ends at the matching close tag.
+  const re = new RegExp(`<${tag}[\\s>]|</${tag}>`, 'g');
+  re.lastIndex = open + 1;
+  let depth = 1, m;
+  while (depth > 0 && (m = re.exec(src))) depth += m[0].startsWith('</') ? -1 : 1;
+  assert.ok(depth === 0, `closing </${tag}> for id="${id}" not found`);
+  return src.slice(open, m.index);
 };
+const plainText = (s) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '');
+const escHtml = (s) => s.replace(/&/g, '&amp;');
+const experience = readBuiltPage('/experience');
+const CASE_STUDIES = [
+  { slug: 'legacy-modernization-agentic-platform', name: 'Agentic AI Platform for Legacy Modernization &amp; Workflow Intelligence', dates: 'May 2024 – Present' },
+  { slug: 'devops-self-healing-ai', name: 'DevOps Self-Healing AI System', dates: 'May 2024 – Present' },
+  { slug: 'avatar-conversational-advisor', name: 'Avatar-Based Conversational Advisor', dates: 'May 2024 – Present' },
+  { slug: 'insurance-pdf-autofill', name: 'Automatic Filling of Applications and SmartOffice', dates: 'September 2021 – April 2024' },
+];
+
+// --- v3 hero (Aurora bento) ---
 test('hero h1', () => {
   const h1s = html.match(/<h1[\s>][\s\S]*?<\/h1>/g) || [];
   assert.equal(h1s.length, 1, `expected exactly one <h1>, found ${h1s.length}`);
-  // Text content, not raw HTML: the surname sits in its own gradient <span>.
-  assert.ok(h1s[0].replace(/<[^>]+>/g, '').includes('Rahul Pandey'), 'the <h1> does not contain "Rahul Pandey"');
   assert.ok(sliceById('top').includes('<h1'), 'the <h1> is not inside the id="top" hero');
+  const h1 = h1s[0];
+  assert.ok(!/<h1[^>]*aria-label/.test(h1), 'the <h1> uses aria-label');
+  // Visible lines "Data Scientist." / "Full stack of AI."; the name leads for assistive tech and search.
+  assert.equal(plainText(h1).replace(/\s+/g, ' ').trim(), 'Rahul Pandey, Data Scientist. Full stack of AI.');
+  assert.match(h1, /<span class="sr-only">Rahul Pandey, <\/span>/, 'the name in the <h1> is not visually hidden');
+  assert.match(h1, /<span class="text-rainbow[^"]*">Full stack of AI\.<\/span>/, 'the second line is not rainbow text');
 });
 test('hero facts', () => {
-  // The display title stays on the page (§6.4 renamed <title>); the hero states it as its eyebrow, "·"-separated (v2 §5).
-  assert.ok(html.includes('Data Scientist — Generative &amp; Agentic AI'), 'missing: the display title');
   const hero = sliceById('top');
-  const eyebrow = hero.match(/<p[^>]*uppercase[^>]*>([^<]*)<\/p>/);
-  assert.ok(eyebrow && eyebrow[1].toUpperCase() === 'DATA SCIENTIST · GENERATIVE &AMP; AGENTIC AI',
-    `hero eyebrow is not DATA SCIENTIST · GENERATIVE & AGENTIC AI (${eyebrow && eyebrow[1]})`);
-  for (const s of ['AI/ML Computational Science Senior Analyst', 'Accenture', 'NVIDIA AI NIM Hackathon', 'India GSI Open Hackathon']) {
-    assert.ok(hero.includes(s), `missing from the hero: ${s}`);
-  }
-  // "5+ years" is on the first screen again (spec §2), in the summary line rather than a bare bullet.
+  // The label: written in sentence case, uppercased in CSS.
+  const label = hero.match(/<p[^>]*uppercase[^>]*>(?:<span[^>]*><\/span>)?([^<]*)<\/p>/);
+  assert.ok(label && label[1] === 'Data Scientist @ Accenture · 5+ years', `hero label: ${label && label[1]}`);
+  assert.ok(plainText(hero).includes('From classic ML and deep learning to LLMs and AI agents — built, shipped and running in production.'),
+    'hero sentence missing');
+  // The display title stays on the page (§6.4 renamed <title>), in the footer.
+  assert.ok(html.includes('Data Scientist — Generative &amp; Agentic AI'), 'missing: the display title');
 });
 test('hero states years of experience', () => {
   const years = readFileSync('src/content/profile.ts', 'utf8').match(/yearsOfExperience: '([^']+)'/);
   assert.ok(years, 'profile.yearsOfExperience not found');
   assert.equal(years[1], '5+');
-  // plainText is declared further down; strip tags locally.
-  const text = sliceById('top').replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '');
-  assert.ok(text.includes(`${years[1]} years building Generative AI`),
-    `the hero does not say "${years[1]} years building Generative AI"`);
+  assert.ok(plainText(sliceById('top')).includes(`${years[1]} years`), `the hero does not say "${years[1]} years"`);
 });
 test('hero ctas', () => {
   const hero = sliceById('top');
-  assert.ok(hero.includes('href="/Rahul_Pandey_Resume.pdf"'), 'no href="/Rahul_Pandey_Resume.pdf" in the hero');
+  assert.match(hero, /<a[^>]*href="\/Rahul_Pandey_Resume\.pdf"[^>]*download="Rahul_Pandey_Resume\.pdf"/, 'no résumé download in the hero');
   assert.ok(hero.includes('href="#contact"'), 'no href="#contact" in the hero');
+  assert.ok(/Download résumé/.test(hero) && /Say hello/.test(hero), 'hero CTA labels');
 });
 test('hero visible without JS', () => assert.ok(!/opacity:\s*0(?![.\d])/.test(sliceById('top')), 'hero contains opacity:0'));
-// --- Phase 2b hero v2 and At-a-glance (Task 3) ---
-test('hero gradient surname', () => {
-  const hero = sliceById('top');
-  assert.match(hero, /<span[^>]*\sclass="text-gradient[^"]*"[^>]*>Pandey<\/span>/, 'no <span class="text-gradient…">Pandey</span> in the hero');
-  // The h1's accessible name is still "Rahul Pandey" (text content, no aria-label override).
-  const h1 = hero.match(/<h1([^>]*)>([\s\S]*?)<\/h1>/);
-  assert.ok(h1 && !/aria-label/.test(h1[1]), 'the <h1> uses aria-label');
-  assert.equal(h1[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(), 'Rahul Pandey');
-});
-test('hero proof chips', () => {
-  const hero = sliceById('top');
-  for (const s of ['NVIDIA AI NIM Hackathon Winner 2024', 'India GSI Open Hackathon Winner 2025', 'Claude Certified Architect']) {
-    assert.ok(hero.includes(s), `hero proof chips miss: ${s}`);
-  }
-  assert.ok(!/<li[^>]*>\s*(<[^>]+>\s*)*5\+ years/.test(hero), 'the bare "5+ years" bullet is still in the hero');
-});
-test('hero photo ring', () => {
-  const hero = sliceById('top');
-  assert.ok(hero.includes('ring-gradient'), 'no ring-gradient in the hero');
-  assert.match(hero, /<img[^>]*\salt="Portrait of Rahul Pandey"/, 'the hero photo lost its alt text');
-  const glow = hero.match(/<[^>]*glow-accent[^>]*>/);
-  assert.ok(glow && /aria-hidden="true"/.test(glow[0]), 'the hero glow is missing or not aria-hidden');
-});
-test('glance tiles', () => {
-  const s = sliceById('impact');
-  for (const v of ['5+', '500K+', '~70%', '150+', '2×']) assert.ok(s.includes(`>${v}<`), `#impact misses the tile value ${v}`);
-  for (const t of ['years building GenAI, Agentic AI &amp; RAG', 'lines of VB6 code analyzed', 'PDF auto-fill at 95% accuracy',
-    'NVIDIA AI NIM 2024 · India GSI Open 2025']) assert.ok(s.includes(t), `#impact misses: ${t}`);
-  assert.ok(s.includes('hairline-gradient'), 'the At-a-glance strip has no gradient hairline');
-  assert.match(html.match(/<section[^>]*\sid="impact"[^>]*>/)[0], /bg-surface/, '#impact is not raised');
-  const top = html.search(/\sid="top"/);
-  const impact = html.search(/\sid="impact"/);
-  assert.ok(impact > top && !/<section[^>]*\sid="/.test(html.slice(top + 1, impact).replace(/^[^>]*>/, '')),
-    '#impact does not come right after the hero');
+test('hero photo tile', () => {
+  assert.match(sliceById('top'), /<img[^>]*\salt="Portrait of Rahul Pandey"/, 'the hero photo lost its alt text');
 });
 test('exactly one id="top"', () => assert.equal((html.match(/\sid="top"/g) || []).length, 1));
 test('main shows content, not a loader', () => {
@@ -144,36 +130,103 @@ test('main shows content, not a loader', () => {
   assert.ok(!main.includes('Loading Portfolio'), '<main> contains "Loading Portfolio"');
 });
 
-// --- Phase 2 experience (Task 4) ---
-test('experience roles', () => {
-  const s = sliceById('experience');
-  for (const t of ['AI/ML Computational Science Senior Analyst', 'Software Engineer - Data Scientist',
-    'Accenture', 'TO THE NEW', 'May 2024 – Present', 'September 2021 – April 2024']) {
-    assert.ok(s.includes(t), `missing from #experience: ${t}`);
+// --- v3 numbers row and wins tile ---
+test('number tiles', () => {
+  const s = sliceById('impact');
+  for (const v of ['5+', '6', '150+', '~70%']) assert.match(s, new RegExp(`<p class="text-rainbow[^"]*">${v.replace(/[+]/g, '\\+')}</p>`), `#impact misses the numeral ${v}`);
+  for (const t of ['years building AI systems', 'projects, from recommenders to AI agents', 'insurance carriers, 95% accuracy',
+    'less manual dependency analysis effort']) assert.ok(s.includes(t), `#impact misses: ${t}`);
+  // Right after the hero.
+  const top = html.search(/\sid="top"/);
+  const impact = html.search(/\sid="impact"/);
+  assert.ok(impact > top && !/<section[^>]*\sid="/.test(html.slice(top + 1, impact).replace(/^[^>]*>/, '')), '#impact does not come right after the hero');
+});
+test('wins tile (both hackathons on the first screen)', () => {
+  const s = sliceById('impact');
+  const warm = s.slice(s.indexOf('tile-warm'));
+  const tile = warm.slice(0, warm.indexOf('</ul>'));
+  assert.ok(plainText(tile).includes('2× Hackathon winner'), 'no "2× Hackathon winner" label');
+  for (const w of ['NVIDIA AI NIM 2024', 'India GSI Open 2025']) assert.ok(plainText(tile).includes(w), `wins tile misses ${w}`);
+});
+
+// --- v3 "What I know" ---
+const EXPERTISE = [
+  ['Machine Learning', 'Predict &amp; decide'],
+  ['Deep Learning &amp; NLP', 'Understand language &amp; speech'],
+  ['Generative AI &amp; LLMs', 'Ground and tune LLMs'],
+  ['Agentic AI', 'Agents that act'],
+  ['MLOps &amp; Cloud', 'Ship and run it'],
+  ['Data &amp; Vector DBs', 'Store and retrieve'],
+];
+test('expertise tiles', () => {
+  const s = sliceById('expertise');
+  assert.match(s, /<h2[^>]*>Six areas, one data scientist\.<\/h2>/, 'expertise heading');
+  const titles = [...s.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map(m => m[1]);
+  assert.deepEqual(titles, EXPERTISE.map(e => e[1]), 'expertise tile titles');
+  for (const [label] of EXPERTISE) {
+    assert.ok(s.includes(`>${label}</p>`), `no expertise label ${label}`);
+    // Each tile's tools are a named list.
+    assert.ok(s.includes(`aria-label="${label} tools"`), `no tools list for ${label}`);
+  }
+  for (const tool of ['XGBoost', 'PyTorch', 'LoRA', 'LangGraph', 'Kubernetes', 'Qdrant']) assert.ok(s.includes(`>${tool}<`), `tool ${tool} missing`);
+  assert.match(s, /<a[^>]*href="\/Rahul_Pandey_Resume\.pdf"[^>]*download="Rahul_Pandey_Resume\.pdf"/, 'no "full list in the résumé" link');
+  assert.ok(!s.includes('%'), '% found in expertise');
+});
+
+// --- v3 proof list and career tile ---
+const PROOF = [
+  ['/work/legacy-modernization-agentic-platform', 'Legacy Modernization Platform', '~70% less manual dependency analysis effort'],
+  ['/work/devops-self-healing-ai', 'DevOps Self-Healing AI', 'Faster incident triage and root-cause identification'],
+  ['/work/avatar-conversational-advisor', 'Avatar Conversational Advisor', '95% accuracy on an internal evaluation set'],
+  ['/work/insurance-pdf-autofill', 'Insurance PDF Auto-fill', '95% PDF auto-fill accuracy across 150+ insurance carriers'],
+  ['/experience#video-ready-revamp', 'Video Ready Revamp', 'Recommendation engine with LightFM, SVD and TF-IDF'],
+  ['/experience#tata-play-ott-support-pod', 'Tata Play OTT Support POD', 'Few-shot BERT ticket classifier — 95% accuracy'],
+];
+test('proof rows: one link each, to its detail page, named "<project>: <result>"', () => {
+  const s = sliceById('work');
+  assert.match(s, /<h2[^>]*>Proof · selected work<\/h2>/, 'proof heading');
+  const items = s.match(/<li[\s>][\s\S]*?<\/li>/g) || [];
+  assert.equal(items.length, PROOF.length, 'proof row count');
+  items.forEach((li, i) => {
+    const [href, name, result] = PROOF[i];
+    const links = [...li.matchAll(/<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+    assert.equal(links.length, 1, `row ${name} holds ${links.length} links`);
+    assert.equal(links[0][1], href, `row ${name} links to ${links[0][1]}`);
+    assert.equal(plainText(links[0][2]).replace(/\s+/g, ' ').trim(), `${name}: ${result}`.replace(/&/g, '&amp;'));
+  });
+  // Every target exists: case-study pages and project anchors on /experience.
+  for (const [href] of PROOF) {
+    if (href.startsWith('/work/')) assert.ok(readBuiltPage(href).includes('<h1'), `${href} not built`);
+    else assert.ok(experience.includes(`id="${href.split('#')[1]}"`), `${href}: anchor missing on /experience`);
   }
 });
-test('experience projects', () => {
-  const s = sliceById('experience');
-  // v2: case studies by their short name (linked), the other two by name with a one-line result.
-  for (const n of ['Legacy Modernization Platform', 'DevOps Self-Healing AI', 'Avatar Conversational Advisor',
-    'Insurance PDF Auto-fill', 'Video Ready Revamp', 'Tata Play OTT Support POD']) {
-    assert.ok(s.includes(n), `missing project in #experience: ${n}`);
+test('no resume bullets on the home page', () => {
+  // The first bullet of every project: detail lives on /experience and the case studies.
+  for (const b of FIRST_BULLETS) assert.ok(!html.includes(b), `a resume bullet is printed on the home page: ${b}`);
+});
+test('career tile', () => {
+  const start = html.search(/<section[^>]*aria-labelledby="career-title"/);
+  assert.ok(start !== -1, 'no career tile');
+  const s = html.slice(start, html.indexOf('</section>', start));
+  for (const t of ['Accenture', '2024 – now', 'TO THE NEW', '2021 – 2024', 'Claude Certified Architect – Foundations',
+    'Databricks Certified Machine Learning Associate']) assert.ok(s.includes(t), `career tile misses ${t}`);
+  assert.match(s, /<a[^>]*href="\/experience"/, 'career tile does not link to /experience');
+  assert.match(s, /<a[^>]*href="\/experience#certifications"/, 'no link to the full certifications list');
+  assert.ok(experience.includes('id="certifications"'), '/experience has no #certifications');
+});
+test('section order', () => {
+  const ids = [...html.matchAll(/<section[^>]*\sid="([\w-]+)"[^>]*>/g)].map(m => m[1]);
+  assert.deepEqual(ids, ['top', 'impact', 'expertise', 'work', 'contact']);
+});
+test('old v2 sections removed', () => {
+  for (const id of ['capabilities', 'experience', 'skills', 'achievements', 'projects', 'resume']) {
+    assert.ok(!new RegExp(`\\sid="${id}"`).test(html), `id="${id}" still on the home page`);
   }
+  assert.ok(!/role="tablist"/.test(html), 'tabs on the home page');
 });
-test('education', () => {
-  const s = sliceById('experience');
-  assert.ok(s.includes('B.Tech'), 'missing B.Tech');
-  assert.ok(s.includes('IMS Engineering College'), 'missing IMS Engineering College');
-});
-test('case study links', () => {
-  const s = sliceById('experience');
-  for (const slug of ['legacy-modernization-agentic-platform', 'devops-self-healing-ai',
-    'avatar-conversational-advisor', 'insurance-pdf-autofill']) {
-    assert.ok(s.includes(`href="/work/${slug}"`), `missing href="/work/${slug}"`);
-  }
-});
-// --- Phase 2b v2: condensed experience (Task 5) ---
-// The first bullet of every project: none of them may be printed on the home page any more.
+
+
+// --- /experience (the full career; detail moved off the home page) ---
 const FIRST_BULLETS = [
   'Built autonomous AI agents to analyze and process 500K+ lines of VB6 code',
   'Built multi-agent orchestration pipelines using LangGraph and Google ADK',
@@ -182,144 +235,60 @@ const FIRST_BULLETS = [
   'Built the recommendation engine for the VideoReady tool.',
   'Built a custom BERT model with few-shot learning to classify tickets, achieving 95% accuracy.',
 ];
-test('no bullets on home experience', () => {
-  const s = sliceById('experience');
-  const items = (s.match(/<li[\s>][\s\S]*?<\/li>/g) || []).join('\n');
-  for (const b of FIRST_BULLETS) {
-    assert.ok(!items.includes(b), `a resume bullet is listed in #experience: ${b}`);
-    assert.ok(!s.includes(b), `a resume bullet is printed in #experience: ${b}`);
-  }
-  assert.ok(!/<button[\s>]/.test(s), '#experience still has expander buttons');
-  assert.ok(!/Show all/.test(s), '#experience still has a "Show all" expander');
-});
-test('timeline', () => {
-  const s = sliceById('experience');
+test('experience page: roles, dates and projects', () => {
+  const h1s = experience.match(/<h1[\s>][\s\S]*?<\/h1>/g) || [];
+  assert.equal(h1s.length, 1, 'experience page needs exactly one <h1>');
+  assert.equal((experience.match(/<main[\s>]/g) || []).length, 1, 'expected exactly one <main>');
+  const roles = sliceById('roles', experience);
   for (const t of ['AI/ML Computational Science Senior Analyst', 'Software Engineer - Data Scientist',
-    'May 2024 – Present', 'September 2021 – April 2024',
-    'B.Tech. in Computer Science and Engineering', 'IMS Engineering College', 'August 2017 – July 2021']) {
-    assert.ok(s.includes(t), `#experience misses: ${t}`);
+    'Accenture', 'TO THE NEW', 'May 2024 – Present', 'September 2021 – April 2024']) {
+    assert.ok(roles.includes(t), `missing from /experience roles: ${t}`);
   }
-  for (const slug of ['legacy-modernization-agentic-platform', 'devops-self-healing-ai',
-    'avatar-conversational-advisor', 'insurance-pdf-autofill']) {
-    assert.ok(s.includes(`href="/work/${slug}"`), `#experience lacks a link to /work/${slug}`);
+  for (const n of ['Agentic AI Platform for Legacy Modernization &amp; Workflow Intelligence', 'DevOps Self-Healing AI System',
+    'Avatar-Based Conversational Advisor', 'Automatic Filling of Applications and SmartOffice', 'Video Ready Revamp', 'Tata Play OTT Support POD']) {
+    assert.ok(roles.includes(n), `missing project on /experience: ${n}`);
   }
-  // Projects without a case study get a one-line result instead (numbers verbatim from their bullets).
-  assert.ok(s.includes('Few-shot BERT ticket classifier — 95% accuracy'), 'no Tata Play one-line result');
-  // The proportional bar is decorative: its facts are repeated as text in the role cards and education row.
-  const bar = s.match(/<div[^>]*data-timeline-bar[^>]*>/);
-  assert.ok(bar, 'no horizontal timeline bar');
-  assert.match(bar[0], /aria-hidden="true"/, 'the timeline bar is not aria-hidden');
-  // Work roles only on the bar: education is not experience.
-  const barEnd = s.indexOf('<ol', bar.index);
-  const barHtml = s.slice(bar.index, barEnd);
-  assert.ok(!/B\.Tech|2017|2018|2019|2020/.test(barHtml), 'the work timeline bar shows education years');
-  assert.ok(barHtml.includes('TO THE NEW') && barHtml.includes('Accenture'), 'the bar lacks the two employers');
-  const edu = s.indexOf('data-education');
-  assert.ok(edu > s.indexOf('</ol>', barEnd), 'education is not a separate block after the roles list');
-  // Closes with the resume download.
-  assert.ok(s.includes('Full detail in the resume'), 'no "Full detail in the resume" line');
-  assert.ok(/<a[^>]*href="\/Rahul_Pandey_Resume\.pdf"[^>]*download="Rahul_Pandey_Resume\.pdf"/.test(s), 'no resume download in #experience');
+  for (const b of FIRST_BULLETS) assert.ok(roles.includes(b), `bullet missing on /experience: ${b}`);
+  assert.ok(roles.includes('LLM-as-a-judge scoring and regression checks before releases'), 'last legacy bullet missing');
+  for (const { slug } of CASE_STUDIES) assert.ok(roles.includes(`href="/work/${slug}"`), `/experience lacks a link to /work/${slug}`);
 });
-test('old resume section removed', () => {
-  assert.ok(!/\sid="resume"/.test(html), 'id="resume" still present');
-  assert.ok(!/role="tablist"/.test(sliceById('experience')), 'tabs inside #experience');
-});
-
-// --- Phase 2 selected work and case studies (Task 5) ---
-const CASE_STUDIES = [
-  { slug: 'legacy-modernization-agentic-platform', name: 'Agentic AI Platform for Legacy Modernization &amp; Workflow Intelligence', dates: 'May 2024 – Present' },
-  { slug: 'devops-self-healing-ai', name: 'DevOps Self-Healing AI System', dates: 'May 2024 – Present' },
-  { slug: 'avatar-conversational-advisor', name: 'Avatar-Based Conversational Advisor', dates: 'May 2024 – Present' },
-  { slug: 'insurance-pdf-autofill', name: 'Automatic Filling of Applications and SmartOffice', dates: 'September 2021 – April 2024' },
-];
-test('work grid', () => {
-  const s = sliceById('work');
-  assert.equal((s.match(/href="\/work\//g) || []).length, 4, 'expected 4 href="/work/ links in #work');
-  for (const { slug } of CASE_STUDIES) assert.ok(s.includes(`href="/work/${slug}"`), `missing card link to ${slug}`);
-});
-test('work before experience', () => {
-  const work = html.search(/\sid="work"/);
-  const exp = html.search(/\sid="experience"/);
-  assert.ok(work !== -1 && exp > work, '#work is not before #experience');
-  const between = html.slice(work, exp);
-  assert.ok(!/<section[^>]*\sid="/.test(between.slice(between.indexOf('>') + 1)), 'another section sits between #work and #experience');
-  const cap = html.search(/\sid="capabilities"/);
-  assert.ok(cap !== -1 && cap < work && !/<section[^>]*\sid="/.test(html.slice(cap, work).replace(/^[^>]*>/, '')),
-    '#work does not come right after #capabilities');
-});
-const STORY = [
-  { slug: 'legacy-modernization-agentic-platform', pillar: 'Agentic AI systems', numbers: ['~70%'], tile: 'lines of VB6 code analyzed',
-    result: '~70% less manual dependency analysis effort, helping engineering teams accelerate modernization and forward engineering.' },
-  { slug: 'devops-self-healing-ai', pillar: 'Agentic AI systems', numbers: [], tile: 'Faster incident triage and root-cause identification.',
-    result: 'Faster incident triage and root-cause identification, and less manual intervention for routine remediations.' },
-  { slug: 'avatar-conversational-advisor', pillar: 'RAG &amp; LLM engineering', badge: 'NVIDIA stack',
-    numbers: ['95%', '98%', '10x', '20%'], tile: 'chatbot accuracy (on an internal evaluation set)',
-    result: '95% accuracy on an internal evaluation set, 98% language generation accuracy on an internal evaluation set for targeted cases, 10x faster VectorDB retrieval in dynamic chats and 20% lower latency.' },
-  { slug: 'insurance-pdf-autofill', pillar: 'Applied ML &amp; NLP', numbers: ['95%', '150+', '98%'],
-    result: '95% PDF auto-fill accuracy across 150+ insurance carriers, and 98% DistilBERT label prediction accuracy.' },
-];
-/** The markup of the Selected Work card (an <article>) whose link goes to /work/<slug>. */
-const workCard = (slug) => {
-  const s = sliceById('work');
-  const link = s.search(new RegExp(`<a[^>]*href="/work/${slug}"`));
-  assert.ok(link !== -1, `no card for ${slug}`);
-  const open = s.lastIndexOf('<article', link);
-  assert.ok(open !== -1, `the /work/${slug} link is not inside an <article> card`);
-  return s.slice(open, s.indexOf('</article>', link));
-};
-const plainText = (s) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '');
-test('story cards', () => {
-  for (const { slug, result, numbers, tile } of STORY) {
-    const card = workCard(slug);
-    for (const label of ['Problem', 'What I built', 'Result']) {
-      assert.ok(new RegExp(`>${label}<`).test(card), `${slug} card lacks the ${label} label`);
-    }
-    assert.ok(plainText(card).includes(result), `${slug} card lacks its story.result`);
-    assert.ok(card.includes('hairline-gradient'), `${slug} card has no gradient hairline`);
-    const name = card.match(/aria-labelledby="([^"]+)"/);
-    assert.ok(name && card.includes(`id="${name[1]}"`), `${slug} card is not named by its title`);
-    // Ruling Q6: no metric tiles or outcome box on home cards; the Result row highlights its own numbers instead.
-    if (tile) assert.ok(!card.includes(tile), `${slug} card still shows a metric tile / outcome line: ${tile}`);
-    const lists = card.match(/<ul[\s>][^>]*>?/g) || [];
-    assert.equal(lists.length, 1, `${slug} card has lists besides the tech stack (metric tiles or outcomes?)`);
-    assert.match(lists[0], /aria-label="Tech stack"/, `${slug} card's only list is not the tech stack`);
-    const strong = [...card.matchAll(/<strong[^>]*>([^<]*)<\/strong>/g)];
-    assert.deepEqual(strong.map(m => m[1]), numbers, `${slug} highlighted numbers`);
-    for (const m of strong) assert.match(m[0], /text-accent(?![-\w])/, `${slug} number highlight is not accent`);
+test('experience page: education is a separate block, not a role', () => {
+  const roles = sliceById('roles', experience);
+  assert.ok(!/B\.Tech|IMS Engineering College/.test(roles), 'education listed among the roles');
+  const edu = sliceById('education', experience);
+  for (const t of ['B.Tech. in Computer Science and Engineering', 'IMS Engineering College', 'August 2017 – July 2021']) {
+    assert.ok(edu.includes(t), `education misses ${t}`);
   }
+  assert.ok(edu.includes('data-education'), 'no data-education block');
 });
-test('pillar badge', () => {
-  for (const { slug, pillar, badge } of STORY) {
-    const card = workCard(slug);
-    assert.ok(card.includes(`>${pillar}<`), `${slug} card lacks the pillar badge ${pillar}`);
-    if (badge) assert.ok(card.includes(`>${badge}<`), `${slug} card lacks the ${badge} badge`);
+test('experience page: wins, certifications, skills, open source', () => {
+  const certs = sliceById('certifications', experience);
+  for (const a of ['Winner of NVIDIA AI NIM Hackathon at NVIDIA AI Summit 2024', 'Winner of India GSI Open Hackathon 2025',
+    'Claude Certified Architect – Foundations Certification', 'Databricks Certified Machine Learning Associate',
+    'Introduction to TensorFlow for Artificial Intelligence, Machine Learning, and Deep Learning',
+    'Convolutional Neural Networks in TensorFlow', 'Statistics &amp; Mathematics for Data Science &amp; Data Analytics',
+    'NLP-Natural Language Processing with Python']) {
+    assert.ok(certs.includes(a), `missing from /experience certifications: ${a}`);
   }
-  assert.ok(!workCard('legacy-modernization-agentic-platform').includes('NVIDIA stack'), 'NVIDIA badge on a non-NVIDIA card');
-});
-test('band tones alternate', () => {
-  // No two adjacent sections share a tone, so the page reads as visible bands.
-  const order = [...html.matchAll(/<section[^>]*\sid="([\w-]+)"[^>]*>/g)].map(m => ({ id: m[1], raised: /bg-surface(?![-\w])/.test(m[0]) }));
-  assert.deepEqual(order.map(o => o.id), ['top', 'impact', 'capabilities', 'work', 'experience', 'skills', 'achievements', 'contact']);
-  // Pin the starting tone too: the hero sits on the page bg, so the strip right under it is raised.
-  assert.deepEqual(order.map(o => o.raised), [false, true, false, true, false, true, false, true], 'band tones');
-  for (let i = 1; i < order.length; i++) {
-    assert.notEqual(order[i].raised, order[i - 1].raised, `#${order[i - 1].id} and #${order[i].id} share a tone`);
-  }
-});
-test('old projects section removed', () => assert.ok(!/\sid="projects"/.test(html), 'id="projects" still present'));
-test('open source row', () => {
-  const s = sliceById('work');
+  const skills = sliceById('skills', experience);
+  const groups = [...skills.matchAll(/<dt[^>]*>([^<]*)<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/g)];
+  assert.deepEqual(groups.map(g => g[1]), SKILL_GROUPS.map(escHtml), 'skill group order');
+  for (const [, label, items] of groups) assert.ok(items.split(' · ').length >= 2, `${label} has fewer than 2 items`);
+  assert.ok(!skills.includes('%'), '% found in skills');
   for (const url of ['https://github.com/RahulpndtRp/mem-rp', 'https://github.com/RahulpndtRp/AskGenie',
     'https://github.com/RahulpndtRp/ai-learning-assistant']) {
-    assert.ok(s.includes(`href="${url}"`), `missing open-source link ${url}`);
+    assert.ok(sliceById('open-source', experience).includes(`href="${url}"`), `missing open-source link ${url}`);
   }
-  assert.ok(s.includes('Open source (GitHub)'), 'the open-source row is not labelled "Open source (GitHub)"');
 });
-test('nav lists work first (v2 order)', () => {
-  const src = readFileSync('src/components/site/nav.ts', 'utf8');
-  const ids = [...src.matchAll(/id: '(\w+)'/g)].map(m => m[1]);
-  assert.deepEqual(ids, ['work', 'experience', 'skills', 'achievements', 'contact'], `nav order: ${ids.join(', ')}`);
+test('experience page: résumé, metadata, no coming-soon', () => {
+  assert.match(experience, /<a[^>]*href="\/Rahul_Pandey_Resume\.pdf"[^>]*download="Rahul_Pandey_Resume\.pdf"/, 'no résumé download');
+  assert.match(experience, /<title>Experience — Rahul Pandey<\/title>/);
+  assert.match(experience, /rel="canonical" href="https:\/\/www\.rahulpandey\.xyz\/experience"/);
+  assert.equal(metaContent(experience, 'property', 'og:url'), 'https://www.rahulpandey.xyz/experience');
+  assert.match(experience, /property="og:image"/, 'no og:image');
+  assert.ok(!/coming soon/i.test(experience), '"coming soon" on /experience');
 });
+
 for (const { slug, name, dates } of CASE_STUDIES) {
   test(`case study page: ${slug}`, () => {
     const page = readBuiltPage(`/work/${slug}`);
@@ -434,29 +403,8 @@ test('devops has outcomes strip', () => {
   assert.ok(!head.includes('tabular-nums'), 'devops header has metric tiles (tabular-nums numerals)');
 });
 
-// --- Phase 2 skills and achievements (Task 6) ---
-const escHtml = (s) => s.replace(/&/g, '&amp;');
-test('skills groups', () => {
-  const s = sliceById('skills');
-  for (const g of ['Generative AI', 'LLMs', 'Agentic AI', 'Machine Learning', 'Deep Learning', 'NVIDIA Tech', 'ML & DL Tools',
-    'IDE/Build Tools', 'Cloud Services', 'Database', 'Programming Languages/Frameworks']) {
-    assert.ok(s.includes(escHtml(g)), `missing skill group: ${g}`);
-  }
-});
-test('achievements', () => {
-  const s = sliceById('achievements');
-  // Award wins are checked by 'awards amber' (event + year + venue, without the duplicated title line).
-  for (const a of ['NVIDIA AI NIM Hackathon', 'India GSI Open Hackathon',
-    'Claude Certified Architect – Foundations Certification', 'Databricks Certified Machine Learning Associate',
-    'Introduction to TensorFlow for Artificial Intelligence, Machine Learning, and Deep Learning',
-    'Convolutional Neural Networks in TensorFlow', 'Statistics &amp; Mathematics for Data Science &amp; Data Analytics',
-    'NLP-Natural Language Processing with Python']) {
-    assert.ok(s.includes(a), `missing from achievements: ${a}`);
-  }
-});
-test('no percentages in skills', () => assert.ok(!sliceById('skills').includes('%'), '% found in skills'));
 
-// --- Phase 2 contact (Task 7) ---
+// --- v3 contact ---
 test('contact section', () => {
   const s = sliceById('contact');
   assert.ok(s.includes('name="_gotcha"'), 'honeypot name="_gotcha" missing');
@@ -472,7 +420,7 @@ test('contact section', () => {
   assert.ok(mailtos.length > 0, 'no mailto links found');
   for (const a of mailtos) assert.ok(!a.includes('target="_blank"'), `mailto opens in a new tab: ${a}`);
 });
-test('contact field edges are line-strong on a surface card', () => {
+test('contact field edges are line-strong on a glass tile', () => {
   const s = sliceById('contact');
   const form = s.slice(s.indexOf('<form'), s.indexOf('</form>'));
   const controls = [...form.matchAll(/<(input|textarea)\s[^>]*>/g)].filter(m => /id="contact-(name|email|message)"/.test(m[0]));
@@ -481,11 +429,10 @@ test('contact field edges are line-strong on a surface card', () => {
     assert.match(tag, /border-line-strong(?![-\w])/, `a contact field lacks border-line-strong: ${tag.slice(0, 80)}`);
     assert.match(tag, /\bbg-bg(?![-\w])/, 'the field fill is no longer bg (update the contrast test pair)');
   }
-  // The card holding the form: its fill must be one the contrast test checks line-strong against (surface).
+  // The tile holding the form is glass (the contrast test checks line-strong against glass on bg and on the cyan glow).
   const cardOpen = s.lastIndexOf('<div', s.indexOf('id="contact-form-title"'));
   const card = s.slice(cardOpen, s.indexOf('>', cardOpen));
-  assert.match(card, /\bbg-surface(?![-\w])/, `the form card is not bg-surface: ${card}`);
-  assert.ok(!/bg-surface-2/.test(card), 'the form card is bg-surface-2 (line-strong is below 3:1 there)');
+  assert.match(card, /class="tile(?![-\w])/, `the form card is not a glass tile: ${card}`);
   const copy = s.match(/<button[^>]*aria-label="Copy email address"[^>]*>/);
   assert.ok(copy && /border-line-strong(?![-\w])/.test(copy[0]), 'the copy button lacks border-line-strong');
 });
@@ -521,23 +468,25 @@ const cssRules = (css) => {
   return rules;
 };
 const htmlOpenTag = () => html.match(/<html[^>]*>/)[0];
-test('display font loaded', () => {
+test('fonts loaded: Sora and JetBrains Mono', () => {
   const css = builtCss();
-  // next/font emits `.<hashed>{--font-display:'Space Grotesk', ...}`; that class must sit on <html>.
-  const classes = [...css.matchAll(/\.([\w-]+)\{--font-display:/g)].map(m => m[1]);
-  assert.ok(classes.length > 0, 'no rule defines --font-display');
-  assert.ok(/Space Grotesk/.test(css), 'Space Grotesk not in the built CSS');
   const cls = (htmlOpenTag().match(/class="([^"]*)"/) || [])[1] || '';
-  assert.ok(classes.some(c => cls.split(/\s+/).includes(c)), `<html> lacks the --font-display variable class (${cls})`);
-  assert.ok(/font-family:var\(--font-display\)/.test(css), 'no font-family: var(--font-display) utility');
-  assert.ok(html.includes('font-display'), 'nothing in the page uses font-display');
+  // next/font emits `.<hashed>{--font-sora:'Sora', ...}`; that class must sit on <html>.
+  for (const [variable, family] of [['--font-sora', 'Sora'], ['--font-mono', 'JetBrains Mono']]) {
+    const classes = [...css.matchAll(new RegExp(`\\.([\\w-]+)\\{${variable}:`, 'g'))].map(m => m[1]);
+    assert.ok(classes.length > 0, `no rule defines ${variable}`);
+    assert.ok(css.includes(family), `${family} not in the built CSS`);
+    assert.ok(classes.some(c => cls.split(/\s+/).includes(c)), `<html> lacks the ${variable} class (${cls})`);
+    assert.ok(css.includes(`font-family:var(${variable})`), `no font-family: var(${variable}) utility`);
+  }
+  assert.ok(!/Space Grotesk|__Inter/.test(css), 'an old v2 font is still in the built CSS');
+  assert.ok(html.includes('font-mono') && html.includes('font-display'), 'mono or display font unused');
 });
-test('header has contact and resume', () => {
-  // Outside the nav lists: Contact and Resume are direct header controls, one tap on every viewport.
+test('header has the résumé pill', () => {
   const header = sliceTag('header').replace(/<nav[\s\S]*?<\/nav>/g, '');
-  assert.ok(header.includes('href="/#contact"'), 'no href="/#contact" control in <header> outside the nav');
   assert.ok(header.includes('href="/Rahul_Pandey_Resume.pdf"'), 'no /Rahul_Pandey_Resume.pdf link in <header>');
 });
+
 const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 /** Removes every element (with its subtree) whose opening tag matches `isTarget`. Assumes well-formed HTML. */
 const dropElements = (src, isTarget) => {
@@ -575,8 +524,9 @@ test('header controls have unique names', () => {
   };
   for (const [viewport, html] of Object.entries(sets)) {
     const names = controlNames(html);
-    assert.ok(names.includes('Contact me'), `${viewport}: no "Contact me" control (names: ${names.join(' | ')})`);
-    assert.ok(names.includes('Download Resume'), `${viewport}: no "Download Resume" control (names: ${names.join(' | ')})`);
+    assert.ok(names.includes('Rahul Pandey'), `${viewport}: no name link (names: ${names.join(' | ')})`);
+    assert.ok(names.includes('Download Résumé'), `${viewport}: no "Download Résumé" control (names: ${names.join(' | ')})`);
+    if (viewport === 'mobile') assert.ok(names.includes('Menu'), `mobile: no Menu button (names: ${names.join(' | ')})`);
     const dupes = names.filter((n, i) => names.indexOf(n) !== i);
     assert.deepEqual(dupes, [], `${viewport}: duplicate accessible names in <header>: ${dupes.join(', ')} (names: ${names.join(' | ')})`);
   }
@@ -588,12 +538,15 @@ test('nav order', () => {
   const navs = header.match(/<nav[\s\S]*?<\/nav>/g) || [];
   assert.ok(navs.length > 0, 'no <nav> in <header>');
   for (const nav of navs) {
-    const labels = [...nav.matchAll(/<a\s[^>]*>([\s\S]*?)<\/a>/g)].map(m => m[1].replace(/<[^>]+>/g, '').trim());
-    assert.deepEqual(labels, ['Work', 'Experience', 'Skills', 'Achievements', 'Contact']);
+    const links = [...nav.matchAll(/<a\s([^>]*)>([\s\S]*?)<\/a>/g)].map(m => [m[2].replace(/<[^>]+>/g, '').trim(), (m[1].match(/href="([^"]+)"/) || [])[1]]);
+    assert.deepEqual(links, [['Work', '/#work'], ['Experience', '/experience'], ['Contact', '/#contact']]);
   }
 });
-test('text-gradient has solid fallback', () => {
-  assert.match(builtCss(), /\.text-gradient\{[^}]*color:#22d3ee/i);
+test('rainbow text has a solid fallback and a forced-colors reset', () => {
+  const css = builtCss();
+  assert.match(css, /\.text-rainbow\{color:#f9a8d4\}/i, 'no solid colour fallback for .text-rainbow');
+  const forced = cssRules(css).filter(r => /\.text-rainbow/.test(r.selector) && r.parents.some(p => p.includes('forced-colors')));
+  assert.ok(forced.length > 0, 'no forced-colors rule for .text-rainbow');
 });
 test('reveal is progressive', () => {
   const css = builtCss();
@@ -606,84 +559,27 @@ test('reveal is progressive', () => {
       `.reveal rule outside prefers-reduced-motion: no-preference: ${r.selector}`);
   }
   assert.ok(!sliceById('top').includes('reveal'), 'the hero uses .reveal');
+  const pulse = cssRules(css).filter(r => /\.dot-pulse/.test(r.selector));
+  assert.ok(pulse.length > 0 && pulse.every(r => r.parents.some(p => p.replace(/\s/g, '').includes('prefers-reduced-motion:no-preference'))),
+    '.dot-pulse animates outside prefers-reduced-motion: no-preference');
 });
-test('section eyebrows', () => {
-  for (const [id, eyebrow] of [['impact', 'AT A GLANCE'], ['capabilities', 'WHAT I DO'], ['experience', 'CAREER'],
-    ['work', 'CASE STUDIES'], ['skills', 'TOOLKIT'], ['achievements', 'RECOGNITION'], ['contact', 'GET IN TOUCH']]) {
+test('section labels', () => {
+  for (const [id, label] of [['expertise', 'WHAT I KNOW'], ['contact', 'GET IN TOUCH']]) {
     const s = sliceById(id);
-    // Eyebrows are written in sentence case and uppercased in CSS (screen readers then read words, not letters).
+    // Labels are written in sentence case and uppercased in CSS (screen readers then read words, not letters).
     const p = s.match(/<p[^>]*uppercase[^>]*>([^<]*)<\/p>/);
-    assert.ok(p && p[1].toUpperCase() === eyebrow, `#${id} lacks the eyebrow ${eyebrow}`);
-    // An eyebrow must add information, not repeat the title (screen readers hear both).
-    const h2 = s.match(/<h2[^>]*>([^<]*)<\/h2>/);
-    assert.ok(h2 && h2[1].toUpperCase() !== eyebrow, `#${id} eyebrow repeats its title`);
+    assert.ok(p && p[1].toUpperCase() === label, `#${id} lacks the label ${label}`);
     assert.match(s, /<h2[^>]*font-display/, `#${id} h2 not in font-display`);
   }
 });
-
-test('capabilities', () => {
-  const s = sliceById('capabilities');
-  for (const t of ['Agentic AI systems', 'RAG &amp; LLM engineering', 'Applied ML &amp; NLP', 'Production &amp; MLOps']) {
-    assert.ok(s.includes(t), `#capabilities lacks the pillar title: ${t}`);
-  }
-  for (const slug of ['legacy-modernization-agentic-platform', 'devops-self-healing-ai', 'avatar-conversational-advisor', 'insurance-pdf-autofill']) {
-    assert.ok(s.includes(`href="/work/${slug}"`), `#capabilities lacks a link to /work/${slug}`);
-  }
-  const lines = [...s.matchAll(/<p[^>]*text-muted[^>]*>([^<]*)<\/p>/g)].map(m => m[1]);
-  assert.ok(lines.length >= 4, 'pillar lines not found');
-  assert.ok(lines.every(l => !l.includes('%')), 'a pillar line contains a % character');
-});
-
-// --- Phase 2b skills, achievements, footer (v2 Task 7) ---
-const PILLAR_TOOLS = {
-  'Agentic AI systems': ['LangGraph', 'Google ADK', 'LangChain', 'Amazon Bedrock'],
-  'RAG &amp; LLM engineering': ['RAG', 'FAISS', 'Llama', 'NeMo'],
-  'Applied ML &amp; NLP': ['DistilBERT', 'BERT', 'LightFM', 'SVD'],
-  'Production &amp; MLOps': ['AWS SageMaker', 'Jenkins', 'Docker', 'FastAPI'],
-};
 const SKILL_GROUPS = ['Generative AI', 'LLMs', 'Agentic AI', 'Machine Learning', 'Deep Learning', 'NVIDIA Tech', 'ML & DL Tools',
   'IDE/Build Tools', 'Cloud Services', 'Database', 'Programming Languages/Frameworks'];
-test('core stack', () => {
-  const s = sliceById('skills');
-  const core = s.slice(0, s.indexOf('<details'));
-  for (const [title, tools] of Object.entries(PILLAR_TOOLS)) {
-    assert.ok(core.includes(`>${title}<`), `core stack lacks the pillar ${title}`);
-    for (const tool of tools) assert.ok(core.includes(`>${tool}<`), `core stack lacks the tool ${tool} (${title})`);
-  }
-  assert.ok(core.includes('Used in'), 'no "Used in" line');
-  assert.ok(core.includes('href="/work/legacy-modernization-agentic-platform"'), 'used-in names do not link to case studies');
-  // Short names are the resume's project names for projects without a case study (review: one name per project).
-  assert.ok(core.includes('>Tata Play OTT Support POD<'), 'a used-in project without a case study is missing');
-  assert.ok(!/Ticket Classifier<|Video Ready Recommendations/.test(s), 'an old non-resume short name is still shown');
-});
-test('full skills behind details', () => {
-  const s = sliceById('skills');
-  const start = s.indexOf('<details');
-  assert.ok(start !== -1, 'no <details> in #skills');
-  const details = s.slice(start, s.indexOf('</details>', start));
-  assert.match(details, /<summary[^>]*>[\s\S]*Full skills list \(11 groups\)/, 'summary text');
-  for (const g of SKILL_GROUPS) assert.ok(details.includes(`<dt`) && details.includes(escHtml(g)), `details lacks the group ${g}`);
-  assert.equal((details.match(/<dt[\s>]/g) || []).length, 11, 'details does not hold 11 groups');
-});
-test('awards amber', () => {
-  const s = sliceById('achievements');
-  assert.match(s, /text-award(?![-\w])/, 'no text-award in #achievements');
-  for (const event of ['NVIDIA AI NIM Hackathon', 'India GSI Open Hackathon']) {
-    assert.equal(s.split(`>${event}<`).length - 1, 1, `${event} should appear exactly once as text`);
-  }
-  // The resume title line is not repeated under the event name (review §2.5).
-  assert.ok(!s.includes('Winner of NVIDIA AI NIM Hackathon'), 'duplicated award title line');
-  assert.ok(!s.includes('Winner of India GSI Open Hackathon'), 'duplicated award title line');
-  assert.ok(s.includes('at NVIDIA AI Summit'), 'the venue from the resume title is lost');
-  for (const year of ['2024', '2025']) assert.match(s, new RegExp(`Winner(?:<!-- -->)? · (?:<!-- -->)?${year}`), `no "Winner · ${year}"`);
-});
 test('footer', () => {
   const footer = sliceTag('footer');
   assert.ok(footer.includes('Data Scientist — Generative &amp; Agentic AI'), 'footer lacks the display title');
   assert.ok(footer.includes('Rahul Pandey'), 'footer lacks the name');
   assert.ok(/<a[^>]*href="\/Rahul_Pandey_Resume\.pdf"[^>]*download="Rahul_Pandey_Resume\.pdf"/.test(footer), 'no resume download in footer');
-  assert.ok(footer.includes('Download resume'), 'no "Download resume" link text');
-  // External links say they open a new tab, as in the hero and contact section.
+  assert.ok(footer.includes('Download résumé'), 'no "Download résumé" link text');
   for (const label of ['LinkedIn', 'GitHub']) {
     assert.ok(footer.includes(`aria-label="${label} (opens in a new tab)"`), `no ${label} icon link named "(opens in a new tab)"`);
   }
@@ -696,7 +592,7 @@ test('footer', () => {
 const listTags = (src) => src.match(/<(?:ul|ol)[\s>][^>]*>?/g) || [];
 test('styled lists keep list semantics (role="list")', () => {
   // Safari/VoiceOver drops list semantics from list-style:none lists unless role="list" is set.
-  const pages = { home: html, ...Object.fromEntries(CASE_STUDIES.map(({ slug }) => [slug, readBuiltPage(`/work/${slug}`)])) };
+  const pages = { home: html, experience, ...Object.fromEntries(CASE_STUDIES.map(({ slug }) => [slug, readBuiltPage(`/work/${slug}`)])) };
   for (const [name, page] of Object.entries(pages)) {
     const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
     const footer = page.slice(page.indexOf('<footer'), page.indexOf('</footer>'));
@@ -705,12 +601,7 @@ test('styled lists keep list semantics (role="list")', () => {
     }
   }
 });
-test('experience case-study links have spaced names', () => {
-  const s = sliceById('experience');
-  const link = s.match(/<a[^>]*href="\/work\/legacy-modernization-agentic-platform"[^>]*>([\s\S]*?)<\/a>/);
-  assert.ok(link, 'no Legacy Modernization link in #experience');
-  assert.equal(plainText(link[1]).replace(/\s+/g, ' ').trim(), 'Legacy Modernization Platform, Agentic AI systems (case study)');
-});
+
 test('prev/next case-study links have spaced names', () => {
   const page = readBuiltPage('/work/devops-self-healing-ai');
   const nav = page.match(/<nav[^>]*aria-label="More case studies"[^>]*>([\s\S]*?)<\/nav>/);
@@ -720,14 +611,6 @@ test('prev/next case-study links have spaced names', () => {
     'Previous case study: Agentic AI Platform for Legacy Modernization &amp; Workflow Intelligence',
     'Next case study: Avatar-Based Conversational Advisor',
   ]);
-});
-test('capabilities "Proven in" lists are named', () => {
-  const s = sliceById('capabilities');
-  const lists = [...s.matchAll(/<ul[^>]*aria-labelledby="(pillar-[\w-]+) (pillar-[\w-]+-proven)"[^>]*>/g)];
-  assert.equal(lists.length, 4, 'expected four "Proven in" lists labelled by pillar title + "Proven in"');
-  for (const [, title, proven] of lists) {
-    assert.ok(s.includes(`id="${title}"`) && s.includes(`id="${proven}"`), `dangling aria-labelledby ${title} ${proven}`);
-  }
 });
 test('devops diagram: routine remediations are not human-gated', () => {
   const how = sliceById('how-it-works', readBuiltPage('/work/devops-self-healing-ai'));
@@ -765,10 +648,11 @@ test('home title and description (spec §6.4)', () => {
 test('sitemap', () => {
   const xml = readBuiltBody('sitemap.xml');
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-  assert.equal(locs.length, 5, `expected 5 <loc>, found ${locs.length}`);
+  assert.equal(locs.length, 6, `expected 6 <loc>, found ${locs.length}`);
+  assert.ok(locs.includes(`${SITE}/experience`), 'sitemap misses /experience');
   for (const loc of locs) assert.ok(loc.startsWith(SITE), `${loc} is not on ${SITE}`);
   for (const { slug } of CASE_STUDIES) assert.ok(locs.includes(`${SITE}/work/${slug}`), `sitemap misses /work/${slug}`);
-  assert.equal((xml.match(/<lastmod>/g) || []).length, 5, 'every entry needs a <lastmod>');
+  assert.equal((xml.match(/<lastmod>/g) || []).length, 6, 'every entry needs a <lastmod>');
 });
 test('robots', () => {
   const txt = readBuiltBody('robots.txt');
@@ -778,8 +662,8 @@ test('robots', () => {
 test('manifest', () => {
   const m = JSON.parse(readBuiltBody('manifest.webmanifest'));
   assert.equal(m.short_name, 'Rahul Pandey');
-  assert.equal(m.theme_color, '#0B1020');
-  assert.equal(m.background_color, '#0B1020');
+  assert.equal(m.theme_color, '#0B0618');
+  assert.equal(m.background_color, '#0B0618');
   assert.ok(m.icons?.length >= 2, 'manifest lists no generated icons');
 });
 test('jsonld', () => {
@@ -838,44 +722,6 @@ test('print shows revealed content', () => {
     assert.ok(rule.replace(/\s/g, '').includes(decl), `print .reveal lacks ${decl}`);
   }
 });
-test('capabilities: each pillar links its own evidence', () => {
-  // Per pillar, the "Proven in" links are exactly that pillar's evidence (in order), not just present somewhere.
-  const s = sliceById('capabilities');
-  const [legacy, devops, avatar, insurance] = STORY.map(c => c.slug);
-  // profile.pillars evidence, case studies only (other evidence projects have no page and are plain text).
-  const PILLAR_EVIDENCE = {
-    agentic: [legacy, devops],
-    'rag-llm': [avatar, devops, legacy],
-    'applied-ml': [insurance],
-    mlops: [insurance, legacy, avatar],
-  };
-  for (const [id, slugs] of Object.entries(PILLAR_EVIDENCE)) {
-    const list = s.match(new RegExp(`<ul[^>]*aria-labelledby="pillar-${id} pillar-${id}-proven"[^>]*>([\\s\\S]*?)</ul>`));
-    assert.ok(list, `no "Proven in" list for pillar ${id}`);
-    const hrefs = [...list[1].matchAll(/href="\/work\/([\w-]+)"/g)].map(m => m[1]);
-    assert.deepEqual(hrefs, slugs, `pillar ${id} "Proven in" links`);
-  }
-  const applied = s.match(/<ul[^>]*aria-labelledby="pillar-applied-ml pillar-applied-ml-proven"[^>]*>([\s\S]*?)<\/ul>/);
-  assert.ok(plainText(applied[1]).includes('Tata Play OTT Support POD'), 'applied-ml evidence lacks Tata Play');
-});
-test('work cards hold exactly one link', () => {
-  // Interactive content cannot nest inside a link; each card has one link (its title) stretched over the card.
-  for (const { slug } of STORY) {
-    const card = workCard(slug);
-    assert.equal((card.match(/<a[\s>]/g) || []).length, 1, `${slug} card has nested or extra links`);
-    const title = card.match(/<h3[^>]*>([\s\S]*?)<\/h3>/);
-    assert.ok(title && /<a[^>]*href="\/work\//.test(title[1]), `${slug} card link is not its title`);
-  }
-});
-test('full skills list: each group holds its items', () => {
-  const s = sliceById('skills');
-  const details = s.slice(s.indexOf('<details'), s.indexOf('</details>'));
-  const groups = [...details.matchAll(/<dt[^>]*>([^<]*)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/g)];
-  assert.deepEqual(groups.map(g => g[1]), SKILL_GROUPS.map(escHtml), 'group order');
-  for (const [, label, dd] of groups) {
-    assert.ok((dd.match(/<li[\s>]/g) || []).length >= 2, `${label} has fewer than 2 items`);
-  }
-});
 test('devops diagram has a parallel stage', () => {
   const how = sliceById('how-it-works', readBuiltPage('/work/devops-self-healing-ai'));
   assert.ok(plainText(how).includes('In parallel'), 'no "In parallel" frame on the devops diagram');
@@ -887,13 +733,6 @@ test('not-found page', () => {
   assert.match(main, /<a[^>]*href="\/"[^>]*>[\s\S]*?Home[\s\S]*?<\/a>/, 'no Home link in <main>');
   assert.match(main, /<a[^>]*href="\/Rahul_Pandey_Resume\.pdf"[^>]*download="Rahul_Pandey_Resume\.pdf"/, 'no resume download in <main>');
   assert.equal((page.match(/<h1[\s>]/g) || []).length, 1, 'not exactly one <h1>');
-});
-test('experience intro is derived from the profile', () => {
-  const s = sliceById('experience');
-  const intro = s.match(/<h2[^>]*>[^<]*<\/h2>\s*<p[^>]*>([^<]*)<\/p>/);
-  assert.ok(intro, 'no intro under the Experience h2');
-  assert.ok(!/B\.Tech/.test(intro[1]), `a degree is not work experience; keep it out of the intro: ${intro[1]}`);
-  assert.ok(intro[1].includes('since 2021'), `intro lacks the first role year: ${intro[1]}`);
 });
 test('reveal never changes opacity', () => {
   // A scroll-linked animation holds its in-between state while the page is still: a fade would leave
@@ -921,7 +760,7 @@ test('print styles reset colour and gradient text', () => {
   const i = css.indexOf('@media print');
   assert.ok(i !== -1, 'no @media print block in built CSS');
   const block = css.slice(i);
-  assert.match(block, /\.text-gradient\{[^}]*-webkit-text-fill-color:currentColor!important/);
+  assert.match(block, /\.text-rainbow\{[^}]*-webkit-text-fill-color:currentColor!important/);
   assert.match(block, /\*\{[^}]*color:#000!important/);
 });
 test('404 is noindex with no home canonical', () => {

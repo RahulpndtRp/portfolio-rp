@@ -2,9 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * v3 "Aurora bento" (docs/superpowers/specs/2026-12-10-v3-direction.md). Colours come from src/ui/tokens.ts;
+ * the glow alphas and the glass fill below are pinned to the tokens by src/ui/contrast.test.ts, which checks
+ * text contrast on a glass tile over the glows at their peak.
+ */
 @layer base {
   body {
-    @apply bg-bg text-fg antialiased;
+    @apply bg-bg font-sans text-fg antialiased;
+    /* Three soft glows: violet top-left, pink top-right, cyan further down. Scrolls with the page. */
+    background-image:
+      radial-gradient(700px 520px at 8% 0, #7C3AED55, transparent),
+      radial-gradient(700px 520px at 96% 90px, #EC489955, transparent),
+      radial-gradient(1000px 700px at 50% 1250px, #06B6D444, transparent);
+    background-repeat: no-repeat;
   }
 
   ::selection {
@@ -12,69 +23,79 @@
   }
 }
 
-/*
- * The v2 gradient: cyan to indigo, 135deg. Spec §6.3a allows it in exactly four places:
- * the hero surname (.text-gradient), the hero photo ring (.ring-gradient), the top
- * hairline on the At-a-glance strip and Selected Work cards (.hairline-gradient), and one
- * static glow behind the hero photo (.glow-accent, on an aria-hidden element).
- */
+@layer components {
+  /* Glass tile: white 6% fill, white 15% hairline, 28px radius, backdrop blur. */
+  .tile {
+    position: relative;
+    border-radius: 28px;
+    border: 1px solid rgb(255 255 255 / 0.15);
+    background-color: rgb(255 255 255 / 0.06);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+
+  /* The one warm tile (hackathon wins): amber to pink with dark ink text. */
+  .tile-warm {
+    position: relative;
+    border-radius: 28px;
+    color: #0B0618;
+    background-color: #F59E0B;
+    background-image: linear-gradient(135deg, #F59E0B, #EC4899);
+  }
+
+  /* Primary pill: pink to violet with dark ink text (>= 7:1 on both stops). */
+  .btn-primary {
+    color: #0B0618;
+    background-color: #F472B6;
+    background-image: linear-gradient(90deg, #F472B6, #A78BFA);
+  }
+}
+
 @layer utilities {
-  /* Solid accent first: the fallback wherever background-clip:text is unsupported. */
-  .text-gradient {
-    color: #22d3ee;
+  /* Rainbow text for the headline's second line and big numerals. Solid colour first: the fallback
+     wherever background-clip:text is unsupported. */
+  .text-rainbow {
+    color: #f9a8d4;
   }
 
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    .text-gradient {
-      background-image: linear-gradient(135deg, #22d3ee, #818cf8);
+    .text-rainbow {
+      background-image: linear-gradient(90deg, #FDE68A, #F472B6, #A78BFA, #67E8F9);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
     }
   }
 
-  /* A 2px ring: put it on a wrapper with the same radius as the child (e.g. rounded-full). */
-  .ring-gradient {
-    padding: 2px;
-    background-image: linear-gradient(135deg, #22d3ee, #818cf8);
-  }
-
-  /* A 1px gradient line along the top edge. The host needs a radius-matching overflow clip. */
-  .hairline-gradient {
-    position: relative;
-  }
-
-  .hairline-gradient::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 1px;
-    background-image: linear-gradient(135deg, #22d3ee, #818cf8);
-    pointer-events: none;
-  }
-
-  .glow-accent {
-    background-image: radial-gradient(#22d3ee33, transparent 70%);
-    filter: blur(80px);
-    pointer-events: none;
-  }
-
   @media (forced-colors: active) {
-    .text-gradient {
+    .text-rainbow {
       background: none;
       color: CanvasText;
       -webkit-text-fill-color: currentColor;
     }
 
-    .ring-gradient {
-      background: none;
-      border: 2px solid CanvasText;
-      padding: 0;
+    .tile,
+    .tile-warm {
+      border: 1px solid CanvasText;
+    }
+  }
+}
+
+/* The hero label's live dot: a slow pulse, only when motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes dot-pulse {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgb(249 168 212 / 0.55);
     }
 
-    .glow-accent {
-      display: none;
+    50% {
+      box-shadow: 0 0 0 6px rgb(249 168 212 / 0);
     }
+  }
+
+  .dot-pulse {
+    animation: dot-pulse 2.4s ease-in-out infinite;
   }
 }
 
@@ -83,8 +104,7 @@
  * view timelines and the visitor has not asked for reduced motion; everywhere else
  * .reveal has no styles and content is simply visible. Never used on the hero.
  * Transform only, no opacity: a scroll-linked animation holds its in-between state while
- * the page is still, so a fade left text resting near the bottom of the viewport
- * semi-transparent and below AA contrast (axe/Lighthouse color-contrast on case studies).
+ * the page is still, so a fade would leave text semi-transparent and below AA contrast.
  */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -98,11 +118,7 @@
       }
     }
 
-    /*
-     * The rise ends 160px after the wrapper's top edge enters, whatever its height.
-     * (A percentage range such as "cover 25%" scales with height: tall sections were
-     * still mid-animation with their heading near the top of the viewport.)
-     */
+    /* The rise ends 160px after the element's top edge enters, whatever its height. */
     .reveal {
       animation: reveal-rise linear both;
       animation-timeline: view();
@@ -140,13 +156,12 @@
     box-shadow: none !important;
     text-shadow: none !important;
     border-color: #999 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
-  .text-gradient {
+  .text-rainbow {
     background: none !important;
     -webkit-text-fill-color: currentColor !important;
     color: #000 !important;
-  }
-  .glow-accent {
-    display: none !important;
   }
 }

@@ -1,22 +1,11 @@
-// Home-page section ids. `impact` (At-a-glance) and `capabilities` (What I do) are
-// page sections that are deliberately not in the nav.
-export type SectionId =
-  | 'impact'
-  | 'capabilities'
-  | 'work'
-  | 'experience'
-  | 'skills'
-  | 'achievements'
-  | 'contact';
+// Home-page section ids. `top` is the hero and `expertise` is "What I know"; neither is in the nav.
+export type SectionId = 'top' | 'expertise' | 'work' | 'contact';
 
-/** Header nav, v2 order (spec §6.3a): Work · Experience · Skills · Achievements · Contact. */
-export const NAV_ITEMS: { id: SectionId; label: string }[] = [
-  { id: 'work', label: 'Work' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'achievements', label: 'Achievements' },
-  { id: 'contact', label: 'Contact' },
+export type NavItem = { label: string; href: string; /** The home section the link scrolls to, if any. */ section?: SectionId };
+
+/** Header nav (v3 direction): Work · Experience · Contact. Hash links are root-relative so they work from every page. */
+export const NAV_ITEMS: NavItem[] = [
+  { label: 'Work', href: '/#work', section: 'work' },
+  { label: 'Experience', href: '/experience' },
+  { label: 'Contact', href: '/#contact', section: 'contact' },
 ];
-
-/** Links are root-relative (`/#id`) so they also work from /work/* pages. */
-export const navHref = (id: SectionId) => `/#${id}`;

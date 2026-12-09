@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { profile } from './profile';
 import {
-  adjacentCaseStudies, awardDetail, caseStudies, coreStack, currentRole, getCaseStudy, glanceTiles, pillarProjects, roleDates,
+  adjacentCaseStudies, careerRows, caseStudies, currentRole, getCaseStudy, numberTiles, proofRows, roleDates, winsTile,
 } from './selectors';
 
 const resume = readFileSync('docs/superpowers/specs/resume-2026-12-09.txt', 'utf8');
@@ -109,14 +109,16 @@ describe('content model', () => {
     ]);
   });
 
-  test('hero summary is condensed from the resume summary', () => {
-    expect(profile.heroSummary.startsWith(`${profile.yearsOfExperience} years building `)).toBe(true);
-    // Every capability it names is in the resume summary, in the same words.
-    for (const phrase of ['Generative AI, Agentic AI and RAG systems', 'Machine Learning, Deep Learning', 'Advanced NLP']) {
-      expect(profile.heroSummary).toContain(phrase);
-      expect(profile.summary).toContain(phrase);
+  test('hero line is one sentence with no numbers', () => {
+    expect(profile.heroLine).toBe(
+      'From classic ML and deep learning to LLMs and AI agents — built, shipped and running in production.',
+    );
+    expect(profile.heroLine).not.toMatch(/\d/);
+    expect(profile.heroLine.match(/[.!?]/g)).toHaveLength(1);
+    // Each area it names is a resume skill group.
+    for (const group of ['Machine Learning', 'Deep Learning', 'LLMs', 'Agentic AI']) {
+      expect(profile.skills.map((g) => g.label)).toContain(group);
     }
-    expect(profile.heroSummary).not.toMatch(/\d(?!\+ years)/);
   });
 
   test('every number in copy is on the resume', () => {
@@ -202,15 +204,19 @@ describe('content model', () => {
     );
   });
 
-  test('every number in story, pillars, glance and diagrams is on the resume', () => {
-    const tiles = glanceTiles();
-    const awardsTile = tiles.find((t) => t.label === 'Hackathon winner');
-    expect(awardsTile?.value).toBe('2×');
-    expect(awardsTile?.value).toBe(`${profile.awards.length}×`); // count of profile.awards
+  test('every number in story, pillars, tiles, proof and diagrams is on the resume', () => {
+    const tiles = numberTiles();
+    const wins = winsTile();
+    // Derived counts are the only exemptions, and each is pinned to the array it counts:
+    // the projects tile is the number of resume projects, and '2×' is the number of profile.awards.
+    const derived = tiles.filter((t) => t.derived);
+    expect(derived.map((t) => t.value)).toEqual([String(projects.length)]);
+    expect(wins.value).toBe(`${profile.awards.length}×`);
     const copy: string[] = [
       ...projects.flatMap((p) => [
         ...(p.story ? [p.story.problem, p.story.built, p.story.result] : []),
         p.highlight ?? '',
+        p.proof ?? '',
         ...(p.badges ?? []),
         ...(p.diagram
           ? [
@@ -221,8 +227,12 @@ describe('content model', () => {
           : []),
       ]),
       ...profile.pillars.flatMap((p) => [p.title, p.line, ...p.tools]),
-      // The awards tile value is the only exemption: '2×' is the count of profile.awards, not a resume number.
-      ...tiles.flatMap((t) => [t === awardsTile ? '' : t.value, t.label, t.qualifier ?? '']),
+      ...profile.expertise.flatMap((e) => [e.label, e.title, ...e.tools]),
+      profile.heroLine,
+      ...tiles.flatMap((t) => [t.derived ? '' : t.value, t.label]),
+      wins.label,
+      ...wins.wins.flatMap((w) => [w.event, w.year]),
+      ...proofRows().flatMap((r) => [r.name, r.result]),
     ];
     const tokens = copy.flatMap((text) => text.match(NUMBER_TOKEN) ?? []).map((t) => t.trim());
     expect(tokens.length).toBeGreaterThan(0);
@@ -245,12 +255,11 @@ describe('content model', () => {
       expect(pillar.evidence.length, `${pillar.id} has no evidence`).toBeGreaterThan(0);
       for (const id of pillar.evidence) expect(ids.has(id), `${pillar.id} evidence id not found: ${id}`).toBe(true);
       expect(pillar.tools.length, `${pillar.id} tools`).toBe(4);
-      // Each tool must appear in the tech of a project that proves the pillar, so "used in" is never empty.
+      // Each tool must appear in the tech of a project that proves the pillar.
       const evidenceTech = projects.filter((p) => pillar.evidence.includes(p.id)).flatMap((p) => p.tech);
       for (const tool of pillar.tools) {
         expect(evidenceTech, `${pillar.id} tool not in any evidence project's tech: ${tool}`).toContain(tool);
       }
-      expect(pillarProjects(pillar.id).map((p) => p.id)).toEqual(pillar.evidence);
     }
     // A project's pillar badge must be backed by that pillar's evidence list.
     for (const p of projects) {
@@ -262,14 +271,70 @@ describe('content model', () => {
     for (const { project } of caseStudies()) expect(project.pillar, `${project.id} pillar`).toBeDefined();
   });
 
-  test('glance tiles', () => {
-    const tiles = glanceTiles();
-    expect(tiles.length).toBe(5);
-    expect(tiles.map((t) => t.value)).toEqual(['5+', '500K+', '~70%', '150+', '2×']);
-    expect(tiles[3].qualifier).toBe('PDF auto-fill at 95% accuracy');
-    expect(tiles[4].label).toBe('Hackathon winner');
-    for (const a of profile.awards) expect(tiles[4].qualifier).toContain(a.year);
+  test('number tiles', () => {
+    const tiles = numberTiles();
+    expect(tiles.map((t) => t.value)).toEqual(['5+', '6', '150+', '~70%']);
+    expect(tiles[1].value).toBe(String(projects.length));
+    expect(tiles[2].label).toBe('insurance carriers, 95% accuracy');
+    expect(tiles[3].label).toBe('less manual dependency analysis effort');
     for (const t of tiles) expect(t.label.trim().length).toBeGreaterThan(0);
+  });
+
+  test('wins tile', () => {
+    expect(winsTile()).toEqual({
+      value: '2×',
+      label: 'Hackathon winner',
+      wins: [
+        { event: 'NVIDIA AI NIM', year: '2024' },
+        { event: 'India GSI Open', year: '2025' },
+      ],
+    });
+  });
+
+  test('proof rows', () => {
+    const rows = proofRows();
+    expect(rows.map((r) => r.href)).toEqual([
+      ...SLUGS.map((s) => `/work/${s}`),
+      '/experience#video-ready-revamp',
+      '/experience#tata-play-ott-support-pod',
+    ]);
+    for (const { project } of caseStudies()) {
+      // A case study's proof line is a clause of its story result, so its qualifiers come along intact.
+      expect(project.story!.result, project.id).toContain(project.proof);
+      expect(rows.find((r) => r.id === project.id)?.name).toBe(project.shortName);
+    }
+    expect(rows.find((r) => r.id === 'avatar-conversational-advisor')?.result).toBe('95% accuracy on an internal evaluation set');
+    expect(rows.find((r) => r.id === 'tata-play-ott-support-pod')?.result).toBe('Few-shot BERT ticket classifier — 95% accuracy');
+  });
+
+  test('career rows', () => {
+    expect(careerRows()).toEqual([
+      { id: 'accenture', company: 'Accenture', years: '2024 – now' },
+      { id: 'to-the-new', company: 'TO THE NEW', years: '2021 – 2024' },
+    ]);
+  });
+
+  test('expertise tiles come from the resume skills', () => {
+    expect(profile.expertise.map((e) => e.label)).toEqual([
+      'Machine Learning', 'Deep Learning & NLP', 'Generative AI & LLMs', 'Agentic AI', 'MLOps & Cloud', 'Data & Vector DBs',
+    ]);
+    const items = profile.skills.flatMap((g) => g.items);
+    // A tool is a skills item verbatim, or the abbreviation an item gives in parentheses ("RAG", "ASR").
+    const abbreviations = items.flatMap((i) => i.match(/\(([^)]+)\)$/)?.[1] ?? []);
+    for (const e of profile.expertise) {
+      const words = e.title.split(/\s+/).length;
+      expect(words, `${e.id} title "${e.title}"`).toBeGreaterThanOrEqual(2);
+      expect(words, `${e.id} title "${e.title}"`).toBeLessThanOrEqual(4);
+      expect(e.title, `${e.id} title has a number`).not.toMatch(/\d/);
+      expect(e.tools.length, `${e.id} tools`).toBeGreaterThanOrEqual(5);
+      expect(e.tools.length, `${e.id} tools`).toBeLessThanOrEqual(7);
+      for (const tool of e.tools) {
+        expect(items.includes(tool) || abbreviations.includes(tool), `${e.id} tool not in profile.skills: ${tool}`).toBe(true);
+        // And on the resume itself, as written.
+        expect(resume, `${e.id} tool not on the resume: ${tool}`).toContain(tool);
+      }
+    }
+    expect(new Set(profile.expertise.map((e) => e.id)).size).toBe(profile.expertise.length);
   });
 
   test('diagrams', () => {
@@ -313,34 +378,5 @@ describe('content model', () => {
     const devops = projects.find((p) => p.caseStudySlug === 'devops-self-healing-ai');
     expect(devops?.story).toBeDefined();
     expect(devops!.story!.result).not.toMatch(/\d/);
-  });
-
-  test('core stack', () => {
-    const stack = coreStack();
-    expect(stack.map((g) => g.pillar.id)).toEqual(profile.pillars.map((p) => p.id));
-    const order = projects.map((p) => p.id);
-    for (const group of stack) {
-      expect(group.items.map((i) => i.name)).toEqual(group.pillar.tools);
-      for (const item of group.items) {
-        // "Used in" is derived from project tech (exact match), never invented, and in profile.roles order.
-        expect(item.usedIn.length, `${item.name} has no project`).toBeGreaterThan(0);
-        for (const p of item.usedIn) expect(p.tech).toContain(item.name);
-        const ids = item.usedIn.map((p) => p.id);
-        expect(ids).toEqual(order.filter((id) => ids.includes(id)));
-        expect(ids).toEqual(projects.filter((p) => p.tech.includes(item.name)).map((p) => p.id));
-      }
-    }
-    // Pinned against the resume (not re-derived): tools used on two projects, and BERT vs DistilBERT kept apart.
-    const usedIn = (tool: string) => stack.flatMap((g) => g.items).find((i) => i.name === tool)!.usedIn.map((p) => p.id);
-    expect(usedIn('Google ADK')).toEqual(['legacy-modernization-agentic-platform', 'devops-self-healing-ai']);
-    expect(usedIn('FastAPI')).toEqual(['avatar-conversational-advisor', 'tata-play-ott-support-pod']);
-    expect(usedIn('Docker')).toEqual(['avatar-conversational-advisor', 'tata-play-ott-support-pod']);
-    expect(usedIn('BERT')).toEqual(['tata-play-ott-support-pod']);
-    expect(usedIn('DistilBERT')).toEqual(['insurance-pdf-autofill']);
-  });
-
-  test('award detail adds only what event and year leave out', () => {
-    expect(profile.awards.map(awardDetail)).toEqual(['at NVIDIA AI Summit', '']);
-    expect(awardDetail({ title: 'Winner of X Hackathon 2023', event: 'X Hackathon', year: '2023' })).toBe('');
   });
 });

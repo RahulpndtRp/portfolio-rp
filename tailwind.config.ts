@@ -10,10 +10,16 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      // "Midnight Signal" (spec §6.3a), defined in src/ui/tokens.ts.
+      // v3 "Aurora bento", defined in src/ui/tokens.ts.
       colors,
       fontFamily: {
-        display: ['var(--font-display)', 'var(--font-inter)', ...defaultTheme.fontFamily.sans],
+        // Sora for display and body; JetBrains Mono for small uppercase labels (next/font variables on <html>).
+        sans: ['var(--font-sora)', ...defaultTheme.fontFamily.sans],
+        display: ['var(--font-sora)', ...defaultTheme.fontFamily.sans],
+        mono: ['var(--font-mono)', ...defaultTheme.fontFamily.mono],
+      },
+      borderRadius: {
+        tile: '28px',
       },
     },
   },

@@ -1,5 +1,5 @@
 import { profile } from './profile';
-import type { Award, GlanceTile, Metric, Pillar, Role, WorkProject } from './types';
+import type { Metric, NumberTile, Role, WorkProject } from './types';
 
 export type CaseStudy = { project: WorkProject; role: Role };
 
@@ -57,50 +57,56 @@ function findMetric(projectId: string, labelPhrase: string): Metric {
   return metric;
 }
 
-// The five at-a-glance tiles, every value derived from the profile.
-export function glanceTiles(): GlanceTile[] {
-  const vb6 = findMetric('legacy-modernization-agentic-platform', 'VB6');
-  const effort = findMetric('legacy-modernization-agentic-platform', 'dependency analysis');
+const allProjects = (): WorkProject[] => profile.roles.flatMap((r) => r.projects);
+
+// The four home numbers tiles: breadth first (career length, project count), then the two strongest resume
+// metrics from different employers. Every value comes from the profile; the project count is derived.
+export function numberTiles(): NumberTile[] {
   const carriers = findMetric('insurance-pdf-autofill', 'insurance carriers');
   const autofill = findMetric('insurance-pdf-autofill', 'PDF auto-fill');
+  const effort = findMetric('legacy-modernization-agentic-platform', 'dependency analysis');
   return [
-    { value: profile.yearsOfExperience, label: 'years building GenAI, Agentic AI & RAG' },
-    { value: vb6.value, label: vb6.label, qualifier: 'with logs & stored procedures, by AI agents' },
-    { value: effort.value, label: effort.label, qualifier: 'in legacy modernization' },
-    { value: carriers.value, label: carriers.label, qualifier: `PDF auto-fill at ${autofill.value} accuracy` },
-    {
-      value: `${profile.awards.length}×`,
-      label: 'Hackathon winner',
-      qualifier: profile.awards.map((a) => `${a.event.replace(/ Hackathon$/, '')} ${a.year}`).join(' · '),
-    },
+    { value: profile.yearsOfExperience, label: 'years building AI systems' },
+    // Derived: the count of resume projects, which run from a recommendation engine to agentic platforms.
+    { value: String(allProjects().length), label: 'projects, from recommenders to AI agents', derived: true },
+    { value: carriers.value, label: `${carriers.label}, ${autofill.value} accuracy` },
+    { value: effort.value, label: effort.label },
   ];
 }
 
-// Projects that prove a pillar, in the pillar's evidence order.
-export function pillarProjects(pillarId: Pillar['id']): WorkProject[] {
-  const pillar = profile.pillars.find((p) => p.id === pillarId);
-  if (!pillar) throw new Error(`no pillar: ${pillarId}`);
-  return pillar.evidence.map(findProject);
+export type WinsTile = { value: string; label: string; wins: { event: string; year: string }[] };
+
+// The warm hackathon tile: "2×" is the count of profile.awards; event names drop the trailing "Hackathon".
+export function winsTile(): WinsTile {
+  return {
+    value: `${profile.awards.length}×`,
+    label: 'Hackathon winner',
+    wins: profile.awards.map((a) => ({ event: a.event.replace(/ Hackathon$/, ''), year: a.year })),
+  };
 }
 
-export type CoreStackGroup = { pillar: Pillar; items: { name: string; usedIn: WorkProject[] }[] };
+export type ProofRow = { id: string; name: string; result: string; href: string };
 
-// Each pillar's 4 tools with the projects whose `tech` lists the tool (exact match), in profile.roles order.
-// A tool with no project gets an empty `usedIn` and the UI shows no "Used in" line for it (never invented).
-export function coreStack(): CoreStackGroup[] {
-  const projects = profile.roles.flatMap((r) => r.projects);
-  return profile.pillars.map((pillar) => ({
-    pillar,
-    items: pillar.tools.map((name) => ({ name, usedIn: projects.filter((p) => p.tech.includes(name)) })),
-  }));
+// Home "Proof" list: the case studies (linked to their page) then the projects without one (linked to their
+// entry on /experience), each with one result line from the profile.
+export function proofRows(): ProofRow[] {
+  const studies = caseStudies().map(({ project }) => {
+    if (!project.proof) throw new Error(`case study ${project.id} has no proof line`);
+    return { id: project.id, name: project.shortName ?? project.name, result: project.proof, href: `/work/${project.caseStudySlug}` };
+  });
+  const others = allProjects()
+    .filter((p) => !p.caseStudySlug)
+    .map((p) => {
+      if (!p.highlight) throw new Error(`project ${p.id} has no highlight`);
+      return { id: p.id, name: p.shortName ?? p.name, result: p.highlight, href: `/experience#${p.id}` };
+    });
+  return [...studies, ...others];
 }
 
-// What an award's resume title says beyond its event and year, e.g. "at NVIDIA AI Summit"; '' when nothing.
-export function awardDetail(award: Award): string {
-  return award.title
-    .replace(/^Winner of\s+/, '')
-    .replace(award.event, '')
-    .replace(new RegExp(`\\s*${award.year}$`), '')
-    .replace(/\s+/g, ' ')
-    .trim();
+/** "May 2024" -> "2024"; "Present" -> "now". */
+const yearOf = (date: string) => (date === 'Present' ? 'now' : (date.match(/\d{4}/)?.[0] ?? date));
+
+// The Career tile: each employer with its years, most recent first (profile.roles order).
+export function careerRows(): { id: string; company: string; years: string }[] {
+  return profile.roles.map((r) => ({ id: r.id, company: r.company, years: `${yearOf(r.start)} – ${yearOf(r.end)}` }));
 }

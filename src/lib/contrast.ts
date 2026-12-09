@@ -20,3 +20,10 @@ export function contrastRatio(hexA: string, hexB: string): number {
   const [hi, lo] = [luminance(hexA), luminance(hexB)].sort((a, b) => b - a);
   return (hi + 0.05) / (lo + 0.05);
 }
+
+/** `top` at opacity `alpha` (0–1) composited over the opaque `bottom`, as `#rrggbb` (source-over, sRGB). */
+export function blend(top: string, alpha: number, bottom: string): string {
+  const t = channels(top);
+  const b = channels(bottom);
+  return `#${t.map((v, i) => Math.round(v * alpha + b[i] * (1 - alpha)).toString(16).padStart(2, '0')).join('')}`;
+}

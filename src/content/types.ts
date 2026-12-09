@@ -14,7 +14,8 @@ export interface Pillar {
   tools: string[]; // exactly 4
 }
 
-export interface GlanceTile { value: string; label: string; qualifier?: string }
+/** A home numbers-row tile. `derived` marks a value counted from profile arrays rather than copied from the resume. */
+export interface NumberTile { value: string; label: string; derived?: boolean }
 
 export interface DiagramNode { id: string; label: string; caption?: string }
 
@@ -26,8 +27,10 @@ export interface WorkProject {
   name: string;
   /** Compact name (<= 32 chars) for dense lists such as the capability pillars. */
   shortName?: string;
-  /** One-line result for projects without a case study (home timeline); numbers verbatim from a bullet. */
+  /** One-line result for projects without a case study (home proof list); numbers verbatim from a bullet. */
   highlight?: string;
+  /** One-line result for case studies on the home proof list: a clause of `story.result`, qualifiers intact. */
+  proof?: string;
   summary: string;
   overview: string;
   bullets: string[];
@@ -45,6 +48,13 @@ export interface Role { id: string; company: string; title: string; start: strin
 
 export interface SkillGroup { label: string; items: string[] }
 
+/**
+ * A home-page expertise tile, built from the resume's Technical Skills groups.
+ * `title` is 2–4 plain-English words; every `tools` entry is a `profile.skills` item verbatim, or the
+ * abbreviation in an item's parentheses ("RAG" for "Retrieval-Augmented Generation (RAG)").
+ */
+export interface Expertise { id: string; label: string; title: string; tools: string[] }
+
 export interface Award { title: string; event: string; year: string }
 
 export interface Education { degree: string; institution: string; start: string; end: string }
@@ -57,8 +67,8 @@ export interface Profile {
   title: string;
   tagline: string;
   summary: string;
-  /** The hero's one-liner: the summary's first sentence, condensed, keeping "5+ years". */
-  heroSummary: string;
+  /** The hero's one sentence: the breadth of the resume's skills, no numbers. */
+  heroLine: string;
   yearsOfExperience: string;
   location: string;
   email: string;
@@ -73,4 +83,5 @@ export interface Profile {
   education: Education;
   openSource: OpenSourceRepo[];
   pillars: Pillar[];
+  expertise: Expertise[];
 }
