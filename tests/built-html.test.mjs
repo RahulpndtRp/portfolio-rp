@@ -209,6 +209,13 @@ test('timeline', () => {
   const bar = s.match(/<div[^>]*data-timeline-bar[^>]*>/);
   assert.ok(bar, 'no horizontal timeline bar');
   assert.match(bar[0], /aria-hidden="true"/, 'the timeline bar is not aria-hidden');
+  // Work roles only on the bar: education is not experience.
+  const barEnd = s.indexOf('<ol', bar.index);
+  const barHtml = s.slice(bar.index, barEnd);
+  assert.ok(!/B\.Tech|2017|2018|2019|2020/.test(barHtml), 'the work timeline bar shows education years');
+  assert.ok(barHtml.includes('TO THE NEW') && barHtml.includes('Accenture'), 'the bar lacks the two employers');
+  const edu = s.indexOf('data-education');
+  assert.ok(edu > s.indexOf('</ol>', barEnd), 'education is not a separate block after the roles list');
   // Closes with the resume download.
   assert.ok(s.includes('Full detail in the resume'), 'no "Full detail in the resume" line');
   assert.ok(/<a[^>]*href="\/Rahul_Pandey_Resume\.pdf"[^>]*download="Rahul_Pandey_Resume\.pdf"/.test(s), 'no resume download in #experience');
@@ -885,7 +892,7 @@ test('experience intro is derived from the profile', () => {
   const s = sliceById('experience');
   const intro = s.match(/<h2[^>]*>[^<]*<\/h2>\s*<p[^>]*>([^<]*)<\/p>/);
   assert.ok(intro, 'no intro under the Experience h2');
-  assert.ok(intro[1].includes('B.Tech. in Computer Science and Engineering'), `intro lacks the resume degree: ${intro[1]}`);
+  assert.ok(!/B\.Tech/.test(intro[1]), `a degree is not work experience; keep it out of the intro: ${intro[1]}`);
   assert.ok(intro[1].includes('since 2021'), `intro lacks the first role year: ${intro[1]}`);
 });
 test('reveal never changes opacity', () => {

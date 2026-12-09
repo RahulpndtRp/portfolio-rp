@@ -4,7 +4,7 @@ import { NOW_CLEARANCE_MONTHS, yearTicks } from './timeline';
 const m = (year: number, month: number) => year * 12 + month; // month 0 = January
 
 describe('yearTicks', () => {
-  const first = m(2017, 7); // August 2017 (the B.Tech start)
+  const first = m(2017, 7); // an arbitrary early start
 
   it('ticks every January from the first full year on', () => {
     // Built in December 2026: the bar ends after December (last is exclusive).
