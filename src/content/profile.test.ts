@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { profile } from './profile';
 import {
-  adjacentCaseStudies, caseStudies, currentRole, getCaseStudy, glanceTiles, pillarProjects, roleDates,
+  adjacentCaseStudies, awardDetail, caseStudies, coreStack, currentRole, getCaseStudy, glanceTiles, pillarProjects, roleDates,
 } from './selectors';
 
 const resume = readFileSync('docs/superpowers/specs/resume-2026-12-09.txt', 'utf8');
@@ -264,5 +264,27 @@ describe('content model', () => {
     const devops = projects.find((p) => p.caseStudySlug === 'devops-self-healing-ai');
     expect(devops?.story).toBeDefined();
     expect(devops!.story!.result).not.toMatch(/\d/);
+  });
+
+  test('core stack', () => {
+    const stack = coreStack();
+    expect(stack.map((g) => g.pillar.id)).toEqual(profile.pillars.map((p) => p.id));
+    const order = projects.map((p) => p.id);
+    for (const group of stack) {
+      expect(group.items.map((i) => i.name)).toEqual(group.pillar.tools);
+      for (const item of group.items) {
+        // "Used in" is derived from project tech (exact match), never invented, and in profile.roles order.
+        expect(item.usedIn.length, `${item.name} has no project`).toBeGreaterThan(0);
+        for (const p of item.usedIn) expect(p.tech).toContain(item.name);
+        const ids = item.usedIn.map((p) => p.id);
+        expect(ids).toEqual(order.filter((id) => ids.includes(id)));
+        expect(ids).toEqual(projects.filter((p) => p.tech.includes(item.name)).map((p) => p.id));
+      }
+    }
+  });
+
+  test('award detail adds only what event and year leave out', () => {
+    expect(profile.awards.map(awardDetail)).toEqual(['at NVIDIA AI Summit', '']);
+    expect(awardDetail({ title: 'Winner of X Hackathon 2023', event: 'X Hackathon', year: '2023' })).toBe('');
   });
 });
