@@ -65,9 +65,9 @@ export function glanceTiles(): GlanceTile[] {
   const autofill = findMetric('insurance-pdf-autofill', 'PDF auto-fill');
   return [
     { value: profile.yearsOfExperience, label: 'years building GenAI, Agentic AI & RAG' },
-    { value: vb6.value, label: vb6.label, qualifier: 'by autonomous AI agents' },
+    { value: vb6.value, label: vb6.label, qualifier: 'with logs & stored procedures, by AI agents' },
     { value: effort.value, label: effort.label, qualifier: 'in legacy modernization' },
-    { value: carriers.value, label: carriers.label, qualifier: `PDF auto-fill at ${autofill.value}` },
+    { value: carriers.value, label: carriers.label, qualifier: `PDF auto-fill at ${autofill.value} accuracy` },
     {
       value: `${profile.awards.length}×`,
       label: 'Hackathon winner',

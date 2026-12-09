@@ -23,10 +23,18 @@ const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // directly after it, so "5%" cannot pass via "95%" nor "100" via "1000+".
 const onResume = (token: string) => new RegExp(`(?<![\\d.])${escapeRegExp(token)}(?!\\d)`).test(resume);
 const isYear = (t: string) => /^\d{4}$/.test(t) && Number(t) >= 2017 && Number(t) <= 2026;
-// Derived values that are not printed on the resume; each entry says why it is allowed.
-const NUMBER_ALLOWLIST = new Set([
-  '2×', // count of profile.awards
-]);
+
+// Diagram-term check: every word of 4+ letters (minus this stop-list) must have its first 4 letters,
+// after stripping -ed/-ing, somewhere in the project's bullets, tech or overview.
+const DIAGRAM_STOP_WORDS = new Set(['with', 'from', 'over', 'into', 'that', 'them', 'then', 'across', 'each', 'their']);
+function unbackedTerms(text: string, source: string): string[] {
+  return (text.match(/[A-Za-z]{4,}/g) ?? []).filter((word) => {
+    const w = word.toLowerCase();
+    if (DIAGRAM_STOP_WORDS.has(w)) return false;
+    const stem = w.replace(/(?:ing|ed)$/, '');
+    return !source.includes(stem.slice(0, 4));
+  });
+}
 
 // Resume certification lines: bullets after the achievements heading that are not hackathon wins.
 function resumeCertifications(): string[] {
@@ -135,6 +143,10 @@ describe('content model', () => {
   });
 
   test('every number in story, pillars, glance and diagrams is on the resume', () => {
+    const tiles = glanceTiles();
+    const awardsTile = tiles.find((t) => t.label === 'Hackathon winner');
+    expect(awardsTile?.value).toBe('2×');
+    expect(awardsTile?.value).toBe(`${profile.awards.length}×`); // count of profile.awards
     const copy: string[] = [
       ...projects.flatMap((p) => [
         ...(p.story ? [p.story.problem, p.story.built, p.story.result] : []),
@@ -148,12 +160,13 @@ describe('content model', () => {
           : []),
       ]),
       ...profile.pillars.flatMap((p) => [p.title, p.line, ...p.tools]),
-      ...glanceTiles().flatMap((t) => [t.value, t.label, t.qualifier ?? '']),
+      // The awards tile value is the only exemption: '2×' is the count of profile.awards, not a resume number.
+      ...tiles.flatMap((t) => [t === awardsTile ? '' : t.value, t.label, t.qualifier ?? '']),
     ];
     const tokens = copy.flatMap((text) => text.match(NUMBER_TOKEN) ?? []).map((t) => t.trim());
     expect(tokens.length).toBeGreaterThan(0);
     for (const token of tokens) {
-      if (isYear(token) || NUMBER_ALLOWLIST.has(token)) continue;
+      if (isYear(token)) continue;
       expect(onResume(token), `number not on resume: "${token}"`).toBe(true);
     }
   });
@@ -171,6 +184,11 @@ describe('content model', () => {
       expect(pillar.evidence.length, `${pillar.id} has no evidence`).toBeGreaterThan(0);
       for (const id of pillar.evidence) expect(ids.has(id), `${pillar.id} evidence id not found: ${id}`).toBe(true);
       expect(pillar.tools.length, `${pillar.id} tools`).toBe(4);
+      // Each tool must appear in the tech of a project that proves the pillar, so "used in" is never empty.
+      const evidenceTech = projects.filter((p) => pillar.evidence.includes(p.id)).flatMap((p) => p.tech);
+      for (const tool of pillar.tools) {
+        expect(evidenceTech, `${pillar.id} tool not in any evidence project's tech: ${tool}`).toContain(tool);
+      }
       expect(pillarProjects(pillar.id).map((p) => p.id)).toEqual(pillar.evidence);
     }
     // A project's pillar badge must be backed by that pillar's evidence list.
@@ -187,7 +205,7 @@ describe('content model', () => {
     const tiles = glanceTiles();
     expect(tiles.length).toBe(5);
     expect(tiles.map((t) => t.value)).toEqual(['5+', '500K+', '~70%', '150+', '2×']);
-    expect(tiles[3].qualifier).toBe('PDF auto-fill at 95%');
+    expect(tiles[3].qualifier).toBe('PDF auto-fill at 95% accuracy');
     expect(tiles[4].label).toBe('Hackathon winner');
     for (const a of profile.awards) expect(tiles[4].qualifier).toContain(a.year);
     for (const t of tiles) expect(t.label.trim().length).toBeGreaterThan(0);
@@ -206,14 +224,20 @@ describe('content model', () => {
         expect(stage.length, `${project.id} empty stage`).toBeGreaterThan(0);
         for (const node of stage) {
           expect(node.label.length, `${project.id} label too long: ${node.label}`).toBeLessThanOrEqual(48);
-          const words = node.label.match(/[A-Za-z]{4,}/g) ?? [];
-          expect(
-            words.some((w) => source.includes(w.toLowerCase())),
-            `${project.id} label has no term from bullets/tech/overview: ${node.label}`,
-          ).toBe(true);
         }
       }
+      const texts = [d!.title, d!.rail ?? '', ...d!.steps.flat().flatMap((n) => [n.label, n.caption ?? ''])];
+      for (const text of texts) {
+        expect(unbackedTerms(text, source), `${project.id} terms not in bullets/tech/overview: "${text}"`).toEqual([]);
+      }
     }
+  });
+
+  test('diagram term check rejects invented wording', () => {
+    const devops = projects.find((p) => p.id === 'devops-self-healing-ai')!;
+    const source = [...devops.bullets, ...devops.tech, devops.overview].join(' ').toLowerCase();
+    expect(unbackedTerms('Triage widget', source)).toEqual(['widget']);
+    expect(unbackedTerms('Graph-based RCA agent', source)).toEqual([]);
   });
 
   test('devops story result has no numbers', () => {

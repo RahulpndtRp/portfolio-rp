@@ -47,7 +47,7 @@ export const profile: Profile = {
             steps: [
               [{ id: 'sources', label: 'VB6 code, logs & stored procedures', caption: 'Enterprise database interactions' }],
               [{ id: 'agents', label: 'Autonomous AI agents', caption: 'LangChain · Google ADK · Amazon Bedrock' }],
-              [{ id: 'mappings', label: '50K+ workflow mappings & dependencies', caption: 'Across 1000+ application components' }],
+              [{ id: 'mappings', label: '50K+ workflow mappings & dependencies', caption: 'Across 1000+ components & database entities' }],
               [{ id: 'knowledge', label: 'Aurora PostgreSQL knowledge system', caption: 'Intelligent querying' }],
               [
                 { id: 'tracing', label: 'Workflow tracing & impact analysis' },
@@ -90,13 +90,13 @@ export const profile: Profile = {
             problem:
               'Incidents need detection, root cause analysis (RCA) and remediation, while sensitive infrastructure changes still need human approval.',
             built:
-              'LLM incident classifiers on Splunk and Prometheus signals, graph-based RCA agents, RAG over FAISS incident history and Ansible remediation, with Slack and ServiceNow approval.',
+              'LLM incident classifiers on Splunk and Prometheus signals, graph-based RCA agents, RAG over FAISS incident history and Ansible remediation, with Slack and ServiceNow approval for sensitive changes.',
             result:
               'Faster incident triage and root-cause identification, and less manual intervention for routine remediations.',
           },
           // resume: bullets (classifiers, severity analysis, graph RCA, FAISS RAG, HITL via Slack/ServiceNow, Ansible, LangGraph + Google ADK).
           diagram: {
-            title: 'From alert to approved remediation',
+            title: 'From alert to remediation',
             steps: [
               [{ id: 'signals', label: 'Splunk & Prometheus logs and metrics' }],
               [{ id: 'classifier', label: 'LLM incident classifier', caption: 'Intelligent alert generation' }],
@@ -105,7 +105,7 @@ export const profile: Profile = {
                 { id: 'rca', label: 'Graph-based RCA agent', caption: 'Service dependency mapping' },
                 { id: 'rag', label: 'RAG over FAISS incident history', caption: 'Suggests resolution steps' },
               ],
-              [{ id: 'hitl', label: 'Human approval via Slack & ServiceNow', caption: 'Human-in-the-loop (HITL)' }],
+              [{ id: 'hitl', label: 'Human approval via Slack & ServiceNow', caption: 'For sensitive infrastructure changes' }],
               [{ id: 'remediation', label: 'Remediation via Ansible' }],
             ],
             rail: 'Orchestrated with LangGraph + Google ADK',
@@ -155,7 +155,7 @@ export const profile: Profile = {
                 { id: 'rag', label: 'RAG + MemGPT over VectorDB' },
               ],
               [{ id: 'guardrails', label: 'NeMo Guardrails', caption: 'Security and conversation accuracy' }],
-              [{ id: 'voice', label: 'TTS with NVIDIA ACE', caption: 'Lifelike voice outputs' }],
+              [{ id: 'voice', label: 'TTS + NVIDIA ACE', caption: 'Lifelike voice outputs' }],
               [{ id: 'avatar', label: 'NVIDIA Omniverse avatar', caption: 'Real-time responses' }],
             ],
             rail: 'FastAPI · Docker · Azure App Services',
@@ -203,7 +203,7 @@ export const profile: Profile = {
             problem:
               'Fill application PDFs for 150+ insurance carriers automatically, with maximum accuracy in the form fields.',
             built:
-              'A custom DistilBERT model for label prediction plus rule-based section mapping from web form data to PDF fields, deployed on AWS SageMaker with auto-retraining.',
+              'A custom DistilBERT model for label prediction, web form data mapped to PDF fields, and rule-based section mapping to improve data accuracy, deployed on AWS SageMaker with auto-retraining.',
             result:
               '95% PDF auto-fill accuracy across 150+ insurance carriers, and 98% DistilBERT label prediction accuracy.',
           },
@@ -409,13 +409,10 @@ export const profile: Profile = {
     {
       id: 'mlops',
       title: 'Production & MLOps',
-      // resume: SageMaker real-time deployment + auto-retraining; Jenkins CI/CD; Docker + FastAPI; Azure App Services.
+      // resume: SageMaker real-time deployment + auto-retraining; Jenkins CI/CD + regression checks; Docker, FastAPI, Azure App Services.
       line: 'Taking models into running services, with automated deployment, retraining and release checks.',
       icon: 'Rocket',
-      evidence: [
-        'insurance-pdf-autofill', 'legacy-modernization-agentic-platform', 'avatar-conversational-advisor',
-        'tata-play-ott-support-pod',
-      ],
+      evidence: ['insurance-pdf-autofill', 'legacy-modernization-agentic-platform', 'avatar-conversational-advisor'],
       tools: ['AWS SageMaker', 'Jenkins', 'Docker', 'FastAPI'],
     },
   ],
