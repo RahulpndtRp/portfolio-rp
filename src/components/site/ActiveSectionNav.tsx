@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { cn } from '@/lib/utils';
+import { clsx } from 'clsx';
 import { colorTransition, focusRing } from '@/components/ui/styles';
 import { NAV_ITEMS, navHref, type SectionId } from './nav';
 
@@ -61,7 +61,7 @@ export function ActiveSectionNav({ className }: { className?: string }) {
             <Link
               href={navHref(item.id)}
               aria-current={active === item.id ? 'true' : undefined}
-              className={cn(
+              className={clsx(
                 // Active section: fg text plus a 2px accent underline, driven by aria-current.
                 'rounded-md px-3 py-2 text-sm text-muted decoration-accent decoration-2 underline-offset-[10px] hover:text-fg aria-[current=true]:text-fg aria-[current=true]:underline',
                 colorTransition,

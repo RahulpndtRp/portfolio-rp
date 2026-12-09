@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import Link from 'next/link';
-import { cn } from '@/lib/utils';
+import { clsx } from 'clsx';
 import { Container } from '@/components/ui/Container';
 import { colorTransition, focusRing } from '@/components/ui/styles';
 import { NAV_ITEMS, navHref } from './nav';
@@ -41,7 +41,7 @@ export function MobileNav() {
         aria-controls={PANEL_ID}
         aria-label="Menu"
         onClick={() => setOpen((value) => !value)}
-        className={cn(
+        className={clsx(
           'inline-flex h-11 w-11 items-center justify-center rounded-md border border-line-strong text-fg hover:border-accent',
           colorTransition,
           focusRing,
@@ -59,7 +59,7 @@ export function MobileNav() {
                   <Link
                     href={navHref(item.id)}
                     onClick={() => setOpen(false)}
-                    className={cn(
+                    className={clsx(
                       'block rounded-md py-3 text-base text-fg hover:text-accent',
                       colorTransition,
                       focusRing,

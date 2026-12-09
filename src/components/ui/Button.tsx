@@ -1,9 +1,9 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { colorTransition, focusRing } from './styles';
+import { buttonClass, type ButtonSize, type ButtonVariant } from './styles';
 
-type Variant = 'primary' | 'secondary' | 'ghost';
-type Size = 'md' | 'lg';
+type Variant = ButtonVariant;
+type Size = ButtonSize;
 
 interface CommonProps {
   variant?: Variant;
@@ -26,22 +26,8 @@ type NativeButtonProps = CommonProps &
 
 export type ButtonProps = LinkButtonProps | NativeButtonProps;
 
-const base =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium disabled:pointer-events-none disabled:opacity-50';
-
-const variants: Record<Variant, string> = {
-  primary: 'bg-accent text-accent-ink hover:bg-accent-strong',
-  secondary: 'border border-line-strong text-fg hover:border-accent',
-  ghost: 'text-muted hover:text-fg',
-};
-
-const sizes: Record<Size, string> = {
-  md: 'h-10 px-4 text-sm',
-  lg: 'h-12 px-6 text-base',
-};
-
-const classesFor = (variant: Variant = 'primary', size: Size = 'md', className?: string) =>
-  cn(base, variants[variant], sizes[size], colorTransition, focusRing, className);
+// Merged with `cn` so a caller's className can override the size (e.g. h-11 px-3 in the header).
+const classesFor = (variant?: Variant, size?: Size, className?: string) => cn(buttonClass(variant, size), className);
 
 /** Renders an `<a>` when `href` is given, otherwise a `<button type="button">`. */
 export function Button(props: ButtonProps) {
