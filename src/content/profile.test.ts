@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { profile } from './profile';
-import { adjacentCaseStudies, caseStudies, currentRole, getCaseStudy, roleDates } from './selectors';
+import {
+  adjacentCaseStudies, caseStudies, currentRole, getCaseStudy, glanceTiles, pillarProjects, roleDates,
+} from './selectors';
 
 const resume = readFileSync('docs/superpowers/specs/resume-2026-12-09.txt', 'utf8');
 
@@ -14,13 +16,17 @@ const SLUGS = [
 
 const projects = profile.roles.flatMap((r) => r.projects);
 
-// Number-like tokens: ~70%, 500K+, 1000+, 10x, 2024 ... A leading "~" is kept so the qualifier is checked too.
-const NUMBER_TOKEN = /~?\d[\d,.]*\s?(?:%|\+|K\+|x)?/g;
+// Number-like tokens: ~70%, 500K+, 1000+, 10x, 2×, 2024 ... A leading "~" is kept so the qualifier is checked too.
+const NUMBER_TOKEN = /~?\d[\d,.]*\s?(?:%|\+|K\+|x|×)?/g;
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // The token must appear in the resume as a whole number: no digit or "." directly before or a digit
 // directly after it, so "5%" cannot pass via "95%" nor "100" via "1000+".
 const onResume = (token: string) => new RegExp(`(?<![\\d.])${escapeRegExp(token)}(?!\\d)`).test(resume);
 const isYear = (t: string) => /^\d{4}$/.test(t) && Number(t) >= 2017 && Number(t) <= 2026;
+// Derived values that are not printed on the resume; each entry says why it is allowed.
+const NUMBER_ALLOWLIST = new Set([
+  '2×', // count of profile.awards
+]);
 
 // Resume certification lines: bullets after the achievements heading that are not hackathon wins.
 function resumeCertifications(): string[] {
@@ -116,5 +122,103 @@ describe('content model', () => {
     const last = adjacentCaseStudies(SLUGS[SLUGS.length - 1]);
     expect(last.next).toBeUndefined();
     expect(last.prev?.project.caseStudySlug).toBe(SLUGS[SLUGS.length - 2]);
+  });
+  test('story fields for case studies', () => {
+    for (const { project } of caseStudies()) {
+      const story = project.story;
+      expect(story, `${project.id} has no story`).toBeDefined();
+      for (const field of ['problem', 'built', 'result'] as const) {
+        expect(story![field].trim().length, `${project.id} story.${field} is empty`).toBeGreaterThan(0);
+        expect(story![field].length, `${project.id} story.${field} is too long`).toBeLessThanOrEqual(220);
+      }
+    }
+  });
+
+  test('every number in story, pillars, glance and diagrams is on the resume', () => {
+    const copy: string[] = [
+      ...projects.flatMap((p) => [
+        ...(p.story ? [p.story.problem, p.story.built, p.story.result] : []),
+        ...(p.badges ?? []),
+        ...(p.diagram
+          ? [
+              p.diagram.title,
+              p.diagram.rail ?? '',
+              ...p.diagram.steps.flat().flatMap((n) => [n.label, n.caption ?? '']),
+            ]
+          : []),
+      ]),
+      ...profile.pillars.flatMap((p) => [p.title, p.line, ...p.tools]),
+      ...glanceTiles().flatMap((t) => [t.value, t.label, t.qualifier ?? '']),
+    ];
+    const tokens = copy.flatMap((text) => text.match(NUMBER_TOKEN) ?? []).map((t) => t.trim());
+    expect(tokens.length).toBeGreaterThan(0);
+    for (const token of tokens) {
+      if (isYear(token) || NUMBER_ALLOWLIST.has(token)) continue;
+      expect(onResume(token), `number not on resume: "${token}"`).toBe(true);
+    }
+  });
+
+  test('pillar lines have no numbers', () => {
+    expect(profile.pillars.map((p) => p.id)).toEqual(['agentic', 'rag-llm', 'applied-ml', 'mlops']);
+    for (const p of profile.pillars) {
+      expect(p.line, `${p.id} line has a number`).not.toMatch(/\d/);
+    }
+  });
+
+  test('pillar evidence ids exist', () => {
+    const ids = new Set(projects.map((p) => p.id));
+    for (const pillar of profile.pillars) {
+      expect(pillar.evidence.length, `${pillar.id} has no evidence`).toBeGreaterThan(0);
+      for (const id of pillar.evidence) expect(ids.has(id), `${pillar.id} evidence id not found: ${id}`).toBe(true);
+      expect(pillar.tools.length, `${pillar.id} tools`).toBe(4);
+      expect(pillarProjects(pillar.id).map((p) => p.id)).toEqual(pillar.evidence);
+    }
+    // A project's pillar badge must be backed by that pillar's evidence list.
+    for (const p of projects) {
+      if (!p.pillar) continue;
+      const pillar = profile.pillars.find((x) => x.id === p.pillar);
+      expect(pillar?.evidence, `${p.id} pillar ${p.pillar}`).toContain(p.id);
+    }
+    // Every case study carries a pillar badge.
+    for (const { project } of caseStudies()) expect(project.pillar, `${project.id} pillar`).toBeDefined();
+  });
+
+  test('glance tiles', () => {
+    const tiles = glanceTiles();
+    expect(tiles.length).toBe(5);
+    expect(tiles.map((t) => t.value)).toEqual(['5+', '500K+', '~70%', '150+', '2×']);
+    expect(tiles[3].qualifier).toBe('PDF auto-fill at 95%');
+    expect(tiles[4].label).toBe('Hackathon winner');
+    for (const a of profile.awards) expect(tiles[4].qualifier).toContain(a.year);
+    for (const t of tiles) expect(t.label.trim().length).toBeGreaterThan(0);
+  });
+
+  test('diagrams', () => {
+    for (const { project } of caseStudies()) {
+      const d = project.diagram;
+      expect(d, `${project.id} has no diagram`).toBeDefined();
+      expect(d!.steps.length, `${project.id} stage count`).toBeGreaterThanOrEqual(4);
+      expect(d!.steps.length, `${project.id} stage count`).toBeLessThanOrEqual(6);
+      const source = [...project.bullets, ...project.tech, project.overview].join(' ').toLowerCase();
+      const nodeIds = d!.steps.flat().map((n) => n.id);
+      expect(new Set(nodeIds).size, `${project.id} duplicate node ids`).toBe(nodeIds.length);
+      for (const stage of d!.steps) {
+        expect(stage.length, `${project.id} empty stage`).toBeGreaterThan(0);
+        for (const node of stage) {
+          expect(node.label.length, `${project.id} label too long: ${node.label}`).toBeLessThanOrEqual(48);
+          const words = node.label.match(/[A-Za-z]{4,}/g) ?? [];
+          expect(
+            words.some((w) => source.includes(w.toLowerCase())),
+            `${project.id} label has no term from bullets/tech/overview: ${node.label}`,
+          ).toBe(true);
+        }
+      }
+    }
+  });
+
+  test('devops story result has no numbers', () => {
+    const devops = projects.find((p) => p.caseStudySlug === 'devops-self-healing-ai');
+    expect(devops?.story).toBeDefined();
+    expect(devops!.story!.result).not.toMatch(/\d/);
   });
 });

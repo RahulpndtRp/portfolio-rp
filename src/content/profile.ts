@@ -31,6 +31,32 @@ export const profile: Profile = {
         {
           id: 'legacy-modernization-agentic-platform',
           caseStudySlug: 'legacy-modernization-agentic-platform',
+          pillar: 'agentic',
+          // resume: Product Overview + bullets (500K+ VB6, 50K+ mappings, 1000+ components) + ~70% bullet.
+          story: {
+            problem:
+              'Modernizing legacy insurance applications first means reverse engineering enterprise systems to understand their workflows, dependencies and business logic.',
+            built:
+              'Autonomous AI agents over 500K+ lines of VB6 code, logs and stored procedures, and pipelines generating 50K+ workflow mappings across 1000+ application components and database entities.',
+            result:
+              '~70% less manual dependency analysis effort, helping engineering teams accelerate modernization and forward engineering.',
+          },
+          // resume: bullets (agents, pipelines, Aurora PostgreSQL, tracing/impact analysis, streaming interfaces, Jenkins CI/CD + LLM evaluation).
+          diagram: {
+            title: 'From legacy code to workflow intelligence',
+            steps: [
+              [{ id: 'sources', label: 'VB6 code, logs & stored procedures', caption: 'Enterprise database interactions' }],
+              [{ id: 'agents', label: 'Autonomous AI agents', caption: 'LangChain · Google ADK · Amazon Bedrock' }],
+              [{ id: 'mappings', label: '50K+ workflow mappings & dependencies', caption: 'Across 1000+ application components' }],
+              [{ id: 'knowledge', label: 'Aurora PostgreSQL knowledge system', caption: 'Intelligent querying' }],
+              [
+                { id: 'tracing', label: 'Workflow tracing & impact analysis' },
+                { id: 'chat', label: 'Streaming conversational interfaces' },
+              ],
+              [{ id: 'teams', label: 'Engineering teams', caption: 'Modernization & forward engineering' }],
+            ],
+            rail: 'CI/CD with Jenkins + LLM evaluation',
+          },
           name: 'Agentic AI Platform for Legacy Modernization & Workflow Intelligence',
           summary:
             'Agentic AI platform that reverse engineers enterprise systems and extracts workflow intelligence to speed legacy insurance modernization.',
@@ -58,6 +84,32 @@ export const profile: Profile = {
         {
           id: 'devops-self-healing-ai',
           caseStudySlug: 'devops-self-healing-ai',
+          pillar: 'agentic',
+          // resume: Product Overview + bullets; the resume has no numbers here, so the result is qualitative.
+          story: {
+            problem:
+              'Incidents need detection, root cause analysis (RCA) and remediation, while sensitive infrastructure changes still need human approval.',
+            built:
+              'LLM incident classifiers on Splunk and Prometheus signals, graph-based RCA agents, RAG over FAISS incident history and Ansible remediation, with Slack and ServiceNow approval.',
+            result:
+              'Faster incident triage and root-cause identification, and less manual intervention for routine remediations.',
+          },
+          // resume: bullets (classifiers, severity analysis, graph RCA, FAISS RAG, HITL via Slack/ServiceNow, Ansible, LangGraph + Google ADK).
+          diagram: {
+            title: 'From alert to approved remediation',
+            steps: [
+              [{ id: 'signals', label: 'Splunk & Prometheus logs and metrics' }],
+              [{ id: 'classifier', label: 'LLM incident classifier', caption: 'Intelligent alert generation' }],
+              [{ id: 'severity', label: 'Severity analysis' }],
+              [
+                { id: 'rca', label: 'Graph-based RCA agent', caption: 'Service dependency mapping' },
+                { id: 'rag', label: 'RAG over FAISS incident history', caption: 'Suggests resolution steps' },
+              ],
+              [{ id: 'hitl', label: 'Human approval via Slack & ServiceNow', caption: 'Human-in-the-loop (HITL)' }],
+              [{ id: 'remediation', label: 'Remediation via Ansible' }],
+            ],
+            rail: 'Orchestrated with LangGraph + Google ADK',
+          },
           name: 'DevOps Self-Healing AI System',
           summary:
             'Multi-agent DevOps framework for autonomous incident detection, root cause analysis and remediation.',
@@ -82,6 +134,32 @@ export const profile: Profile = {
         {
           id: 'avatar-conversational-advisor',
           caseStudySlug: 'avatar-conversational-advisor',
+          pillar: 'rag-llm',
+          badges: ['NVIDIA stack'],
+          // resume: Product Overview + bullets; 95% and 98% keep their "internal evaluation set" qualifiers.
+          story: {
+            problem: 'Answer user queries in real time through an avatar with lifelike voice outputs.',
+            built:
+              'An avatar-based chatbot on NVIDIA Omniverse with RIVA ASR and TTS, Llama fine-tuned with NeMo and NIM, RAG with MemGPT, and NeMo Guardrails, on a FastAPI backend.',
+            result:
+              '95% accuracy on an internal evaluation set, 98% language generation accuracy on an internal evaluation set for targeted cases, 10x faster VectorDB retrieval and 20% lower latency.',
+          },
+          // resume: bullets (Omniverse, RIVA ASR/TTS, ACE, NeMo/NIM fine-tuned Llama, RAG + MemGPT, VectorDB, Guardrails, FastAPI, Docker, Azure).
+          diagram: {
+            title: 'From user voice to avatar response',
+            steps: [
+              [{ id: 'query', label: 'User voice query' }],
+              [{ id: 'asr', label: 'RIVA ASR' }],
+              [
+                { id: 'llm', label: 'Llama fine-tuned with NeMo & NIM' },
+                { id: 'rag', label: 'RAG + MemGPT over VectorDB' },
+              ],
+              [{ id: 'guardrails', label: 'NeMo Guardrails', caption: 'Security and conversation accuracy' }],
+              [{ id: 'voice', label: 'TTS with NVIDIA ACE', caption: 'Lifelike voice outputs' }],
+              [{ id: 'avatar', label: 'NVIDIA Omniverse avatar', caption: 'Real-time responses' }],
+            ],
+            rail: 'FastAPI · Docker · Azure App Services',
+          },
           name: 'Avatar-Based Conversational Advisor',
           summary: 'Avatar-based advisor that answers user queries in real time.',
           overview: 'Avatar-based advisor that answers user queries in real time.',
@@ -119,6 +197,27 @@ export const profile: Profile = {
         {
           id: 'insurance-pdf-autofill',
           caseStudySlug: 'insurance-pdf-autofill',
+          pillar: 'applied-ml',
+          // resume: Product Overview (150+ carriers, maximum accuracy) + bullets (95%, 98%, section mapping, SageMaker).
+          story: {
+            problem:
+              'Fill application PDFs for 150+ insurance carriers automatically, with maximum accuracy in the form fields.',
+            built:
+              'A custom DistilBERT model for label prediction plus rule-based section mapping from web form data to PDF fields, deployed on AWS SageMaker with auto-retraining.',
+            result:
+              '95% PDF auto-fill accuracy across 150+ insurance carriers, and 98% DistilBERT label prediction accuracy.',
+          },
+          // resume: bullets (web form data -> PDF fields, DistilBERT, rule-based Section Mapping, SageMaker auto-retraining).
+          diagram: {
+            title: 'From web form to filled PDF',
+            steps: [
+              [{ id: 'form', label: 'Web form data' }],
+              [{ id: 'labels', label: 'DistilBERT label prediction' }],
+              [{ id: 'sections', label: 'Rule-based section mapping' }],
+              [{ id: 'fill', label: 'PDF field fill', caption: '150+ insurance carriers' }],
+            ],
+            rail: 'Deployed on AWS SageMaker with auto-retraining',
+          },
           name: 'Automatic Filling of Applications and SmartOffice',
           summary:
             'AI that automatically fills data into PDFs for 150+ insurance carriers, ensuring maximum accuracy in the form fields.',
@@ -141,6 +240,7 @@ export const profile: Profile = {
         },
         {
           id: 'video-ready-revamp',
+          pillar: 'applied-ml',
           name: 'Video Ready Revamp',
           summary: "Recommendation engine for Video Ready, TO THE NEW's internal product for OTT platforms.",
           overview: 'Video Ready is an internal product of TO THE NEW for OTT platforms.',
@@ -157,6 +257,7 @@ export const profile: Profile = {
         },
         {
           id: 'tata-play-ott-support-pod',
+          pillar: 'applied-ml',
           name: 'Tata Play OTT Support POD',
           summary:
             'Freshservice-based support system for resolving Tata Play user queries, where agents address tickets as they arise.',
@@ -272,6 +373,50 @@ export const profile: Profile = {
         'A modular FastAPI application for AI-assisted document analysis, YouTube summarization, and multi-PDF comparison.',
       href: 'https://github.com/RahulpndtRp/ai-learning-assistant',
       tech: ['FastAPI', 'LangChain', 'OpenAI GPT-4', 'YouTube API', 'Streamlit'],
+    },
+  ],
+
+  // Capability pillars. Lines are plain-English paraphrases of resume bullets (no numbers, no new claims);
+  // tools are spelled as in some evidence project's `tech` so a "used in" view can link them.
+  pillars: [
+    {
+      id: 'agentic',
+      title: 'Agentic AI systems',
+      // resume: autonomous agents analyzing legacy code; DevOps remediation with HITL approval of sensitive changes.
+      line: 'Teams of AI agents that analyze systems and act on them, with humans approving sensitive steps.',
+      icon: 'Bot',
+      evidence: ['legacy-modernization-agentic-platform', 'devops-self-healing-ai'],
+      tools: ['LangGraph', 'Google ADK', 'LangChain', 'Amazon Bedrock'],
+    },
+    {
+      id: 'rag-llm',
+      title: 'RAG & LLM engineering',
+      // resume: RAG over internal knowledge bases/FAISS; RAG + MemGPT; fine-tuning Llama with NeMo/NIM; LLM evaluation.
+      line: 'Grounding LLMs in company knowledge, then fine-tuning and evaluating them.',
+      icon: 'DatabaseZap',
+      evidence: ['avatar-conversational-advisor', 'devops-self-healing-ai', 'legacy-modernization-agentic-platform'],
+      tools: ['RAG', 'FAISS', 'Llama', 'NeMo'],
+    },
+    {
+      id: 'applied-ml',
+      title: 'Applied ML & NLP',
+      // resume: DistilBERT label prediction, few-shot BERT ticket classifier, LightFM/SVD recommendation engine.
+      line: 'Language and recommendation models that predict labels, classify tickets and recommend content.',
+      icon: 'Brain',
+      evidence: ['insurance-pdf-autofill', 'tata-play-ott-support-pod', 'video-ready-revamp'],
+      tools: ['DistilBERT', 'BERT', 'LightFM', 'SVD'],
+    },
+    {
+      id: 'mlops',
+      title: 'Production & MLOps',
+      // resume: SageMaker real-time deployment + auto-retraining; Jenkins CI/CD; Docker + FastAPI; Azure App Services.
+      line: 'Taking models into running services, with automated deployment, retraining and release checks.',
+      icon: 'Rocket',
+      evidence: [
+        'insurance-pdf-autofill', 'legacy-modernization-agentic-platform', 'avatar-conversational-advisor',
+        'tata-play-ott-support-pod',
+      ],
+      tools: ['AWS SageMaker', 'Jenkins', 'Docker', 'FastAPI'],
     },
   ],
 };
