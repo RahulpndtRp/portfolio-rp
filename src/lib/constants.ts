@@ -1,24 +1,18 @@
 // src/lib/constants.ts
 
 // Import professional data
-import {
-    professionalHighlights,
-    techJourney,
-    skillRadarData
-} from '@/data/professional';
+import { professionalHighlights } from '@/data/professional';
 
 export const SITE_CONFIG = {
     brandName: 'Rahul Pandey',
-    name: 'Rahul Pandey - AI Engineer Portfolio',
-    title: 'Rahul Pandey | Data Scientist & AI Engineer',
-    description: 'AI Engineer specialized in LLMs, RAG Pipelines, Multi-Agent Systems, and Cloud Deployments. Winner of NVIDIA NIM Hackathon 2024.',
-    url: 'https://portfoliorp.vercel.app/',
-    ogImage: '/og-image.png',
+    name: 'Rahul Pandey - Data Scientist Portfolio',
+    title: 'Rahul Pandey | Data Scientist — Generative & Agentic AI',
+    description: 'Data Scientist with 5+ years of experience building Generative AI, Agentic AI and RAG systems. Winner of the NVIDIA AI NIM Hackathon at the NVIDIA AI Summit 2024.',
+    url: 'https://www.rahulpandey.xyz',
     links: {
         github: 'https://github.com/RahulpndtRp',
         linkedin: 'https://www.linkedin.com/in/rp-rahulpandey/',
-        email: 'pyrahulpndt@gmail.com',
-        twitter: 'https://x.com/rahulpndtrp'
+        email: 'pyrahulpndt@gmail.com'
     }
 };
 
@@ -26,7 +20,6 @@ export const NAV_ITEMS = [
     { label: 'Home', href: '#home' },
     { label: 'About', href: '#about' },
     { label: 'Projects', href: '#projects' },
-    { label: 'Blog', href: '#blog' },
     { label: 'Contact', href: '#contact' },
     { label: 'Resume', href: '#resume' }
 ];
@@ -71,30 +64,20 @@ export const ANIMATION_VARIANTS = {
     }
 };
 
-// Enhanced Tech Categories with additional metadata
+// Heading colours for skill categories (keys match src/data/skills.ts)
 export const TECH_CATEGORIES = {
-    'AI/ML Frameworks': '#00D4FF',
-    'Vector Databases': '#6366F1',
-    'Cloud & DevOps': '#00D4FF',
-    'Programming': '#6366F1',
-    'Frontend': '#00D4FF',
-    'Hardware': '#6366F1',
-    'Emerging Tech': '#00D4FF'
+    'Generative AI': '#00D4FF',
+    'LLMs': '#6366F1',
+    'Agentic AI': '#00D4FF',
+    'Machine Learning': '#6366F1',
+    'Deep Learning': '#00D4FF',
+    'NVIDIA Tech': '#6366F1',
+    'ML & DL Tools': '#00D4FF',
+    'IDE/Build Tools': '#6366F1',
+    'Cloud Services': '#00D4FF',
+    'Database': '#6366F1',
+    'Programming Languages/Frameworks': '#00D4FF'
 };
-
-// Enhanced project categories reflecting your expertise
-export const PROJECT_CATEGORIES = [
-    'All',
-    'Enterprise AI',       // For large-scale business solutions
-    'Multi-Agent',         // Existing
-    'RAG Pipeline',        // Existing
-    'GPU Optimization',    // Existing
-    'LLM Orchestration',   // Existing
-    'Full-Stack AI',       // Existing
-    'Real-time Systems',   // For token-streaming UIs
-    'NVIDIA Tech',         // For your NVIDIA specialization
-    'Vector DB'            // Existing
-] as const;
 
 export const CONTACT_INFO = {
     email: {
@@ -149,19 +132,5 @@ export const FORM_CONFIG = {
     }
 };
 
-// Enhanced certifications with more details
-export const CERTIFICATIONS = [
-    'Winner - NVIDIA NIM Hackathon 2024',
-    'Databricks Certified ML Associate',
-    'TensorFlow for AI/ML/DL Certification',
-    'Convolutional Neural Networks in TensorFlow',
-    'Natural Language Processing in TensorFlow',
-    'Statistics & Mathematics for Data Science',
-    'NLP with Python Certification',
-    'Deep Learning Specialization'
-];
-
 // Export professional data for components
 export const PROFESSIONAL_HIGHLIGHTS = professionalHighlights;
-export const TECH_JOURNEY = techJourney;
-export const SKILL_RADAR_DATA = skillRadarData;

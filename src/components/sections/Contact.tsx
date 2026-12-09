@@ -225,8 +225,7 @@ export function Contact() {
                                                         {info.href && info.href !== '#' ? (
                                                             <a
                                                                 href={info.href}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
+                                                                {...(info.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
                                                                 className="text-white font-semibold hover:text-ai-blue transition-colors block group-hover:translate-x-1 duration-300"
                                                             >
                                                                 {info.value}
@@ -315,7 +314,7 @@ export function Contact() {
                                             </div>
                                             <div>
                                                 <p className="text-ai-blue text-sm font-semibold">Global Remote Ready</p>
-                                                <p className="text-gray-400 text-sm">Experienced working with international teams across different timezones</p>
+                                                <p className="text-gray-400 text-sm">Open to working with international teams across timezones</p>
                                             </div>
                                         </div>
                                     </motion.div>

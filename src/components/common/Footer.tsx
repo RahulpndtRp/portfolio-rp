@@ -21,11 +21,11 @@ export function Footer() {
                         <span className="text-3xl font-bold gradient-text">{SITE_CONFIG.brandName}</span>
                         <div className="flex items-center gap-2 mt-2 mb-4">
                             <Award className="w-4 h-4 text-yellow-400" />
-                            <span className="text-sm text-ai-blue font-semibold">NVIDIA NIM Hackathon Winner 2024</span>
+                            <span className="text-sm text-ai-blue font-semibold">NVIDIA AI NIM Hackathon Winner 2024</span>
                         </div>
                         <p className="text-gray-400 mt-4 max-w-md leading-relaxed">
-                            Data Scientist & AI Engineer with 4+ years of experience building enterprise AI solutions.
-                            Specializing in Generative AI, Multi-Agent Systems, and LLM Orchestration.
+                            Data Scientist with 5+ years of experience building Generative AI, Agentic AI and RAG systems.
+                            AI/ML Computational Science Senior Analyst at Accenture.
                         </p>
                         <div className="flex gap-4 mt-6">
                             {SOCIAL_LINKS.map((link) => {
@@ -34,8 +34,8 @@ export function Footer() {
                                     <a
                                         key={link.name}
                                         href={link.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
+                                        aria-label={link.name}
+                                        {...(link.url.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
                                         className="bg-ai-gray hover:bg-ai-blue hover:text-ai-dark p-3 rounded-lg transition-all duration-200 group"
                                     >
                                         <Icon className="w-5 h-5 group-hover:scale-110 transition-transform" />
@@ -108,20 +108,6 @@ export function Footer() {
                             </p>
                         </div>
 
-                        <div className="flex items-center gap-4">
-                            <div className="text-center">
-                                <div className="text-ai-blue font-bold text-sm">15+</div>
-                                <div className="text-gray-500 text-xs">Clients</div>
-                            </div>
-                            <div className="text-center">
-                                <div className="text-ai-purple font-bold text-sm">95%</div>
-                                <div className="text-gray-500 text-xs">Accuracy</div>
-                            </div>
-                            <div className="text-center">
-                                <div className="text-ai-blue font-bold text-sm">4+</div>
-                                <div className="text-gray-500 text-xs">Years</div>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>

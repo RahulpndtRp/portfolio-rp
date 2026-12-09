@@ -6,17 +6,16 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { ANIMATION_VARIANTS } from '@/lib/constants';
-import { Trophy, Award, Users, Code, MapPin, Clock } from 'lucide-react';
+import { Trophy, Award, Code, MapPin, Clock } from 'lucide-react';
 
 export function Hero() {
     const [currentSpecialty, setCurrentSpecialty] = useState(0);
 
     const specialties = [
-        "Generative AI Expert",
-        "Multi-Agent Systems Developer",
-        "RAG Pipeline Architect",
-        "NVIDIA Technology Specialist",
-        "Enterprise AI Engineer"
+        "Generative AI",
+        "Agentic AI",
+        "RAG Systems",
+        "LLMs & MLOps"
     ];
 
     // Rotate specialties every 3 seconds
@@ -35,10 +34,10 @@ export function Hero() {
     };
 
     const keyHighlights = [
-        { icon: Trophy, text: 'NVIDIA Hackathon Winner 2024', color: 'text-yellow-400' },
-        { icon: Users, text: '15+ Enterprise Clients', color: 'text-ai-blue' },
-        { icon: Code, text: '4+ Years Experience', color: 'text-ai-purple' },
-        { icon: Award, text: '95% Average Accuracy', color: 'text-green-400' }
+        { icon: Code, text: '5+ Years Experience', color: 'text-ai-purple' },
+        { icon: Trophy, text: 'NVIDIA AI NIM Hackathon Winner 2024', color: 'text-yellow-400' },
+        { icon: Trophy, text: 'India GSI Open Hackathon Winner 2025', color: 'text-ai-blue' },
+        { icon: Award, text: 'Claude Certified Architect', color: 'text-green-400' }
     ];
 
     return (
@@ -58,7 +57,7 @@ export function Hero() {
                                 Hi, I&apos;m <span className="gradient-text">Rahul Pandey</span>
                             </h1>
                             <div className="text-2xl md:text-4xl lg:text-5xl font-bold">
-                                <span className="text-white">Data Scientist & </span>
+                                <span className="text-white">Data Scientist · </span>
                                 <div className="inline-block min-h-[1.2em]">
                                     <motion.span
                                         key={currentSpecialty}
@@ -79,7 +78,7 @@ export function Hero() {
                             variants={ANIMATION_VARIANTS.fadeIn}
                             className="text-lg md:text-xl lg:text-2xl text-gray-300 max-w-3xl mx-auto lg:mx-0 leading-relaxed"
                         >
-                            4+ years building enterprise AI solutions • NVIDIA AI NIM Hackathon Winner 2024 •
+                            5+ years building Generative AI, Agentic AI and RAG systems • Winner of the NVIDIA AI NIM Hackathon at the NVIDIA AI Summit 2024 •
                             Based in India, Available Globally
                         </motion.p>
 
@@ -164,7 +163,7 @@ export function Hero() {
                             <div className="relative w-80 h-80 lg:w-96 lg:h-96">
                                 <img
                                     src="/images/rahul-photo.jpg"
-                                    alt="Rahul Pandey - AI Engineer"
+                                    alt="Rahul Pandey - Data Scientist"
                                     className="w-full h-full rounded-full object-cover border-4 border-ai-blue/30 shadow-2xl shadow-ai-blue/20"
                                     onError={(e) => {
                                         const target = e.target as HTMLImageElement;
@@ -179,12 +178,12 @@ export function Hero() {
 
                                 {/* Top */}
                                 <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-yellow-400 to-orange-500 text-black px-4 py-2 rounded-full text-sm font-bold shadow-lg">
-                                    NVIDIA Winner 2024
+                                    NVIDIA Hackathon Winner 2024
                                 </div>
 
                                 {/* Top Right */}
                                 <div className="absolute top-8 -right-6 bg-ai-blue text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg">
-                                    LLM Specialist
+                                    LLMs
                                 </div>
 
                                 {/* Right */}
@@ -194,12 +193,12 @@ export function Hero() {
 
                                 {/* Bottom Right */}
                                 <div className="absolute bottom-8 -right-6 bg-ai-blue text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg">
-                                    Cloud AI
+                                    Agentic AI
                                 </div>
 
                                 {/* Bottom */}
                                 <div className="absolute -bottom-4 left-1/2 transform -translate-x-1/2 bg-ai-purple text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg">
-                                    4+ Years Experience
+                                    5+ Years Experience
                                 </div>
 
                                 {/* Bottom Left */}

@@ -8,11 +8,13 @@ import { NAV_ITEMS } from '@/lib/constants';
 import { useScrollSpy } from '@/hooks/useScrollSpy';
 import { cn } from '@/lib/utils';
 
+const SECTION_IDS = ['home', 'about', 'projects', 'contact', 'resume'];
+
 export function Header() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
     const [scrollProgress, setScrollProgress] = useState(0);
-    const activeSection = useScrollSpy(['home', 'about', 'projects', 'blog', 'contact', 'resume']);
+    const activeSection = useScrollSpy(SECTION_IDS);
 
     useEffect(() => {
         const handleScroll = () => {
