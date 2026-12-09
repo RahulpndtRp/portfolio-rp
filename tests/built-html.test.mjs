@@ -58,3 +58,38 @@ test('nav targets exist', () => {
   const missing = ids.filter(id => !html.includes(`id="${id}"`));
   assert.deepEqual(missing, []);
 });
+
+// --- Phase 2 hero (Task 3) ---
+const sliceById = (id) => {
+  const open = html.search(new RegExp(`<(\\w+)[^>]*\\sid="${id}"`));
+  assert.ok(open !== -1, `id="${id}" not found`);
+  const tag = html.slice(open + 1).match(/^\w+/)[0];
+  const end = html.indexOf(`</${tag}>`, open);
+  assert.ok(end !== -1, `closing </${tag}> for id="${id}" not found`);
+  return html.slice(open, end);
+};
+test('hero h1', () => {
+  const h1s = html.match(/<h1[\s>][\s\S]*?<\/h1>/g) || [];
+  assert.equal(h1s.length, 1, `expected exactly one <h1>, found ${h1s.length}`);
+  assert.ok(h1s[0].includes('Rahul Pandey'), 'the <h1> does not contain "Rahul Pandey"');
+  assert.ok(sliceById('top').includes('<h1'), 'the <h1> is not inside the id="top" hero');
+});
+test('hero facts', () => {
+  for (const s of ['Data Scientist — Generative &amp; Agentic AI', 'AI/ML Computational Science Senior Analyst',
+    'Accenture', '5+ years', 'NVIDIA AI NIM Hackathon', 'India GSI Open Hackathon']) {
+    assert.ok(html.includes(s), `missing: ${s}`);
+    assert.ok(sliceById('top').includes(s), `missing from the hero: ${s}`);
+  }
+});
+test('hero ctas', () => {
+  const hero = sliceById('top');
+  assert.ok(hero.includes('href="/resume.pdf"'), 'no href="/resume.pdf" in the hero');
+  assert.ok(hero.includes('href="#contact"'), 'no href="#contact" in the hero');
+});
+test('hero visible without JS', () => assert.ok(!/opacity:\s*0(?![.\d])/.test(sliceById('top')), 'hero contains opacity:0'));
+test('exactly one id="top"', () => assert.equal((html.match(/\sid="top"/g) || []).length, 1));
+test('main shows content, not a loader', () => {
+  const main = sliceTag('main');
+  assert.ok(main.includes('<h1'), 'no <h1 inside <main>');
+  assert.ok(!main.includes('Loading Portfolio'), '<main> contains "Loading Portfolio"');
+});
