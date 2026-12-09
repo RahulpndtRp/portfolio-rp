@@ -43,10 +43,10 @@ export function Capabilities() {
                           href={`/work/${p.caseStudySlug}`}
                           className={cn('rounded-sm text-fg underline decoration-line underline-offset-4 hover:decoration-accent', colorTransition, focusRing)}
                         >
-                          {p.name}
+                          {p.shortName ?? p.name}
                         </Link>
                       ) : (
-                        <span className="text-fg">{p.name}</span>
+                        <span className="text-fg">{p.shortName ?? p.name}</span>
                       )}
                     </li>
                   ))}

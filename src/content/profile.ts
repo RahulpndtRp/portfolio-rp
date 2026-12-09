@@ -58,6 +58,7 @@ export const profile: Profile = {
             rail: 'CI/CD with Jenkins + LLM evaluation',
           },
           name: 'Agentic AI Platform for Legacy Modernization & Workflow Intelligence',
+          shortName: 'Legacy Modernization Platform',
           summary:
             'Agentic AI platform that reverse engineers enterprise systems and extracts workflow intelligence to speed legacy insurance modernization.',
           overview:
@@ -111,6 +112,7 @@ export const profile: Profile = {
             rail: 'Orchestrated with LangGraph + Google ADK',
           },
           name: 'DevOps Self-Healing AI System',
+          shortName: 'DevOps Self-Healing AI',
           summary:
             'Multi-agent DevOps framework for autonomous incident detection, root cause analysis and remediation.',
           overview:
@@ -161,6 +163,7 @@ export const profile: Profile = {
             rail: 'FastAPI · Docker · Azure App Services',
           },
           name: 'Avatar-Based Conversational Advisor',
+          shortName: 'Avatar Conversational Advisor',
           summary: 'Avatar-based advisor that answers user queries in real time.',
           overview: 'Avatar-based advisor that answers user queries in real time.',
           bullets: [
@@ -219,6 +222,7 @@ export const profile: Profile = {
             rail: 'Deployed on AWS SageMaker with auto-retraining',
           },
           name: 'Automatic Filling of Applications and SmartOffice',
+          shortName: 'Insurance PDF Auto-fill',
           summary:
             'AI that automatically fills data into PDFs for 150+ insurance carriers, ensuring maximum accuracy in the form fields.',
           overview:
@@ -242,6 +246,7 @@ export const profile: Profile = {
           id: 'video-ready-revamp',
           pillar: 'applied-ml',
           name: 'Video Ready Revamp',
+          shortName: 'Video Ready Recommendations',
           summary: "Recommendation engine for Video Ready, TO THE NEW's internal product for OTT platforms.",
           overview: 'Video Ready is an internal product of TO THE NEW for OTT platforms.',
           bullets: [
@@ -259,6 +264,7 @@ export const profile: Profile = {
           id: 'tata-play-ott-support-pod',
           pillar: 'applied-ml',
           name: 'Tata Play OTT Support POD',
+          shortName: 'Tata Play Ticket Classifier',
           summary:
             'Freshservice-based support system for resolving Tata Play user queries, where agents address tickets as they arise.',
           overview:
