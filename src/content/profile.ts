@@ -33,7 +33,7 @@ export const profile: Profile = {
           caseStudySlug: 'legacy-modernization-agentic-platform',
           name: 'Agentic AI Platform for Legacy Modernization & Workflow Intelligence',
           summary:
-            'Agentic AI platform that reverse engineers enterprise systems and extracts workflow intelligence to modernize legacy insurance applications.',
+            'Agentic AI platform that reverse engineers enterprise systems and extracts workflow intelligence to speed legacy insurance modernization.',
           overview:
             'Agentic AI platform designed to accelerate legacy insurance application modernization by reverse engineering enterprise systems, extracting workflow intelligence, and enabling contextual business logic analysis through autonomous AI agents.',
           bullets: [
@@ -158,7 +158,8 @@ export const profile: Profile = {
         {
           id: 'tata-play-ott-support-pod',
           name: 'Tata Play OTT Support POD',
-          summary: "Ticket classification for Tata Play's Freshservice support system, where agents resolve user queries.",
+          summary:
+            'Freshservice-based support system for resolving Tata Play user queries, where agents address tickets as they arise.',
           overview:
             'Tata Play is an internal account at TO THE NEW, aimed at resolving user queries through a support system built on Freshservice, where agents address tickets as they arise.',
           bullets: [
@@ -231,7 +232,7 @@ export const profile: Profile = {
   ],
 
   awards: [
-    { title: 'Winner of NVIDIA AI NIM Hackathon at NVIDIA AI Summit 2024', event: 'NVIDIA AI Summit', year: '2024' },
+    { title: 'Winner of NVIDIA AI NIM Hackathon at NVIDIA AI Summit 2024', event: 'NVIDIA AI NIM Hackathon', year: '2024' },
     { title: 'Winner of India GSI Open Hackathon 2025', event: 'India GSI Open Hackathon', year: '2025' },
   ],
 

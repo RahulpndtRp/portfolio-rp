@@ -14,8 +14,12 @@ const SLUGS = [
 
 const projects = profile.roles.flatMap((r) => r.projects);
 
-// Number-like tokens: 70%, 500K+, 1000+, 10x, 2024 ...
-const NUMBER_TOKEN = /\d[\d,.]*\s?(?:%|\+|K\+|x)?/g;
+// Number-like tokens: ~70%, 500K+, 1000+, 10x, 2024 ... A leading "~" is kept so the qualifier is checked too.
+const NUMBER_TOKEN = /~?\d[\d,.]*\s?(?:%|\+|K\+|x)?/g;
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// The token must appear in the resume as a whole number: no digit or "." directly before or a digit
+// directly after it, so "5%" cannot pass via "95%" nor "100" via "1000+".
+const onResume = (token: string) => new RegExp(`(?<![\\d.])${escapeRegExp(token)}(?!\\d)`).test(resume);
 const isYear = (t: string) => /^\d{4}$/.test(t) && Number(t) >= 2017 && Number(t) <= 2026;
 
 // Resume certification lines: bullets after the achievements heading that are not hackathon wins.
@@ -69,7 +73,7 @@ describe('content model', () => {
     expect(tokens.length).toBeGreaterThan(0);
     for (const token of tokens) {
       if (isYear(token)) continue;
-      expect(resume.includes(token), `number not on resume: "${token}"`).toBe(true);
+      expect(onResume(token), `number not on resume: "${token}"`).toBe(true);
     }
   });
 
