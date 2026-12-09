@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss'
+import defaultTheme from 'tailwindcss/defaultTheme'
 
 const config: Config = {
   content: [
@@ -6,42 +7,35 @@ const config: Config = {
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
+  // The gradient utilities in globals.css are defined once for the v2 theme and
+  // used by later sections; keep them in the build even before their first use.
+  safelist: ['text-gradient', 'ring-gradient', 'hairline-gradient', 'glow-accent'],
   theme: {
     extend: {
+      // "Midnight Signal" (spec §6.3a). Text pairs are checked by src/ui/contrast.test.ts.
       colors: {
-        // Legacy palette, still used by the pre-redesign sections; removed in Task 9.
-        ai: {
-          blue: '#00D4FF',
-          purple: '#6366F1',
-          dark: '#0F0F23',
-          gray: '#1A1A2E'
+        bg: '#0B1020',
+        surface: '#121A2E',
+        'surface-2': '#182238',
+        line: {
+          DEFAULT: '#24304D', // decorative hairlines only
+          strong: '#2E3B5C', // borders that must read (secondary buttons, dividers)
         },
-        // Phase 2 design tokens.
-        bg: '#0B0D12',
-        surface: '#12151C',
-        'surface-2': '#181C25',
-        line: '#232836',
-        fg: '#E8EAF0',
-        muted: '#9AA3B2',
+        fg: '#E6EAF2',
+        muted: '#9AA6BF',
         accent: {
           DEFAULT: '#22D3EE',
-          strong: '#67E8F9',
-          ink: '#0B0D12',
+          strong: '#67E8F9', // hover
+          ink: '#0B1020', // text on accent
         },
+        'accent-2': {
+          DEFAULT: '#A5B4FC', // eyebrows, tags, timeline nodes
+          strong: '#818CF8', // large or iconographic elements only
+        },
+        award: '#FBBF24', // reserved for the two hackathon wins
       },
-      animation: {
-        'float': 'float 6s ease-in-out infinite',
-        'fade-in': 'fadeIn 0.5s ease-in-out',
-      },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-20px)' },
-        },
-        fadeIn: {
-          '0%': { opacity: '0', transform: 'translateY(20px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
+      fontFamily: {
+        display: ['var(--font-display)', 'var(--font-inter)', ...defaultTheme.fontFamily.sans],
       },
     },
   },

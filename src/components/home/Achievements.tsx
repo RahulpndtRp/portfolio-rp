@@ -5,11 +5,11 @@ import { Section } from '@/components/ui/Section';
 
 export function Achievements() {
   return (
-    <Section id="achievements" title="Achievements">
+    <Section id="achievements" eyebrow="Recognition" title="Achievements" intro="Hackathon wins and certifications." tone="raised">
       <ul className="grid gap-6 md:grid-cols-2">
         {profile.awards.map((award) => (
           <li key={award.title}>
-            <Card className="h-full">
+            <Card className="h-full bg-surface-2">
               <Trophy aria-hidden="true" className="h-6 w-6 text-accent" />
               <h3 className="mt-4 text-lg font-semibold tracking-tight text-fg md:text-xl">{award.title}</h3>
               <p className="mt-1.5 text-sm text-muted md:text-base">

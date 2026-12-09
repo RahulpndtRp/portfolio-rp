@@ -4,7 +4,7 @@ import { Section } from '@/components/ui/Section';
 
 export function Skills() {
   return (
-    <Section id="skills" title="Skills">
+    <Section id="skills" eyebrow="Skills" title="Skills" intro="Tools I use, grouped by what they're for.">
       <dl className="border-t border-line">
         {profile.skills.map((group) => (
           <div key={group.label} className="grid gap-3 border-b border-line py-5 md:grid-cols-12 md:gap-6">

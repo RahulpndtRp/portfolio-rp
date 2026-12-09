@@ -11,8 +11,10 @@ import { NAV_ITEMS, navHref } from './nav';
 const PANEL_ID = 'mobile-nav';
 
 /**
- * Menu toggle and drop-down panel for < md. The panel is positioned against the
+ * Menu toggle and drop-down panel for < lg. The panel is positioned against the
  * sticky <header>, so this component must not sit inside another positioned element.
+ * It lists only the nav sections; Download Resume stays a header button and is
+ * never repeated here. (Its "Contact" item shares the mail button's name and target.)
  */
 export function MobileNav() {
   const [open, setOpen] = useState(false);
@@ -31,7 +33,7 @@ export function MobileNav() {
   }, [open]);
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         ref={toggleRef}
         type="button"
@@ -40,7 +42,7 @@ export function MobileNav() {
         aria-label="Menu"
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          'inline-flex h-10 w-10 items-center justify-center rounded-md border border-line text-fg hover:border-accent',
+          'inline-flex h-11 w-11 items-center justify-center rounded-md border border-line-strong text-fg hover:border-accent',
           colorTransition,
           focusRing,
         )}
@@ -50,7 +52,7 @@ export function MobileNav() {
 
       <div id={PANEL_ID} hidden={!open} className="absolute inset-x-0 top-full border-b border-line bg-bg">
         <Container>
-          <nav aria-label="Primary">
+          <nav aria-label="Sections">
             <ul className="flex flex-col py-3">
               {NAV_ITEMS.map((item) => (
                 <li key={item.id}>

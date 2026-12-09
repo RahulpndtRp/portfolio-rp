@@ -173,10 +173,10 @@ test('open source row', () => {
     assert.ok(s.includes(`href="${url}"`), `missing open-source link ${url}`);
   }
 });
-test('nav includes work second', () => {
+test('nav lists work first (v2 order)', () => {
   const src = readFileSync('src/components/site/nav.ts', 'utf8');
   const ids = [...src.matchAll(/id: '(\w+)'/g)].map(m => m[1]);
-  assert.equal(ids[1], 'work', `nav order: ${ids.join(', ')}`);
+  assert.deepEqual(ids, ['work', 'experience', 'skills', 'achievements', 'contact'], `nav order: ${ids.join(', ')}`);
 });
 for (const { slug, name, dates } of CASE_STUDIES) {
   test(`case study page: ${slug}`, () => {
@@ -250,4 +250,90 @@ test('contact section', () => {
 test('old contact section removed', () => {
   assert.equal((html.match(/\sid="contact"/g) || []).length, 1, 'expected exactly one id="contact"');
   assert.ok(!/Available now|24h response|Quick topics/i.test(html), 'old contact copy still present');
+});
+
+// --- Phase 2b v2 theme and header (Task 1) ---
+const builtCss = () => {
+  const hrefs = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+\.css)"/g)].map(m => m[1]);
+  assert.ok(hrefs.length > 0, 'no stylesheet linked from index.html');
+  return hrefs.map((h) => readFileSync(`.next/${h.replace(/^\/_next\//, '')}`, 'utf8')).join('\n');
+};
+/** Every style rule as { selector, parents: [at-rule preludes, outermost first] }. Minified CSS only, no comments. */
+const cssRules = (css) => {
+  const rules = [];
+  const stack = [];
+  let buf = '';
+  for (const ch of css) {
+    if (ch === '{') {
+      const prelude = buf.trim();
+      if (!prelude.startsWith('@')) rules.push({ selector: prelude, parents: stack.filter(p => p.startsWith('@')) });
+      stack.push(prelude);
+      buf = '';
+    } else if (ch === '}') {
+      stack.pop();
+      buf = '';
+    } else if (ch === ';' && stack.length === 0) {
+      buf = '';
+    } else buf += ch;
+  }
+  return rules;
+};
+const htmlOpenTag = () => html.match(/<html[^>]*>/)[0];
+test('display font loaded', () => {
+  const css = builtCss();
+  // next/font emits `.<hashed>{--font-display:'Space Grotesk', ...}`; that class must sit on <html>.
+  const classes = [...css.matchAll(/\.([\w-]+)\{--font-display:/g)].map(m => m[1]);
+  assert.ok(classes.length > 0, 'no rule defines --font-display');
+  assert.ok(/Space Grotesk/.test(css), 'Space Grotesk not in the built CSS');
+  const cls = (htmlOpenTag().match(/class="([^"]*)"/) || [])[1] || '';
+  assert.ok(classes.some(c => cls.split(/\s+/).includes(c)), `<html> lacks the --font-display variable class (${cls})`);
+  assert.ok(/font-family:var\(--font-display\)/.test(css), 'no font-family: var(--font-display) utility');
+  assert.ok(html.includes('font-display'), 'nothing in the page uses font-display');
+});
+test('header has contact and resume', () => {
+  // Outside the nav lists: Contact and Resume are direct header controls, one tap on every viewport.
+  const header = sliceTag('header').replace(/<nav[\s\S]*?<\/nav>/g, '');
+  assert.ok(header.includes('href="/#contact"'), 'no href="/#contact" control in <header> outside the nav');
+  assert.ok(header.includes('href="/resume.pdf"'), 'no /resume.pdf link in <header>');
+});
+test('header controls have unique names', () => {
+  const labels = [...sliceTag('header').matchAll(/\saria-label="([^"]*)"/g)].map(m => m[1]);
+  assert.ok(labels.includes('Contact'), `no aria-label="Contact" in <header> (labels: ${labels.join(' | ')})`);
+  const dupes = labels.filter((l, i) => labels.indexOf(l) !== i);
+  assert.deepEqual(dupes, [], `duplicate aria-label values in <header>: ${dupes.join(', ')}`);
+});
+test('nav order', () => {
+  const header = sliceTag('header');
+  const navs = header.match(/<nav[\s\S]*?<\/nav>/g) || [];
+  assert.ok(navs.length > 0, 'no <nav> in <header>');
+  for (const nav of navs) {
+    const labels = [...nav.matchAll(/<a\s[^>]*>([\s\S]*?)<\/a>/g)].map(m => m[1].replace(/<[^>]+>/g, '').trim());
+    assert.deepEqual(labels, ['Work', 'Experience', 'Skills', 'Achievements', 'Contact']);
+  }
+});
+test('text-gradient has solid fallback', () => {
+  assert.match(builtCss(), /\.text-gradient\{[^}]*color:#22d3ee/i);
+});
+test('reveal is progressive', () => {
+  const css = builtCss();
+  const reveal = cssRules(css).filter(r => /\.reveal(?![\w-])/.test(r.selector));
+  assert.ok(reveal.length > 0, 'no .reveal rule in the built CSS');
+  for (const r of reveal) {
+    assert.ok(r.parents.some(p => p.startsWith('@supports') && p.includes('animation-timeline')),
+      `.reveal rule outside @supports (animation-timeline): ${r.selector} in [${r.parents.join(' > ')}]`);
+    assert.ok(r.parents.some(p => p.startsWith('@media') && p.replace(/\s/g, '').includes('prefers-reduced-motion:no-preference')),
+      `.reveal rule outside prefers-reduced-motion: no-preference: ${r.selector}`);
+  }
+  assert.ok(!sliceById('top').includes('reveal'), 'the hero uses .reveal');
+});
+test('section eyebrows', () => {
+  for (const [id, eyebrow] of [['experience', 'EXPERIENCE'], ['work', 'SELECTED WORK'], ['skills', 'SKILLS'],
+    ['achievements', 'RECOGNITION'], ['contact', 'CONTACT']]) {
+    const s = sliceById(id);
+    // Eyebrows are written in sentence case and uppercased in CSS (screen readers then read words, not letters).
+    const p = s.match(/<p[^>]*uppercase[^>]*>([^<]*)<\/p>/);
+    assert.ok(p && p[1].toUpperCase() === eyebrow, `#${id} lacks the eyebrow ${eyebrow}`);
+    assert.match(s, /<h2[^>]*font-display/, `#${id} h2 not in font-display`);
+  }
+  assert.match(html.match(/<section[^>]*\sid="achievements"[^>]*>/)[0], /bg-surface/, '#achievements is not raised');
 });

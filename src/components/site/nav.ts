@@ -1,11 +1,18 @@
-// Home-page sections, in final nav order:
-// experience, work, skills, achievements, contact.
-// Each section task inserts its own item at its position once the section exists.
-export type SectionId = 'experience' | 'work' | 'skills' | 'achievements' | 'contact';
+// Home-page section ids. `impact` (At-a-glance) and `capabilities` (What I do) are
+// page sections that are deliberately not in the nav.
+export type SectionId =
+  | 'impact'
+  | 'capabilities'
+  | 'work'
+  | 'experience'
+  | 'skills'
+  | 'achievements'
+  | 'contact';
 
+/** Header nav, v2 order (spec §6.3a): Work · Experience · Skills · Achievements · Contact. */
 export const NAV_ITEMS: { id: SectionId; label: string }[] = [
-  { id: 'experience', label: 'Experience' },
   { id: 'work', label: 'Work' },
+  { id: 'experience', label: 'Experience' },
   { id: 'skills', label: 'Skills' },
   { id: 'achievements', label: 'Achievements' },
   { id: 'contact', label: 'Contact' },

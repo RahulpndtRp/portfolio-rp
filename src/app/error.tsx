@@ -12,10 +12,10 @@ export default function Error({
     reset: () => void;
 }) {
     return (
-        <div className="min-h-screen bg-ai-dark flex items-center justify-center px-4">
+        <div className="min-h-screen bg-bg flex items-center justify-center px-4">
             <div className="text-center">
-                <h1 className="text-4xl font-bold gradient-text mb-4">Something went wrong!</h1>
-                <p className="text-gray-400 mb-8 max-w-md mx-auto">
+                <h1 className="font-display text-4xl font-bold text-fg mb-4">Something went wrong!</h1>
+                <p className="text-muted mb-8 max-w-md mx-auto">
                     An unexpected error occurred. Please try again.
                 </p>
                 <div className="space-x-4">
