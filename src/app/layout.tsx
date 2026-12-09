@@ -163,7 +163,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body id="top" className={inter.className}>
+      <body className={inter.className}>
         {/* Skip link: must stay the first focusable element in <body> */}
         <a
           href="#main-content"
