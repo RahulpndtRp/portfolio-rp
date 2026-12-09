@@ -1,6 +1,6 @@
 // src/app/layout.tsx
 import type { Metadata, Viewport } from 'next';
-import { Inter, Space_Grotesk } from 'next/font/google';
+import { JetBrains_Mono, Sora } from 'next/font/google';
 import './globals.css';
 import { Header } from '@/components/site/Header';
 import { Footer } from '@/components/site/Footer';
@@ -10,18 +10,19 @@ import { jsonLdScript, personJsonLd } from '@/lib/jsonld';
 import { metadataBase, SITE_TITLE, SITE_URL } from '@/lib/site';
 import { colors } from '@/ui/tokens';
 
-const inter = Inter({
+// Display and body face (Tailwind `font-sans` / `font-display`).
+const sora = Sora({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-inter'
+  variable: '--font-sora',
 });
 
-// Display face for H1, H2, card titles and metric numerals (Tailwind `font-display`).
-const spaceGrotesk = Space_Grotesk({
+// Small uppercase labels (Tailwind `font-mono`).
+const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
+  weight: ['500', '700'],
   display: 'swap',
-  variable: '--font-display',
+  variable: '--font-mono',
 });
 
 const DESCRIPTION = profile.summary;
@@ -105,16 +106,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`scroll-smooth motion-reduce:scroll-auto ${inter.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en" className={`scroll-smooth motion-reduce:scroll-auto ${sora.variable} ${jetbrainsMono.variable}`}>
       <head>
         {/* Structured data (Person, from profile.ts) */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(personJsonLd()) }} />
       </head>
-      <body className={inter.className}>
+      <body>
         {/* Skip link: must stay the first focusable element in <body> */}
         <a
           href="#main-content"
-          className="sr-only rounded-md bg-accent text-sm font-medium text-accent-ink focus:not-sr-only focus:fixed focus:px-4 focus:py-2 focus:left-4 focus:top-3 focus:z-50 focus-visible:[outline-style:solid] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="sr-only rounded-full bg-accent text-sm font-semibold text-accent-ink focus:not-sr-only focus:fixed focus:px-4 focus:py-2 focus:left-4 focus:top-3 focus:z-50 focus-visible:[outline-style:solid] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Skip to main content
         </a>
