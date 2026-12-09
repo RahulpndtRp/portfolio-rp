@@ -113,17 +113,6 @@ export interface Achievement {
     url?: string;
 }
 
-export interface Certification {
-    id: string;
-    name: string;
-    issuer: string;
-    date: string;
-    credentialId?: string;
-    verificationUrl?: string;
-    badge?: string;
-    featured: boolean;
-}
-
 export interface TechStack {
     frontend: string[];
     backend: string[];

@@ -1,5 +1,5 @@
 // src/app/layout.tsx
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 
@@ -79,16 +79,16 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-  verification: {
-    google: 'your-google-verification-code', // Replace with actual code when available
-  },
   category: 'portfolio',
   classification: 'Data Science, Artificial Intelligence, Machine Learning',
   other: {
-    'theme-color': '#00D4FF',
     'mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-status-bar-style': 'black-translucent',
   }
+};
+
+export const viewport: Viewport = {
+  themeColor: '#0F0F23',
 };
 
 // JSON-LD structured data for better SEO
@@ -162,13 +162,6 @@ export default function RootLayout({
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
 
-        {/* Preconnect to external domains */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-
-        {/* DNS prefetch for performance */}
-        <link rel="dns-prefetch" href="https://www.google-analytics.com" />
-
         {/* Structured data */}
         <script
           type="application/ld+json"
@@ -187,44 +180,6 @@ export default function RootLayout({
         <main id="main-content">
           {children}
         </main>
-
-        {/* Analytics Script */}
-        {process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_GA_ID && (
-          <>
-            <script
-              async
-              src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
-            />
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `
-                  window.dataLayer = window.dataLayer || [];
-                  function gtag(){dataLayer.push(arguments);}
-                  gtag('js', new Date());
-                  gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}', {
-                    page_title: document.title,
-                    page_location: window.location.href,
-                  });
-                `,
-              }}
-            />
-          </>
-        )}
-
-        {/* Performance monitoring */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              // Simple performance monitoring
-              window.addEventListener('load', function() {
-                if ('performance' in window) {
-                  const perfData = performance.getEntriesByType('navigation')[0];
-                  console.log('Page Load Time:', Math.round(perfData.loadEventEnd - perfData.loadEventStart), 'ms');
-                }
-              });
-            `,
-          }}
-        />
       </body>
     </html>
   );
