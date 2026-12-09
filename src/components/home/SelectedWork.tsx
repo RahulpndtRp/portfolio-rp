@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { profile } from '@/content/profile';
 import { caseStudies, roleDates, type CaseStudy } from '@/content/selectors';
 import { GitHubIcon } from '@/components/icons';
+import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { Section } from '@/components/ui/Section';
@@ -29,15 +30,6 @@ function highlightNumbers(text: string): ReactNode[] {
 }
 
 const eyebrow = 'text-xs font-medium uppercase tracking-[0.08em] text-accent-2';
-
-/** Small pill for the pillar and for extra badges such as "NVIDIA stack". */
-function Badge({ children }: { children: ReactNode }) {
-  return (
-    <span className="inline-flex items-center rounded-full border border-line bg-surface-2 px-2.5 py-1 text-xs font-medium text-accent-2">
-      {children}
-    </span>
-  );
-}
 
 /** One Problem / What I built / Result row: a 12px eyebrow over the text. */
 function StoryRow({ label, children, strong = false }: { label: string; children: ReactNode; strong?: boolean }) {
