@@ -1,34 +1,77 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Download } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Download } from 'lucide-react';
 import { profile } from '@/content/profile';
 import { adjacentCaseStudies, roleDates, type CaseStudy as CaseStudyData } from '@/content/selectors';
+import type { Metric } from '@/content/types';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { Container } from '@/components/ui/Container';
 import { colorTransition, focusRing } from '@/components/ui/styles';
 import { cn } from '@/lib/utils';
+import { FlowDiagram } from './FlowDiagram';
 
 /** A titled block of the case study; ids are prefixed so they never clash with home-page ids. */
 function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   const titleId = `cs-${id}-title`;
   return (
-    <section aria-labelledby={titleId} className="mt-14 md:mt-16">
-      <h2 id={titleId} className="text-2xl font-semibold tracking-tight text-fg">
+    <section id={id} aria-labelledby={titleId} className="reveal mt-16 scroll-mt-20 md:mt-24">
+      <h2 id={titleId} className="font-display text-2xl font-semibold tracking-tight text-fg md:text-[28px]">
         {title}
       </h2>
-      <div className="mt-5">{children}</div>
+      <div className="mt-6">{children}</div>
     </section>
   );
 }
 
-function Bullets({ items, marker = 'bg-muted' }: { items: string[]; marker?: string }) {
+/** Every metric as a tile: an accent numeral over its label (qualifiers kept verbatim). */
+function MetricStrip({ metrics }: { metrics: Metric[] }) {
+  const odd = metrics.length % 2 === 1;
   return (
-    <ul className="max-w-[70ch] space-y-3 text-base text-fg md:text-[17px] md:leading-relaxed">
+    <ul className={cn('grid grid-cols-2 gap-3 md:gap-4', metrics.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4')}>
+      {metrics.map((m, i) => (
+        <li
+          key={m.label}
+          className={cn(
+            'rounded-xl border border-line bg-surface-2 p-4 md:p-5',
+            odd && i === metrics.length - 1 && 'col-span-2 lg:col-span-1',
+          )}
+        >
+          <p className="font-display text-[32px] font-semibold leading-none tracking-tight text-accent tabular-nums lg:text-[40px]">
+            {m.value}
+          </p>
+          <p className="mt-3 text-sm leading-snug text-muted">{m.label}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Qualitative outcomes (no resume numbers) as tiles with a check mark. */
+function OutcomeStrip({ outcomes }: { outcomes: string[] }) {
+  return (
+    <ul className="grid gap-3 md:grid-cols-3 md:gap-4">
+      {outcomes.map((text) => (
+        <li key={text} className="flex gap-3.5 rounded-xl border border-line bg-surface-2 p-4 md:p-5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-bg text-accent">
+            <Check aria-hidden="true" size={18} strokeWidth={2} />
+          </span>
+          <span className="text-[15px] leading-snug text-fg">{text}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Bullets({ items }: { items: string[] }) {
+  return (
+    // Columns (not a grid) so each column reads top to bottom with no holes beside tall items.
+    <ul className="text-base leading-relaxed text-fg md:text-[17px] lg:columns-2 lg:gap-12">
       {items.map((text) => (
-        <li key={text} className="flex gap-3">
-          <span aria-hidden="true" className={cn('mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-[1px]', marker)} />
+        <li key={text} className="mb-4 flex break-inside-avoid gap-3.5">
+          <span aria-hidden="true" className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-[1px] bg-accent-2" />
           <span>{text}</span>
         </li>
       ))}
@@ -39,29 +82,30 @@ function Bullets({ items, marker = 'bg-muted' }: { items: string[]; marker?: str
 function AdjacentLink({ study, direction }: { study: CaseStudyData; direction: 'prev' | 'next' }) {
   const next = direction === 'next';
   return (
-    <Card href={`/work/${study.project.caseStudySlug}`} className={cn('h-full', next && 'sm:text-right')}>
+    <Card href={`/work/${study.project.caseStudySlug}`} className={cn('h-full rounded-2xl', next && 'sm:text-right')}>
       <span className={cn('flex items-center gap-1.5 text-sm text-muted', next && 'sm:justify-end')}>
         {next ? null : <ArrowLeft aria-hidden="true" className="h-4 w-4" />}
         {next ? 'Next case study' : 'Previous case study'}
         {next ? <ArrowRight aria-hidden="true" className="h-4 w-4" /> : null}
       </span>
-      <span className="mt-2 block font-medium text-fg">{study.project.name}</span>
+      <span className="mt-2 block font-display font-semibold text-fg">{study.project.name}</span>
     </Card>
   );
 }
 
 /**
- * A case-study page built only from resume facts: overview, every bullet,
- * metrics (or qualitative outcomes when the resume has none) and stack.
+ * A case-study page built only from resume facts: header with metrics (or qualitative outcomes when the
+ * resume has none), the problem, a flow diagram of how the system works, every bullet, and the stack.
  */
 export function CaseStudy({ study }: { study: CaseStudyData }) {
   const { project, role } = study;
   const slug = project.caseStudySlug ?? project.id;
   const { prev, next } = adjacentCaseStudies(slug);
   const hasMetrics = project.metrics.length > 0;
+  const pillar = profile.pillars.find((p) => p.id === project.pillar);
 
   return (
-    <article className="py-12 md:py-20">
+    <article className="pb-16 pt-10 md:pb-24 md:pt-14">
       <Container>
         <Link
           href="/#work"
@@ -75,8 +119,18 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
           All work
         </Link>
 
-        <header className="mt-8">
-          <h1 className="max-w-[24ch] text-4xl font-semibold tracking-tight text-fg md:text-5xl">{project.name}</h1>
+        <header className="mt-8 md:mt-10">
+          {pillar || project.badges?.length ? (
+            <div className="mb-5 flex flex-wrap gap-2">
+              {pillar ? <Badge>{pillar.title}</Badge> : null}
+              {(project.badges ?? []).map((b) => (
+                <Badge key={b}>{b}</Badge>
+              ))}
+            </div>
+          ) : null}
+          <h1 className="max-w-[24ch] font-display text-[32px] font-semibold leading-[1.1] tracking-tight text-fg md:text-5xl md:leading-[1.08]">
+            {project.name}
+          </h1>
           <p className="mt-4 text-base md:text-lg">
             <span className="font-medium text-fg">{role.company}</span>{' '}
             <span className="text-muted">
@@ -86,38 +140,31 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
               </span>
             </span>
           </p>
+
+          <section aria-labelledby="cs-results-title" className="mt-10 md:mt-12">
+            <h2 id="cs-results-title" className="sr-only">
+              {hasMetrics ? 'Results' : 'Outcomes'}
+            </h2>
+            {hasMetrics ? <MetricStrip metrics={project.metrics} /> : <OutcomeStrip outcomes={project.outcomes} />}
+          </section>
         </header>
 
-        <Block id="overview" title="Overview">
-          <p className="max-w-[70ch] text-base text-muted md:text-lg">{project.overview}</p>
+        <Block id="problem" title="Problem">
+          {project.story ? (
+            <p className="max-w-[60ch] text-lg leading-relaxed text-fg md:text-xl">{project.story.problem}</p>
+          ) : null}
+          <p className="mt-4 max-w-[70ch] text-base leading-relaxed text-muted md:text-[17px]">{project.overview}</p>
         </Block>
+
+        {project.diagram ? (
+          <Block id="how-it-works" title="How it works">
+            <FlowDiagram diagram={project.diagram} />
+          </Block>
+        ) : null}
 
         <Block id="built" title="What I built">
           <Bullets items={project.bullets} />
         </Block>
-
-        {hasMetrics ? (
-          <Block id="results" title="Results">
-            {/* Four metrics sit in one row on desktop rather than 3 + an orphan. */}
-            <ul
-              className={cn(
-                'grid gap-4 sm:grid-cols-2',
-                project.metrics.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
-              )}
-            >
-              {project.metrics.map((m) => (
-                <li key={m.label} className="rounded-lg border border-line bg-surface p-5">
-                  <p className="text-2xl font-semibold tabular-nums text-fg">{m.value}</p>
-                  <p className="mt-1 text-sm text-muted">{m.label}</p>
-                </li>
-              ))}
-            </ul>
-          </Block>
-        ) : (
-          <Block id="outcomes" title="Outcomes">
-            <Bullets items={project.outcomes} marker="bg-accent" />
-          </Block>
-        )}
 
         <Block id="stack" title="Stack">
           <ul aria-label="Tech stack" className="flex flex-wrap gap-2">
@@ -130,7 +177,7 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
         </Block>
 
         {prev || next ? (
-          <nav aria-label="More case studies" className="mt-16 grid gap-4 sm:grid-cols-2 md:mt-20">
+          <nav aria-label="More case studies" className="mt-16 grid gap-4 sm:grid-cols-2 md:mt-24">
             <div>{prev ? <AdjacentLink study={prev} direction="prev" /> : null}</div>
             <div>{next ? <AdjacentLink study={next} direction="next" /> : null}</div>
           </nav>
@@ -138,10 +185,10 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
 
         <section
           aria-labelledby="cs-cta-title"
-          className="mt-16 rounded-lg border border-line bg-surface-2 p-6 md:mt-20 md:flex md:items-center md:justify-between md:gap-8 md:p-10"
+          className="mt-16 rounded-2xl border border-line bg-surface p-6 md:mt-20 md:flex md:items-center md:justify-between md:gap-8 md:p-10"
         >
           <div>
-            <h2 id="cs-cta-title" className="text-2xl font-semibold tracking-tight text-fg">
+            <h2 id="cs-cta-title" className="font-display text-2xl font-semibold tracking-tight text-fg">
               Interested in this work?
             </h2>
             <p className="mt-2 max-w-[50ch] text-base text-muted">

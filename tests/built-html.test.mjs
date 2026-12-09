@@ -332,6 +332,88 @@ test('case study shows all bullets', () => {
   assert.ok(page.includes('LLM-as-a-judge scoring and regression checks before releases'), 'last bullet missing');
 });
 
+// --- Phase 2b case-study v2 (Task 6) ---
+const CASE_V2 = [
+  { slug: 'legacy-modernization-agentic-platform', metrics: ['500K+', '50K+', '1000+', '~70%'], stages: 6,
+    problem: 'Modernizing legacy insurance applications first means reverse engineering enterprise systems to understand their workflows, dependencies and business logic.',
+    title: 'From legacy code to workflow intelligence', rail: 'CI/CD with Jenkins + LLM evaluation' },
+  { slug: 'devops-self-healing-ai', metrics: [], stages: 6,
+    problem: 'Incidents need detection, root cause analysis (RCA) and remediation, while sensitive infrastructure changes still need human approval.',
+    title: 'From alert to remediation', rail: 'Orchestrated with LangGraph + Google ADK' },
+  { slug: 'avatar-conversational-advisor', metrics: ['95%', '98%', '10x', '20%'], stages: 6,
+    problem: 'Answer user queries in real time through an avatar with lifelike voice outputs.',
+    title: 'From user voice to avatar response', rail: 'FastAPI · Docker · Azure App Services' },
+  { slug: 'insurance-pdf-autofill', metrics: ['150+', '95%', '98%'], stages: 4,
+    problem: 'Fill application PDFs for 150+ insurance carriers automatically, with maximum accuracy in the form fields.',
+    title: 'From web form to filled PDF', rail: 'Deployed on AWS SageMaker with auto-retraining' },
+];
+/** Index of the <h2> whose text is `text`, and the markup up to the next <h2> (that heading's section). */
+const h2Section = (page, text) => {
+  const re = /<h2[\s>][\s\S]*?<\/h2>/g;
+  let m;
+  while ((m = re.exec(page))) {
+    if (plainText(m[0]).trim() === text) {
+      const next = page.indexOf('<h2', m.index + m[0].length);
+      return { index: m.index, markup: page.slice(m.index, next === -1 ? undefined : next) };
+    }
+  }
+  return { index: -1, markup: '' };
+};
+/** The header region of a case study: from the <h1> to the Problem heading. */
+const caseHeader = (page) => {
+  const h1 = page.indexOf('<h1');
+  const problem = h2Section(page, 'Problem').index;
+  assert.ok(h1 !== -1 && problem > h1, 'no <h1> before the Problem heading');
+  return page.slice(h1, problem);
+};
+test('metric strip first', () => {
+  for (const { slug, metrics } of CASE_V2.filter((c) => c.metrics.length)) {
+    const head = caseHeader(readBuiltPage(`/work/${slug}`));
+    for (const value of metrics) {
+      assert.match(head, new RegExp(`>${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<`), `${slug}: metric ${value} is not in the header strip`);
+    }
+  }
+});
+test('problem section', () => {
+  for (const { slug, problem } of CASE_V2) {
+    const { index, markup } = h2Section(readBuiltPage(`/work/${slug}`), 'Problem');
+    assert.ok(index !== -1, `${slug}: no <h2>Problem</h2>`);
+    assert.ok(markup.includes(problem), `${slug}: the Problem section lacks story.problem`);
+  }
+});
+test('diagram is an ordered list', () => {
+  for (const { slug, stages, title, rail } of CASE_V2) {
+    const page = readBuiltPage(`/work/${slug}`);
+    const how = sliceById('how-it-works', page);
+    assert.ok(h2Section(page, 'How it works').index !== -1, `${slug}: no <h2>How it works</h2>`);
+    const fig = how.slice(how.indexOf('<figure'), how.indexOf('</figure>'));
+    assert.ok(how.includes('<figure') && fig.includes('<ol'), `${slug}: no <figure> holding an <ol>`);
+    const caption = fig.match(/<figcaption[\s>][\s\S]*?<\/figcaption>/);
+    assert.ok(caption && plainText(caption[0]).includes(title), `${slug}: <figcaption> lacks "${title}"`);
+    // Count <li> directly in the <ol> (one per stage); parallel nodes sit in a nested <ul>.
+    const ol = fig.slice(fig.indexOf('<ol'), fig.indexOf('</ol>'));
+    let depth = 0;
+    let top = 0;
+    for (const [tag] of ol.matchAll(/<\/?(?:ol|ul)[\s>]|<li[\s>]/g)) {
+      if (tag.startsWith('</')) depth--;
+      else if (tag.startsWith('<li')) { if (depth === 1) top++; }
+      else depth++;
+    }
+    assert.equal(top, stages, `${slug}: expected ${stages} stage <li>s, found ${top}`);
+    for (const svg of fig.match(/<svg[^>]*>/g) || []) assert.match(svg, /aria-hidden="true"/, `${slug}: an arrow/icon is not aria-hidden`);
+    assert.ok([...fig.matchAll(/<p[\s>][\s\S]*?<\/p>/g)].some((p) => plainText(p[0]).includes(rail.replace(/&/g, '&amp;'))),
+      `${slug}: the rail is not a <p>`);
+  }
+});
+test('devops has outcomes strip', () => {
+  const head = caseHeader(readBuiltPage('/work/devops-self-healing-ai'));
+  for (const o of ['Faster incident triage and root-cause identification.', 'Reduced manual intervention for routine remediations.',
+    'Sensitive infrastructure changes validated and approved through human-in-the-loop workflows.']) {
+    assert.ok(head.includes(o), `devops header lacks the outcome: ${o}`);
+  }
+  assert.ok(!head.includes('tabular-nums'), 'devops header has metric tiles (tabular-nums numerals)');
+});
+
 // --- Phase 2 skills and achievements (Task 6) ---
 const escHtml = (s) => s.replace(/&/g, '&amp;');
 test('skills groups', () => {
