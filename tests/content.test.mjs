@@ -10,7 +10,7 @@ const BANNED = [/4\+ years/i, /15\+ Enterprise/i, /Top 1%/i, /Fortune 500/i, /20
   /portfoliorp\.vercel\.app/, /Senior AI\/ML Engineer/, /Promoted to/i, /Average Accuracy/i, /99\.2%/,
   /500\+ developers/i, /1000\+ queries/i, /2000\+ users/i, /1000\+ servers/i, /120\+/, /quantum/i,
   /Coming Soon/i, /\b9[46]%/, /\b88%/, /15\+ Multi-Agent/i, /Jetson/, /Run:AI/, /\+91/,
-  /Computational Science Analyst/];
+  /Computational Science Analyst/, /consult/i, /build something amazing/i];
 const REQUIRED = ['5+ years', 'AI/ML Computational Science Senior Analyst', 'Software Engineer - Data Scientist',
   'India GSI Open Hackathon 2025', 'Claude Certified Architect', 'https://www.rahulpandey.xyz',
   'Legacy Modernization'];

@@ -19,5 +19,9 @@ test('resume link', () => {
 });
 test('canonical is custom domain', () => assert.match(html, /rel="canonical" href="https:\/\/www\.rahulpandey\.xyz\/?"/));
 test('no blog/chat in page', () => assert.ok(!/id="blog"/.test(html) && !html.includes('Ask About Rahul')));
-test('no phone in JSON-LD', () => assert.ok(!html.includes('telephone')));
+test('no phone in JSON-LD', () => {
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  assert.ok(blocks.length > 0, 'no JSON-LD block found');
+  for (const b of blocks) assert.ok(!b.includes('telephone'), 'telephone found in JSON-LD');
+});
 test('no missing asset refs', () => assert.ok(!/og-image\.png|icon\.svg|apple-touch-icon\.png|manifest\.json/.test(html)));

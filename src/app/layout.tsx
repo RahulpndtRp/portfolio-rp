@@ -43,6 +43,7 @@ export const metadata: Metadata = {
   formatDetection: {
     email: false,
     address: false,
+    telephone: false,
   },
   metadataBase: new URL(SITE_URL),
   alternates: {

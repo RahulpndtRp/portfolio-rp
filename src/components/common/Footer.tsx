@@ -90,8 +90,8 @@ export function Footer() {
                         </div>
 
                         <div className="mt-4 p-3 bg-ai-gray rounded-lg">
-                            <p className="text-ai-blue text-xs font-semibold">Open for:</p>
-                            <p className="text-gray-400 text-xs">AI/ML Roles • Consulting • Collaboration</p>
+                            <p className="text-ai-blue text-xs font-semibold">Open to:</p>
+                            <p className="text-gray-400 text-xs">Data Scientist • AI/ML Engineer roles</p>
                         </div>
                     </div>
                 </div>

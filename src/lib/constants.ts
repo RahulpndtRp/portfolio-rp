@@ -103,19 +103,15 @@ export const CONTACT_INFO = {
 };
 
 export const OPPORTUNITIES = [
-    'AI/ML Engineering Roles',
-    'Generative AI Consulting',
-    'RAG & LLM Implementation',
-    'Multi-Agent System Development',
-    'NVIDIA Tech Integration',
-    'Real-time AI Systems',
-    'Enterprise AI Architecture',
-    'Speaking & Technical Workshops'
+    'Data Scientist Roles',
+    'AI/ML Engineer Roles',
+    'Generative AI / Agentic AI Engineer Roles',
+    'LLM & RAG Engineering Roles'
 ];
 
 export const CONTACT_TEXT = {
     title: 'Get In Touch',
-    subtitle: 'Interested in collaborating on AI projects or discussing opportunities? Let\'s build something amazing together.',
+    subtitle: 'Open to Data Scientist and AI/ML Engineer roles — I\'d be glad to hear from you.',
     connectTitle: 'Let\'s Connect',
     opportunitiesTitle: 'Open for Opportunities',
     formTitle: 'Send a Message'
@@ -127,8 +123,8 @@ export const FORM_CONFIG = {
     placeholders: {
         name: 'Your Name',
         email: 'your@email.com',
-        subject: 'Project Collaboration',
-        message: 'Tell me about your project or opportunity...'
+        subject: 'Job opportunity',
+        message: 'Tell me about the role…'
     }
 };
 
