@@ -11,7 +11,7 @@ export function Layout({ children }: LayoutProps) {
     return (
         <div className="min-h-screen bg-ai-dark text-white">
             <Header />
-            <main>{children}</main>
+            <div>{children}</div>
             <Footer />
         </div>
     );

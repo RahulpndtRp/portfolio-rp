@@ -34,10 +34,235 @@ const metricIcons = {
     costSavings: BarChart3
 };
 
+type ProjectTab = 'overview' | 'architecture' | 'metrics';
+
+function ProjectDetailModal({ project, onClose, activeTab, setActiveTab }: {
+    project: Project;
+    onClose: () => void;
+    activeTab: ProjectTab;
+    setActiveTab: (tab: ProjectTab) => void;
+}) {
+    const tabs = [
+        { id: 'overview', label: 'Overview', icon: Eye },
+        { id: 'architecture', label: 'Architecture', icon: Code },
+        { id: 'metrics', label: 'Performance', icon: BarChart3 }
+    ];
+
+    return (
+        <Modal isOpen={!!project} onClose={onClose} size="xl">
+            <div className="space-y-6">
+                {/* Header */}
+                <div className="flex items-start justify-between">
+                    <div>
+                        <h2 className="text-2xl font-bold text-white mb-2">{project.title}</h2>
+                        <div className="flex items-center gap-3 mb-4">
+                            <Badge variant="primary">{project.category}</Badge>
+                            {project.featured && (
+                                <Badge variant="secondary" className="flex items-center gap-1">
+                                    <Award className="w-3 h-3" />
+                                    Featured
+                                </Badge>
+                            )}
+                        </div>
+                    </div>
+                    <Button variant="ghost" size="sm" onClick={onClose}>
+                        <X className="w-5 h-5" />
+                    </Button>
+                </div>
+
+                {/* Tab Navigation */}
+                <div className="flex gap-2 p-1 bg-ai-dark rounded-lg">
+                    {tabs.map((tab) => {
+                        const Icon = tab.icon;
+                        return (
+                            <Button
+                                key={tab.id}
+                                variant={activeTab === tab.id ? 'primary' : 'ghost'}
+                                size="sm"
+                                onClick={() => setActiveTab(tab.id as ProjectTab)}
+                                className="flex items-center gap-2 flex-1"
+                            >
+                                <Icon className="w-4 h-4" />
+                                {tab.label}
+                            </Button>
+                        );
+                    })}
+                </div>
+
+                {/* Tab Content */}
+                <div className="min-h-[400px]">
+                    {activeTab === 'overview' && (
+                        <div className="space-y-6">
+                            <div>
+                                <h3 className="text-lg font-semibold text-white mb-3">Project Overview</h3>
+                                <p className="text-gray-300 leading-relaxed mb-4">
+                                    {project.longDescription || project.description}
+                                </p>
+                            </div>
+
+                            {project.challenges && (
+                                <div>
+                                    <h4 className="text-md font-semibold text-ai-blue mb-3">Key Challenges</h4>
+                                    <ul className="space-y-2">
+                                        {project.challenges.map((challenge, index) => (
+                                            <li key={index} className="flex items-start gap-2 text-gray-300">
+                                                <span className="text-ai-blue mt-1">•</span>
+                                                {challenge}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+
+                            {project.innovations && (
+                                <div>
+                                    <h4 className="text-md font-semibold text-ai-purple mb-3">Technical Innovations</h4>
+                                    <ul className="space-y-2">
+                                        {project.innovations.map((innovation, index) => (
+                                            <li key={index} className="flex items-start gap-2 text-gray-300">
+                                                <span className="text-ai-purple mt-1">•</span>
+                                                {innovation}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+
+                            <div>
+                                <h4 className="text-md font-semibold text-white mb-3">Technology Stack</h4>
+                                <div className="flex flex-wrap gap-2">
+                                    {project.technologies.map((tech) => (
+                                        <Badge key={tech} variant="outline" size="sm">
+                                            {tech}
+                                        </Badge>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {activeTab === 'architecture' && project.architecture && (
+                        <div className="space-y-6">
+                            <div>
+                                <h3 className="text-lg font-semibold text-white mb-3">System Architecture</h3>
+                                <p className="text-gray-300 mb-4">{project.architecture.overview}</p>
+                            </div>
+
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 className="text-md font-semibold text-ai-blue mb-3">Core Components</h4>
+                                    <div className="space-y-3">
+                                        {project.architecture.components.map((component, index) => (
+                                            <div key={index} className="flex items-center gap-3 p-3 bg-ai-dark rounded-lg hover:bg-opacity-80 transition-all duration-200">
+                                                <div className="w-8 h-8 bg-ai-blue bg-opacity-20 rounded-lg flex items-center justify-center">
+                                                    <Database className="w-4 h-4 text-ai-blue" />
+                                                </div>
+                                                <span className="text-gray-300 text-sm">{component}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h4 className="text-md font-semibold text-ai-purple mb-3">Data Flow</h4>
+                                    <div className="p-4 bg-ai-dark rounded-lg">
+                                        <p className="text-gray-300 text-sm leading-relaxed">
+                                            {project.architecture.dataFlow}
+                                        </p>
+                                    </div>
+
+                                    <h4 className="text-md font-semibold text-ai-blue mb-3 mt-4">Scalability</h4>
+                                    <div className="p-4 bg-ai-dark rounded-lg">
+                                        <p className="text-gray-300 text-sm">
+                                            {project.architecture.scalability}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {activeTab === 'metrics' && project.metrics && (
+                        <div className="space-y-6">
+                            <h3 className="text-lg font-semibold text-white mb-4">Performance Metrics</h3>
+
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                {Object.entries(project.metrics).map(([key, value]) => {
+                                    const Icon = metricIcons[key as keyof typeof metricIcons] || BarChart3;
+                                    return (
+                                        <div key={key} className="text-center p-4 bg-ai-dark rounded-lg metric-glow">
+                                            <Icon className="w-6 h-6 text-ai-blue mx-auto mb-2" />
+                                            <div className="text-lg font-bold text-white mb-1">{value}</div>
+                                            <div className="text-xs text-gray-400 capitalize">
+                                                {key.replace(/([A-Z])/g, ' $1').trim()}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Performance Insights */}
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 className="text-md font-semibold text-ai-blue mb-3">Key Achievements</h4>
+                                    <div className="space-y-3">
+                                        {Object.entries(project.metrics).slice(0, 2).map(([key, value]) => (
+                                            <div key={key} className="flex items-center gap-3">
+                                                <div className="w-2 h-2 bg-ai-blue rounded-full"></div>
+                                                <span className="text-gray-300 text-sm">
+                                                    <span className="text-white font-semibold">{value}</span> in {key.replace(/([A-Z])/g, ' $1').toLowerCase()}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h4 className="text-md font-semibold text-ai-purple mb-3">Impact & Scale</h4>
+                                    <div className="space-y-3">
+                                        {Object.entries(project.metrics).slice(2).map(([key, value]) => (
+                                            <div key={key} className="flex items-center gap-3">
+                                                <div className="w-2 h-2 bg-ai-purple rounded-full"></div>
+                                                <span className="text-gray-300 text-sm">
+                                                    <span className="text-white font-semibold">{value}</span> {key.replace(/([A-Z])/g, ' $1').toLowerCase()}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex gap-3 pt-4 border-t border-gray-600">
+                    {project.githubUrl && (
+                        <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
+                            <Button variant="outline" className="w-full flex items-center gap-2">
+                                <Github className="w-4 h-4" />
+                                View Code
+                            </Button>
+                        </a>
+                    )}
+                    {project.liveUrl && (
+                        <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
+                            <Button variant="primary" className="w-full flex items-center gap-2">
+                                <ExternalLink className="w-4 h-4" />
+                                Live Demo
+                            </Button>
+                        </a>
+                    )}
+                </div>
+            </div>
+        </Modal>
+    );
+}
+
 export function Projects() {
     const [activeFilter, setActiveFilter] = useState('All');
     const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-    const [activeTab, setActiveTab] = useState<'overview' | 'architecture' | 'metrics'>('overview');
+    const [activeTab, setActiveTab] = useState<ProjectTab>('overview');
 
     // Filter projects based on active filter
     const filteredProjects = useMemo(() => {
@@ -46,224 +271,6 @@ export function Projects() {
         }
         return projects.filter(project => project.category === activeFilter);
     }, [activeFilter]);
-
-    const ProjectDetailModal = ({ project, onClose }: { project: Project; onClose: () => void }) => {
-        const tabs = [
-            { id: 'overview', label: 'Overview', icon: Eye },
-            { id: 'architecture', label: 'Architecture', icon: Code },
-            { id: 'metrics', label: 'Performance', icon: BarChart3 }
-        ];
-
-        return (
-            <Modal isOpen={!!project} onClose={onClose} size="xl">
-                <div className="space-y-6">
-                    {/* Header */}
-                    <div className="flex items-start justify-between">
-                        <div>
-                            <h2 className="text-2xl font-bold text-white mb-2">{project.title}</h2>
-                            <div className="flex items-center gap-3 mb-4">
-                                <Badge variant="primary">{project.category}</Badge>
-                                {project.featured && (
-                                    <Badge variant="secondary" className="flex items-center gap-1">
-                                        <Award className="w-3 h-3" />
-                                        Featured
-                                    </Badge>
-                                )}
-                            </div>
-                        </div>
-                        <Button variant="ghost" size="sm" onClick={onClose}>
-                            <X className="w-5 h-5" />
-                        </Button>
-                    </div>
-
-                    {/* Tab Navigation */}
-                    <div className="flex gap-2 p-1 bg-ai-dark rounded-lg">
-                        {tabs.map((tab) => {
-                            const Icon = tab.icon;
-                            return (
-                                <Button
-                                    key={tab.id}
-                                    variant={activeTab === tab.id ? 'primary' : 'ghost'}
-                                    size="sm"
-                                    onClick={() => setActiveTab(tab.id as any)}
-                                    className="flex items-center gap-2 flex-1"
-                                >
-                                    <Icon className="w-4 h-4" />
-                                    {tab.label}
-                                </Button>
-                            );
-                        })}
-                    </div>
-
-                    {/* Tab Content */}
-                    <div className="min-h-[400px]">
-                        {activeTab === 'overview' && (
-                            <div className="space-y-6">
-                                <div>
-                                    <h3 className="text-lg font-semibold text-white mb-3">Project Overview</h3>
-                                    <p className="text-gray-300 leading-relaxed mb-4">
-                                        {project.longDescription || project.description}
-                                    </p>
-                                </div>
-
-                                {project.challenges && (
-                                    <div>
-                                        <h4 className="text-md font-semibold text-ai-blue mb-3">Key Challenges</h4>
-                                        <ul className="space-y-2">
-                                            {project.challenges.map((challenge, index) => (
-                                                <li key={index} className="flex items-start gap-2 text-gray-300">
-                                                    <span className="text-ai-blue mt-1">•</span>
-                                                    {challenge}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                )}
-
-                                {project.innovations && (
-                                    <div>
-                                        <h4 className="text-md font-semibold text-ai-purple mb-3">Technical Innovations</h4>
-                                        <ul className="space-y-2">
-                                            {project.innovations.map((innovation, index) => (
-                                                <li key={index} className="flex items-start gap-2 text-gray-300">
-                                                    <span className="text-ai-purple mt-1">•</span>
-                                                    {innovation}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                )}
-
-                                <div>
-                                    <h4 className="text-md font-semibold text-white mb-3">Technology Stack</h4>
-                                    <div className="flex flex-wrap gap-2">
-                                        {project.technologies.map((tech) => (
-                                            <Badge key={tech} variant="outline" size="sm">
-                                                {tech}
-                                            </Badge>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {activeTab === 'architecture' && project.architecture && (
-                            <div className="space-y-6">
-                                <div>
-                                    <h3 className="text-lg font-semibold text-white mb-3">System Architecture</h3>
-                                    <p className="text-gray-300 mb-4">{project.architecture.overview}</p>
-                                </div>
-
-                                <div className="grid md:grid-cols-2 gap-6">
-                                    <div>
-                                        <h4 className="text-md font-semibold text-ai-blue mb-3">Core Components</h4>
-                                        <div className="space-y-3">
-                                            {project.architecture.components.map((component, index) => (
-                                                <div key={index} className="flex items-center gap-3 p-3 bg-ai-dark rounded-lg hover:bg-opacity-80 transition-all duration-200">
-                                                    <div className="w-8 h-8 bg-ai-blue bg-opacity-20 rounded-lg flex items-center justify-center">
-                                                        <Database className="w-4 h-4 text-ai-blue" />
-                                                    </div>
-                                                    <span className="text-gray-300 text-sm">{component}</span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <h4 className="text-md font-semibold text-ai-purple mb-3">Data Flow</h4>
-                                        <div className="p-4 bg-ai-dark rounded-lg">
-                                            <p className="text-gray-300 text-sm leading-relaxed">
-                                                {project.architecture.dataFlow}
-                                            </p>
-                                        </div>
-
-                                        <h4 className="text-md font-semibold text-ai-blue mb-3 mt-4">Scalability</h4>
-                                        <div className="p-4 bg-ai-dark rounded-lg">
-                                            <p className="text-gray-300 text-sm">
-                                                {project.architecture.scalability}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {activeTab === 'metrics' && project.metrics && (
-                            <div className="space-y-6">
-                                <h3 className="text-lg font-semibold text-white mb-4">Performance Metrics</h3>
-
-                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                    {Object.entries(project.metrics).map(([key, value]) => {
-                                        const Icon = metricIcons[key as keyof typeof metricIcons] || BarChart3;
-                                        return (
-                                            <div key={key} className="text-center p-4 bg-ai-dark rounded-lg metric-glow">
-                                                <Icon className="w-6 h-6 text-ai-blue mx-auto mb-2" />
-                                                <div className="text-lg font-bold text-white mb-1">{value}</div>
-                                                <div className="text-xs text-gray-400 capitalize">
-                                                    {key.replace(/([A-Z])/g, ' $1').trim()}
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-
-                                {/* Performance Insights */}
-                                <div className="grid md:grid-cols-2 gap-6">
-                                    <div>
-                                        <h4 className="text-md font-semibold text-ai-blue mb-3">Key Achievements</h4>
-                                        <div className="space-y-3">
-                                            {Object.entries(project.metrics).slice(0, 2).map(([key, value]) => (
-                                                <div key={key} className="flex items-center gap-3">
-                                                    <div className="w-2 h-2 bg-ai-blue rounded-full"></div>
-                                                    <span className="text-gray-300 text-sm">
-                                                        <span className="text-white font-semibold">{value}</span> in {key.replace(/([A-Z])/g, ' $1').toLowerCase()}
-                                                    </span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <h4 className="text-md font-semibold text-ai-purple mb-3">Impact & Scale</h4>
-                                        <div className="space-y-3">
-                                            {Object.entries(project.metrics).slice(2).map(([key, value]) => (
-                                                <div key={key} className="flex items-center gap-3">
-                                                    <div className="w-2 h-2 bg-ai-purple rounded-full"></div>
-                                                    <span className="text-gray-300 text-sm">
-                                                        <span className="text-white font-semibold">{value}</span> {key.replace(/([A-Z])/g, ' $1').toLowerCase()}
-                                                    </span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Action Buttons */}
-                    <div className="flex gap-3 pt-4 border-t border-gray-600">
-                        {project.githubUrl && (
-                            <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
-                                <Button variant="outline" className="w-full flex items-center gap-2">
-                                    <Github className="w-4 h-4" />
-                                    View Code
-                                </Button>
-                            </a>
-                        )}
-                        {project.liveUrl && (
-                            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
-                                <Button variant="primary" className="w-full flex items-center gap-2">
-                                    <ExternalLink className="w-4 h-4" />
-                                    Live Demo
-                                </Button>
-                            </a>
-                        )}
-                    </div>
-                </div>
-            </Modal>
-        );
-    };
 
     return (
         <section id="projects" className="py-20 bg-ai-dark">
@@ -463,7 +470,7 @@ export function Projects() {
                         ) : (
                             <div className="col-span-full text-center py-12">
                                 <p className="text-gray-400 text-lg mb-4">
-                                    No projects found for "{activeFilter}"
+                                    No projects found for &quot;{activeFilter}&quot;
                                 </p>
                                 <Button
                                     variant="outline"
@@ -489,7 +496,7 @@ export function Projects() {
                             Interested in Similar Solutions?
                         </h3>
                         <p className="text-gray-300 mb-6">
-                            I build custom AI solutions for enterprises. Let's discuss your project requirements
+                            I build custom AI solutions for enterprises. Let&apos;s discuss your project requirements
                             and create something amazing together.
                         </p>
                         <div className="flex gap-4 justify-center">
@@ -510,6 +517,8 @@ export function Projects() {
             {selectedProject && (
                 <ProjectDetailModal
                     project={selectedProject}
+                    activeTab={activeTab}
+                    setActiveTab={setActiveTab}
                     onClose={() => {
                         setSelectedProject(null);
                         setActiveTab('overview');
