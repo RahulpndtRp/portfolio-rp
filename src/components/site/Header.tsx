@@ -12,7 +12,8 @@ import { navHref } from './nav';
 /**
  * Sticky header (spec v2 §5). Contact and Download Resume are one tap away on every
  * viewport: below lg as a mail icon button and a "Resume" button (accessible name
- * "Download Resume"), from lg as text buttons beside the nav.
+ * "Download Resume"), from lg as text buttons beside the nav. The contact control is
+ * named "Contact me" so it never shares a name with the nav's "Contact" link.
  */
 export function Header() {
   return (
@@ -34,7 +35,7 @@ export function Header() {
         <div className="flex items-center gap-1.5 justify-self-end sm:gap-2">
           <Link
             href={navHref('contact')}
-            aria-label="Contact"
+            aria-label="Contact me"
             className={cn(
               'inline-flex h-11 w-11 items-center justify-center rounded-md border border-line-strong text-fg hover:border-accent lg:hidden',
               colorTransition,
@@ -44,7 +45,7 @@ export function Header() {
             <Mail aria-hidden="true" className="h-5 w-5" />
           </Link>
           <Button href={navHref('contact')} variant="secondary" className="hidden lg:inline-flex">
-            Contact
+            Contact me
           </Button>
           <Button href={profile.resumeUrl} download={profile.resumeFileName} className="h-11 px-3 sm:px-4 lg:h-10">
             <Download aria-hidden="true" className="h-4 w-4" />

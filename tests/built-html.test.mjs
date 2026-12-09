@@ -296,11 +296,44 @@ test('header has contact and resume', () => {
   assert.ok(header.includes('href="/#contact"'), 'no href="/#contact" control in <header> outside the nav');
   assert.ok(header.includes('href="/resume.pdf"'), 'no /resume.pdf link in <header>');
 });
+/** Removes every element (with its subtree) whose opening tag matches `isTarget`. Assumes well-formed HTML. */
+const dropElements = (src, isTarget) => {
+  let out = src;
+  for (;;) {
+    const open = [...out.matchAll(/<(\w+)(\s[^>]*)?>/g)].find(m => isTarget(m[0]));
+    if (!open) return out;
+    const tag = open[1];
+    const re = new RegExp(`<${tag}[\\s>]|</${tag}>`, 'g');
+    re.lastIndex = open.index + open[0].length;
+    let depth = 1, m;
+    while (depth > 0 && (m = re.exec(out))) depth += m[0].startsWith('</') ? -1 : 1;
+    assert.ok(depth === 0, `unbalanced <${tag}> in <header>`);
+    out = out.slice(0, open.index) + out.slice(re.lastIndex);
+  }
+};
+const classOf = (tag) => ` ${(tag.match(/\sclass="([^"]*)"/) || [])[1] || ''} `;
+/** Accessible name of each <a>/<button>: aria-label if present, else its text content. */
+const controlNames = (src) => [...src.matchAll(/<(a|button)(\s[^>]*)?>([\s\S]*?)<\/\1>/g)].map(([, , attrs = '', inner]) => {
+  const label = attrs.match(/\saria-label="([^"]*)"/);
+  return label ? label[1] : inner.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+});
 test('header controls have unique names', () => {
-  const labels = [...sliceTag('header').matchAll(/\saria-label="([^"]*)"/g)].map(m => m[1]);
-  assert.ok(labels.includes('Contact'), `no aria-label="Contact" in <header> (labels: ${labels.join(' | ')})`);
-  const dupes = labels.filter((l, i) => labels.indexOf(l) !== i);
-  assert.deepEqual(dupes, [], `duplicate aria-label values in <header>: ${dupes.join(', ')}`);
+  // Desktop and mobile controls are both in the HTML; each viewport shows one set.
+  // Below lg, `hidden lg:*` elements are gone; from lg, `lg:hidden` elements are gone.
+  const header = sliceTag('header');
+  const sets = {
+    mobile: dropElements(header, t => / hidden /.test(classOf(t)) && / lg:(block|flex|inline-flex|grid) /.test(classOf(t))),
+    desktop: dropElements(header, t => / lg:hidden /.test(classOf(t))),
+  };
+  for (const [viewport, html] of Object.entries(sets)) {
+    const names = controlNames(html);
+    assert.ok(names.includes('Contact me'), `${viewport}: no "Contact me" control (names: ${names.join(' | ')})`);
+    assert.ok(names.includes('Download Resume'), `${viewport}: no "Download Resume" control (names: ${names.join(' | ')})`);
+    const dupes = names.filter((n, i) => names.indexOf(n) !== i);
+    assert.deepEqual(dupes, [], `${viewport}: duplicate accessible names in <header>: ${dupes.join(', ')} (names: ${names.join(' | ')})`);
+  }
+  const labels = [...header.matchAll(/\saria-label="([^"]*)"/g)].map(m => m[1]);
+  assert.deepEqual(labels.filter((l, i) => labels.indexOf(l) !== i), [], 'duplicate aria-label values in <header>');
 });
 test('nav order', () => {
   const header = sliceTag('header');

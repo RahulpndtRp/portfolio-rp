@@ -14,7 +14,7 @@ const PANEL_ID = 'mobile-nav';
  * Menu toggle and drop-down panel for < lg. The panel is positioned against the
  * sticky <header>, so this component must not sit inside another positioned element.
  * It lists only the nav sections; Download Resume stays a header button and is
- * never repeated here. (Its "Contact" item shares the mail button's name and target.)
+ * never repeated here. The header's mail button is "Contact me", distinct from "Contact".
  */
 export function MobileNav() {
   const [open, setOpen] = useState(false);
