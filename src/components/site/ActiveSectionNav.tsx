@@ -5,13 +5,14 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { clsx } from 'clsx';
 import { colorTransition, focusRing } from '@/components/ui/styles';
-import { NAV_ITEMS, type SectionId } from './nav';
+import { NAV_ITEMS, pageCurrent, type SectionId } from './nav';
 
 /** Fine thresholds, so the visible height of a tall section is re-measured as it scrolls through the band. */
 const THRESHOLDS = Array.from({ length: 101 }, (_, i) => i / 100);
 
 /**
- * Desktop primary nav. A page link (Experience) is aria-current="page" on its own route. On the home page,
+ * Desktop primary nav. A link is aria-current="page" on the routes it stands for (Experience on /experience,
+ * Work on /work/*). On the home page,
  * the section that fills most of the upper part of the viewport marks its link aria-current="true"
  * (IntersectionObserver; no scroll listeners). On a tie the later section wins.
  */
@@ -62,7 +63,7 @@ export function ActiveSectionNav({ className }: { className?: string }) {
     <nav aria-label="Primary" className={className}>
       <ul role="list" className="flex items-center gap-1">
         {NAV_ITEMS.map((item) => {
-          const current = item.section ? (active === item.section ? 'true' : undefined) : pathname === item.href ? 'page' : undefined;
+          const current = pageCurrent(item, pathname) ?? (item.section && active === item.section ? 'true' : undefined);
           return (
             <li key={item.href}>
               <Link

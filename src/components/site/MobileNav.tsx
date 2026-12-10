@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { clsx } from 'clsx';
 import { Container } from '@/components/ui/Container';
 import { colorTransition, focusRing } from '@/components/ui/styles';
-import { NAV_ITEMS } from './nav';
+import { NAV_ITEMS, pageCurrent } from './nav';
 
 const PANEL_ID = 'mobile-nav';
 
@@ -18,6 +19,7 @@ const PANEL_ID = 'mobile-nav';
 export function MobileNav() {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!open) return;
@@ -57,9 +59,10 @@ export function MobileNav() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    aria-current={pageCurrent(item, pathname)}
                     onClick={() => setOpen(false)}
                     className={clsx(
-                      'block rounded-full px-2 py-3 text-lg font-semibold text-fg hover:text-accent',
+                      'block rounded-full px-2 py-3 text-lg font-semibold text-fg decoration-accent decoration-2 underline-offset-8 hover:text-accent aria-[current]:underline',
                       colorTransition,
                       focusRing,
                     )}
