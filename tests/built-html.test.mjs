@@ -249,8 +249,6 @@ test('experience page: roles, dates and projects', () => {
     'Avatar-Based Conversational Advisor', 'Automatic Filling of Applications and SmartOffice', 'Video Ready Revamp', 'Tata Play OTT Support POD']) {
     assert.ok(roles.includes(n), `missing project on /experience: ${n}`);
   }
-  for (const b of FIRST_BULLETS) assert.ok(roles.includes(b), `bullet missing on /experience: ${b}`);
-  assert.ok(roles.includes('LLM-as-a-judge scoring and regression checks'), 'last legacy point missing');
   for (const { slug } of CASE_STUDIES) assert.ok(roles.includes(`href="/work/${slug}"`), `/experience lacks a link to /work/${slug}`);
 });
 test('experience page: education is a separate block, not a role', () => {
@@ -321,18 +319,22 @@ test('experience page: one anchor per project, inside its role', () => {
     assert.ok(role.includes(t) && role.includes(d), `role header lacks ${t} / ${d}`);
   }
 });
-test('experience page: every bullet of one project per role is in the server HTML', () => {
-  for (const [id, bullets] of Object.entries(ALL_BULLETS)) {
+test('experience page: project tiles are summaries; points live one step away', () => {
+  // Case-study projects: no points on /experience (they are on the case-study page).
+  for (const [id, titles] of Object.entries(ALL_BULLETS)) {
     const tile = sliceById(id, experience);
-    for (const b of bullets) assert.ok(tile.includes(b), `${id}: bullet missing: ${b}`);
+    for (const t of titles) assert.ok(!tile.includes(t), `${id}: point printed on /experience: ${t}`);
+    assert.ok(!/<details[\s>]/.test(tile), `${id}: unexpected disclosure`);
+    const page = readBuiltPage(`/work/${id}`);
+    for (const t of titles) assert.ok(page.includes(t), `/work/${id}: point missing: ${t}`);
   }
-  // Every project shows all its bullets: the count of numbered bullet rows equals the resume count.
-  for (const [id, n] of [['legacy-modernization-agentic-platform', 8], ['devops-self-healing-ai', 6], ['avatar-conversational-advisor', 8],
-    ['insurance-pdf-autofill', 5], ['video-ready-revamp', 5], ['tata-play-ott-support-pod', 2]]) {
+  // Projects without a case study keep their points in a closed <details>.
+  for (const [id, n] of [['video-ready-revamp', 5], ['tata-play-ott-support-pod', 2]]) {
     const tile = sliceById(id, experience);
-    const rows = [...tile.matchAll(/<span aria-hidden="true"[^>]*>(\d\d)<\/span>/g)].map(m => m[1]);
-    assert.equal(rows.length, n, `${id}: ${rows.length} bullets shown, expected ${n}`);
-    if (n > 3) assert.match(tile, new RegExp(`<details[\\s>][\\s\\S]*All ${n} points`), `${id}: no "All ${n} points" disclosure`);
+    assert.match(tile, /<details[\s>][\s\S]*Show details/, `${id}: no "Show details" disclosure`);
+    assert.ok(!/<details[^>]*\sopen/.test(tile), `${id}: details open by default`);
+    const rows = [...tile.matchAll(/<span aria-hidden="true"[^>]*>(\d\d)<\/span>/g)];
+    assert.equal(rows.length, n, `${id}: ${rows.length} points, expected ${n}`);
   }
 });
 test('experience page: key numbers are gradient numerals with qualifiers intact', () => {
@@ -347,7 +349,7 @@ test('experience page: case-study links only where a case study exists', () => {
   for (const id of PROJECT_IDS) {
     const tile = sliceById(id, experience);
     const study = CASE_STUDIES.find((c) => c.slug === id);
-    if (study) assert.match(tile, new RegExp(`<a[^>]*href="/work/${id}"[^>]*>Read the case study`), `${id}: no "Read the case study" link`);
+    if (study) assert.match(tile, new RegExp(`<a[^>]*href="/work/${id}"[^>]*>See how it was built`), `${id}: no "See how it was built" link`);
     else assert.ok(!tile.includes('href="/work/'), `${id}: links to a case study that does not exist`);
   }
 });
