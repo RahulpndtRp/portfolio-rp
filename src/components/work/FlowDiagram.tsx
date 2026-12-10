@@ -26,12 +26,12 @@ function Node({ node, step }: { node: DiagramNode; step?: string }) {
   return (
     <div
       className={cn(
-        'flex h-full flex-col justify-center rounded-xl border border-line-strong bg-surface-2 px-4',
+        'flex h-full flex-col justify-center rounded-2xl border border-white/15 bg-white/[0.07] px-4',
         step ? 'py-3.5' : 'py-3', // nodes inside a parallel frame sit a little tighter
       )}
     >
       {step ? (
-        <span aria-hidden="true" className="mb-1.5 block font-display text-xs font-semibold tabular-nums text-accent-2">
+        <span aria-hidden="true" className="mb-1.5 block font-mono text-xs font-medium text-accent">
           {step}
         </span>
       ) : null}
@@ -53,7 +53,7 @@ function WrapConnector({ i, cols }: { i: number; cols: { md: number; lg: number 
     <div
       aria-hidden="true"
       className={cn(
-        'absolute bottom-full left-1/2 hidden h-12 text-muted',
+        'absolute bottom-full left-1/2 hidden h-12 text-accent-2/70',
         atMd ? cn('md:block', MD_SPAN[cols.md]) : 'md:hidden',
         atLg ? cn('lg:block', LG_SPAN[cols.lg]) : 'lg:hidden',
       )}
@@ -68,9 +68,9 @@ function WrapConnector({ i, cols }: { i: number; cols: { md: number; lg: number 
 /** Nodes that run side by side, stacked inside a dashed frame. */
 function ParallelGroup({ nodes, step }: { nodes: DiagramNode[]; step: string }) {
   return (
-    <div className="flex h-full flex-col rounded-[14px] border border-dashed border-line-strong p-2">
-      <p className="flex items-center gap-2 px-2 pb-2 pt-1 text-xs font-medium uppercase tracking-[0.08em] text-muted">
-        <span aria-hidden="true" className="font-display font-semibold tabular-nums tracking-normal text-accent-2">
+    <div className="flex h-full flex-col rounded-[20px] border border-dashed border-accent-2/60 bg-accent-2/[0.06] p-2">
+      <p className="flex items-center gap-2 px-2 pb-2 pt-1 font-mono text-xs font-medium uppercase tracking-[0.08em] text-accent-2">
+        <span aria-hidden="true" className="tracking-normal text-accent">
           {step}
         </span>
         In parallel
@@ -95,8 +95,8 @@ export function FlowDiagram({ diagram }: { diagram: Diagram }) {
   const cols = columns(diagram.steps.length);
 
   return (
-    <figure className="rounded-2xl border border-line bg-surface p-5 md:p-8">
-      <figcaption className="font-display text-lg font-semibold tracking-tight text-fg md:text-xl">{diagram.title}</figcaption>
+    <figure>
+      <figcaption className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-accent sm:text-[13px]">{diagram.title}</figcaption>
 
       <ol role="list" className={cn('mt-6 grid gap-10 md:mt-8 md:gap-x-12 md:gap-y-12', MD_COLS[cols.md], LG_COLS[cols.lg])}>
         {diagram.steps.map((nodes, i) => {
@@ -109,14 +109,14 @@ export function FlowDiagram({ diagram }: { diagram: Diagram }) {
                   <ArrowDown
                     aria-hidden="true"
                     strokeWidth={1.5}
-                    className="absolute bottom-full left-1/2 mb-2.5 h-5 w-5 -translate-x-1/2 text-muted md:hidden"
+                    className="absolute bottom-full left-1/2 mb-2.5 h-5 w-5 -translate-x-1/2 text-accent-2 md:hidden"
                   />
                   {/* Right arrow in the gap before each stage, except where a row starts (>= md). */}
                   <ArrowRight
                     aria-hidden="true"
                     strokeWidth={1.5}
                     className={cn(
-                      'absolute right-full top-1/2 mr-3.5 hidden h-5 w-5 -translate-y-1/2 text-muted',
+                      'absolute right-full top-1/2 mr-3.5 hidden h-5 w-5 -translate-y-1/2 text-accent-2',
                       i % cols.md === 0 ? 'md:hidden' : 'md:block',
                       i % cols.lg === 0 ? 'lg:hidden' : 'lg:block',
                     )}
@@ -131,10 +131,10 @@ export function FlowDiagram({ diagram }: { diagram: Diagram }) {
       </ol>
 
       {diagram.rail ? (
-        <p className="mt-8 flex items-start gap-3 rounded-xl border border-line bg-bg px-4 py-3 text-[15px] leading-snug text-fg">
-          <Workflow aria-hidden="true" strokeWidth={1.5} className="mt-px h-5 w-5 shrink-0 text-accent-2" />
+        <p className="mt-8 flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3.5 text-[15px] leading-snug text-fg">
+          <Workflow aria-hidden="true" strokeWidth={1.75} className="mt-px h-5 w-5 shrink-0 text-accent" />
           <span>
-            <span className="mr-2 text-xs font-medium uppercase tracking-[0.08em] text-muted">Supporting the flow</span>{' '}
+            <span className="mr-2 font-mono text-xs font-medium uppercase tracking-[0.08em] text-accent-2">Supporting the flow</span>{' '}
             {diagram.rail}
           </span>
         </p>
