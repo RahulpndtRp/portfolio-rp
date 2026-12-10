@@ -1,19 +1,18 @@
 import { ImageResponse } from 'next/og';
 import { profile } from '@/content/profile';
 import { currentRole } from '@/content/selectors';
-import { spaceGrotesk } from '@/lib/og-fonts';
-import { colors, signalGradient } from '@/ui/tokens';
+import { sora } from '@/lib/og-fonts';
+import { colors, rainbowGradient } from '@/ui/tokens';
 
-// Generated share card for every route (spec §6.4): name, title, the two wins, domain; 1200×630.
+// Generated share card for every route (v3 "Aurora bento"): the home headline, name, employer and years,
+// both hackathon wins on the warm tile, and the domain; 1200×630.
 const role = currentRole();
-const wins = profile.awards.map((a) => `${a.event} Winner ${a.year}`);
+const wins = profile.awards.map((a) => `${a.event} ${a.year}`);
 
-export const alt = `${profile.name} — ${profile.title}. ${role.title} at ${role.company}. ${wins.join(', ')}.`;
+export const alt = `${profile.name} — Data Scientist. Full stack of AI. ${role.company} · ${profile.yearsOfExperience} years. Winner of ${wins.join(' and ')}.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-const [firstName, ...rest] = profile.name.split(' ');
-const surname = rest.join(' ');
 const domain = new URL(profile.siteUrl).hostname.replace(/^www\./, '');
 
 // lucide "trophy" (ISC), drawn inline because next/og cannot render React components from lucide-react.
@@ -36,48 +35,60 @@ export default async function OpengraphImage() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          padding: '72px 80px 64px',
+          padding: '60px 72px 56px',
           backgroundColor: colors.bg,
-          backgroundImage: 'radial-gradient(circle at 1060px 0px, rgba(34, 211, 238, 0.20), rgba(11, 16, 32, 0) 640px)',
-          fontFamily: 'Space Grotesk',
+          // The site's glows: violet top-left, pink top-right.
+          backgroundImage: [
+            `radial-gradient(circle at 60px 0px, ${colors.glow.violet}88, ${colors.bg}00 560px)`,
+            `radial-gradient(circle at 1160px 80px, ${colors.glow.pink}77, ${colors.bg}00 560px)`,
+          ].join(', '),
+          fontFamily: 'Sora',
           color: colors.fg,
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', fontSize: 104, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.15 }}>
-            <span>{firstName}&nbsp;</span>
-            {/* Padding keeps the descender of "y" inside the clipped gradient box. */}
-            <span style={{ backgroundImage: signalGradient, backgroundClip: 'text', color: 'transparent', paddingBottom: 8 }}>
-              {surname}
-            </span>
-          </div>
-          <div style={{ display: 'flex', marginTop: 20, fontSize: 46, fontWeight: 500, letterSpacing: '-0.01em' }}>
-            {profile.title}
-          </div>
-          <div style={{ display: 'flex', marginTop: 14, fontSize: 32, fontWeight: 400, color: colors.muted }}>
-            {`${role.title} · ${role.company}`}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, letterSpacing: '-0.02em' }}>{profile.name}</div>
+          <div style={{ display: 'flex', fontSize: 26, fontWeight: 600, color: colors.muted }}>
+            {`${role.company} · ${profile.yearsOfExperience} years`}
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {wins.map((win, i) => (
-            <div
-              key={win}
-              style={{ display: 'flex', alignItems: 'center', marginTop: i ? 12 : 0, fontSize: 30, fontWeight: 500, color: colors.award }}
-            >
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke={colors.award} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', fontSize: 104, fontWeight: 800, letterSpacing: '-0.045em', lineHeight: 1.02 }}>
+          <div style={{ display: 'flex' }}>Data Scientist.</div>
+          {/* Padding keeps the descenders inside the clipped gradient box. */}
+          <div style={{ display: 'flex', backgroundImage: rainbowGradient, backgroundClip: 'text', color: 'transparent', paddingBottom: 10 }}>
+            Full stack of AI.
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              padding: '22px 30px',
+              borderRadius: 28,
+              backgroundColor: colors.warm.from,
+              backgroundImage: `linear-gradient(135deg, ${colors.warm.from}, ${colors.warm.to})`,
+              color: colors.accent.ink,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', fontSize: 20, fontWeight: 700, letterSpacing: '0.08em' }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={colors.accent.ink} strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: 10 }}>
                 {TROPHY.map((d) => <path key={d} d={d} />)}
               </svg>
-              {win}
+              {`${profile.awards.length}× HACKATHON WINNER`}
             </div>
-          ))}
-          <div style={{ display: 'flex', height: 1, marginTop: 32, backgroundColor: colors.line.DEFAULT }} />
-          <div style={{ display: 'flex', marginTop: 24, fontSize: 30, fontWeight: 500, color: colors.accent.DEFAULT }}>
-            {domain}
+            {wins.map((win) => (
+              <div key={win} style={{ display: 'flex', marginTop: 6, fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em' }}>
+                {win}
+              </div>
+            ))}
           </div>
+          <div style={{ display: 'flex', fontSize: 30, fontWeight: 600, color: colors.accent.DEFAULT }}>{domain}</div>
         </div>
       </div>
     ),
-    { ...size, fonts: await spaceGrotesk([400, 500, 700]) },
+    { ...size, fonts: await sora([600, 700, 800]) },
   );
 }

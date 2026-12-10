@@ -55,5 +55,3 @@ export const glass = { fill: 0.06, border: 0.15 } as const;
 
 export const rainbowGradient = `linear-gradient(90deg, ${colors.rainbow.yellow}, ${colors.rainbow.pink}, ${colors.rainbow.violet}, ${colors.rainbow.cyan})`;
 
-/** Kept for the generated OG image until it is restyled for v3. */
-export const signalGradient = rainbowGradient;

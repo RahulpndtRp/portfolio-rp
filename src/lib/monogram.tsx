@@ -1,8 +1,11 @@
 import { ImageResponse } from 'next/og';
-import { spaceGrotesk } from '@/lib/og-fonts';
+import { sora } from '@/lib/og-fonts';
 import { colors } from '@/ui/tokens';
 
-/** "RP" monogram, accent on bg (spec §6.4), shared by app/icon.tsx and app/apple-icon.tsx. */
+/**
+ * "RP" monogram (v3): dark ink on the pink-to-violet gradient of the primary button, so it reads at 16px.
+ * Shared by app/icon.tsx and app/apple-icon.tsx.
+ */
 export async function monogram(px: number, { rounded }: { rounded: boolean }) {
   return new ImageResponse(
     (
@@ -13,18 +16,19 @@ export async function monogram(px: number, { rounded }: { rounded: boolean }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: colors.bg,
-          borderRadius: rounded ? Math.round(px * 0.22) : 0,
-          color: colors.accent.DEFAULT,
-          fontFamily: 'Space Grotesk',
-          fontWeight: 700,
-          fontSize: Math.round(px * 0.5),
-          letterSpacing: '-0.04em',
+          backgroundColor: colors.rainbow.pink,
+          backgroundImage: `linear-gradient(135deg, ${colors.rainbow.pink}, ${colors.rainbow.violet})`,
+          borderRadius: rounded ? Math.round(px * 0.28) : 0,
+          color: colors.accent.ink,
+          fontFamily: 'Sora',
+          fontWeight: 800,
+          fontSize: Math.round(px * 0.48),
+          letterSpacing: '-0.06em',
         }}
       >
         RP
       </div>
     ),
-    { width: px, height: px, fonts: await spaceGrotesk([700]) },
+    { width: px, height: px, fonts: await sora([800]) },
   );
 }
