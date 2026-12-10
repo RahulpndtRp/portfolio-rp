@@ -102,8 +102,57 @@ test('experience page', async ({ page }) => {
   const res = await page.goto('/experience');
   expect(res?.status()).toBe(200);
   await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 1, name: 'Experience' })).toBeVisible();
   for (const id of ['video-ready-revamp', 'tata-play-ott-support-pod', 'certifications', 'education']) {
     await expect(page.locator(`#${id}`)).toHaveCount(1);
+  }
+});
+
+test('experience: anchor jumps land on the project, below the sticky header', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/experience#avatar-conversational-advisor');
+  const tile = page.locator('#avatar-conversational-advisor');
+  await expect(tile).toBeInViewport();
+  const top = await tile.evaluate((el) => el.getBoundingClientRect().top);
+  expect(top).toBeGreaterThanOrEqual(72); // not hidden under the 72px header
+  // The desktop page nav jumps too.
+  await page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'Tata Play OTT Support POD' }).click();
+  await expect(page).toHaveURL(/#tata-play-ott-support-pod$/);
+  await expect(page.locator('#tata-play-ott-support-pod h3')).toBeInViewport();
+});
+
+test('experience: "All N points" toggles by keyboard', async ({ page }) => {
+  await page.goto('/experience');
+  const details = page.locator('#legacy-modernization-agentic-platform details');
+  const hidden = details.getByText('Designed Aurora PostgreSQL-based structured knowledge systems', { exact: false });
+  await expect(hidden).toBeHidden();
+  const summary = details.locator('summary');
+  await expect(summary).toHaveAccessibleName('All 8 points');
+  await summary.focus();
+  await expect(summary).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Enter');
+  await expect(details).toHaveJSProperty('open', true);
+  await expect(hidden).toBeVisible();
+  await expect(summary).toHaveAccessibleName('Fewer points');
+  await page.keyboard.press('Space');
+  await expect(details).toHaveJSProperty('open', false);
+  await expect(hidden).toBeHidden();
+});
+
+test('case study links to the full experience entry', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/work/devops-self-healing-ai');
+  await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Work' })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('link', { name: 'Full experience' }).click();
+  await expect(page).toHaveURL(/\/experience#devops-self-healing-ai$/);
+  await expect(page.locator('#devops-self-healing-ai')).toBeInViewport();
+});
+
+test('share image and icons', async ({ request }) => {
+  for (const path of ['/opengraph-image', '/icon', '/apple-icon']) {
+    const res = await request.get(path);
+    expect(res.status(), path).toBe(200);
+    expect(res.headers()['content-type'], path).toBe('image/png');
   }
 });
 
@@ -122,7 +171,7 @@ test('unknown work slug is 404', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
   const main = page.locator('main');
   await expect(main.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
-  await expect(main.getByRole('link', { name: 'Download Resume' })).toHaveAttribute('download', RESUME_NAME);
+  await expect(main.getByRole('link', { name: 'Download résumé' })).toHaveAttribute('download', RESUME_NAME);
 });
 
 test('keyboard: mobile menu', async ({ page }) => {
@@ -213,7 +262,7 @@ test('no horizontal overflow at 1920', async ({ page }) => {
   expect(width).toBeLessThanOrEqual(1920);
 });
 
-for (const path of ['/', '/experience', `/work/${WORK_SLUGS[0]}`, '/work/foo']) {
+for (const path of ['/', '/experience', `/work/${WORK_SLUGS[0]}`, `/work/${WORK_SLUGS[1]}`, '/work/foo']) {
   test(`axe: ${path}`, async ({ page }) => {
     await page.goto(path);
     const results = await new AxeBuilder({ page }).analyze();

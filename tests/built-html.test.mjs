@@ -289,6 +289,111 @@ test('experience page: résumé, metadata, no coming-soon', () => {
   assert.ok(!/coming soon/i.test(experience), '"coming soon" on /experience');
 });
 
+// --- v3 /experience: the designed career page ---
+const PROJECT_IDS = ['legacy-modernization-agentic-platform', 'devops-self-healing-ai', 'avatar-conversational-advisor',
+  'insurance-pdf-autofill', 'video-ready-revamp', 'tata-play-ott-support-pod'];
+// Every resume bullet's first sentence for one project per role (Accenture: legacy platform; TO THE NEW: auto-fill).
+const ALL_BULLETS = {
+  'legacy-modernization-agentic-platform': [
+    'Built autonomous AI agents to analyze and process 500K+ lines of VB6 code, logs, stored procedures, and enterprise database interactions.',
+    'Engineered automated pipelines generating 50K+ workflow mappings and dependency relationships across 1000+ application components and database entities.',
+    'Enabled engineering teams to accelerate modernization and forward engineering efforts by reducing manual dependency analysis effort by ~70%.',
+    'Developed AWS-hosted full-stack agentic AI platform using React, Python, LangChain, Google ADK, and Amazon Bedrock (Claude/OpenAI/Self-Hosted models).',
+    'Built scalable streaming-based conversational interfaces and multi-agent orchestration workflows supporting real-time reasoning and enterprise tool integrations.',
+    'Implemented frontend-to-backend workflow tracing and table-level impact analysis for legacy modernization and business logic discovery.',
+    'Designed Aurora PostgreSQL-based structured knowledge systems enabling intelligent querying, contextual analysis, and workflow exploration.',
+    'Developed CI/CD pipelines using Jenkins for automated deployment, workflow validation, and cloud-based platform operations on AWS infrastructure, with LLM evaluation',
+  ],
+  'insurance-pdf-autofill': [
+    'Built an AI solution for auto-filling PDFs for 150+ insurance carriers with 95% accuracy.',
+    'Deployed a custom DistilBERT model for label prediction, achieving 98% accuracy.',
+    'Mapped web form data to PDF fields with 95% accuracy.',
+    'Integrated AWS SageMaker for real-time deployment and auto-retraining of models.',
+    'Applied rule-based Section Mapping to improve data accuracy in PDFs.',
+  ],
+};
+test('experience page: one anchor per project, inside its role', () => {
+  for (const id of PROJECT_IDS) assert.equal((experience.match(new RegExp(`\\sid="${id}"`, 'g')) || []).length, 1, `id="${id}" not exactly once`);
+  const accenture = sliceById('accenture', experience);
+  const toTheNew = sliceById('to-the-new', experience);
+  for (const id of PROJECT_IDS.slice(0, 3)) assert.ok(accenture.includes(`id="${id}"`), `${id} not under Accenture`);
+  for (const id of PROJECT_IDS.slice(3)) assert.ok(toTheNew.includes(`id="${id}"`), `${id} not under TO THE NEW`);
+  for (const [t, d] of [['AI/ML Computational Science Senior Analyst', 'May 2024 – Present'], ['Software Engineer - Data Scientist', 'September 2021 – April 2024']]) {
+    const role = t.startsWith('AI') ? accenture : toTheNew;
+    assert.ok(role.includes(t) && role.includes(d), `role header lacks ${t} / ${d}`);
+  }
+});
+test('experience page: every bullet of one project per role is in the server HTML', () => {
+  for (const [id, bullets] of Object.entries(ALL_BULLETS)) {
+    const tile = sliceById(id, experience);
+    for (const b of bullets) assert.ok(tile.includes(b), `${id}: bullet missing: ${b}`);
+  }
+  // Every project shows all its bullets: the count of numbered bullet rows equals the resume count.
+  for (const [id, n] of [['legacy-modernization-agentic-platform', 8], ['devops-self-healing-ai', 6], ['avatar-conversational-advisor', 8],
+    ['insurance-pdf-autofill', 5], ['video-ready-revamp', 5], ['tata-play-ott-support-pod', 2]]) {
+    const tile = sliceById(id, experience);
+    const rows = [...tile.matchAll(/<span aria-hidden="true"[^>]*>(\d\d)<\/span>/g)].map(m => m[1]);
+    assert.equal(rows.length, n, `${id}: ${rows.length} bullets shown, expected ${n}`);
+    if (n > 3) assert.match(tile, new RegExp(`<details[\\s>][\\s\\S]*All ${n} points`), `${id}: no "All ${n} points" disclosure`);
+  }
+});
+test('experience page: key numbers are gradient numerals with qualifiers intact', () => {
+  const avatar = sliceById('avatar-conversational-advisor', experience);
+  for (const v of ['95%', '98%', '10x', '20%']) assert.match(avatar, new RegExp(`<p class="text-rainbow[^"]*">${v}</p>`), `avatar numeral ${v}`);
+  assert.ok(avatar.includes('chatbot accuracy (on an internal evaluation set)'), 'avatar qualifier missing');
+  assert.match(sliceById('legacy-modernization-agentic-platform', experience), /<p class="text-rainbow[^"]*">~70%<\/p>/, 'legacy ~70% numeral');
+  assert.ok(!/text-rainbow/.test(sliceById('video-ready-revamp', experience)), 'video ready shows a numeral but has no resume number');
+  assert.ok(sliceById('devops-self-healing-ai', experience).includes('Faster incident triage and root-cause identification.'), 'devops outcomes missing');
+});
+test('experience page: case-study links only where a case study exists', () => {
+  for (const id of PROJECT_IDS) {
+    const tile = sliceById(id, experience);
+    const study = CASE_STUDIES.find((c) => c.slug === id);
+    if (study) assert.match(tile, new RegExp(`<a[^>]*href="/work/${id}"[^>]*>Read the case study`), `${id}: no "Read the case study" link`);
+    else assert.ok(!tile.includes('href="/work/'), `${id}: links to a case study that does not exist`);
+  }
+});
+test('experience page: education block comes after the roles', () => {
+  const rolesEnd = experience.indexOf(sliceById('roles', experience)) + sliceById('roles', experience).length;
+  const edu = experience.indexOf('data-education');
+  assert.ok(edu > rolesEnd, 'data-education is not after the roles');
+  assert.ok(!sliceById('roles', experience).includes('data-education'), 'education inside the roles');
+});
+test('experience page: wins on the warm tile, repos open in a new tab', () => {
+  const certs = sliceById('certifications', experience);
+  const warm = certs.slice(certs.indexOf('tile-warm'));
+  for (const a of ['Winner of NVIDIA AI NIM Hackathon at NVIDIA AI Summit 2024', 'Winner of India GSI Open Hackathon 2025']) {
+    assert.ok(warm.slice(0, warm.indexOf('</ul>')).includes(a), `win not on the warm tile: ${a}`);
+  }
+  const repos = [...sliceById('open-source', experience).matchAll(/<a\s[^>]*href="(https:\/\/github\.com\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+  assert.equal(repos.length, 3, 'expected 3 GitHub repo links');
+  for (const [tag, , inner] of repos) {
+    assert.match(tag, /target="_blank"/, 'repo link does not open a new tab');
+    assert.match(tag, /rel="noopener noreferrer"/, 'repo link lacks rel');
+    assert.ok(inner.includes('(opens in a new tab)'), 'repo link lacks the new-tab hint');
+  }
+});
+test('experience page: page nav anchors resolve and the closing CTA', () => {
+  const nav = experience.match(/<nav[^>]*aria-label="On this page"[^>]*>([\s\S]*?)<\/nav>/);
+  assert.ok(nav, 'no "On this page" nav');
+  const ids = new Set([...experience.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
+  const targets = [...nav[1].matchAll(/href="#([^"]+)"/g)].map(m => m[1]);
+  for (const id of [...PROJECT_IDS, 'accenture', 'to-the-new', 'education', 'certifications']) assert.ok(targets.includes(id), `page nav lacks #${id}`);
+  const missing = [...experience.matchAll(/href="#([^"]+)"/g)].map(m => m[1]).filter(id => !ids.has(id));
+  assert.deepEqual(missing, [], 'in-page links without a target');
+  const cta = experience.slice(experience.search(/<section[^>]*aria-labelledby="exp-cta-title"/));
+  assert.match(cta.slice(0, cta.indexOf('</section>')), /href="\/#contact"/, 'closing CTA lacks Say hello');
+  assert.match(cta.slice(0, cta.indexOf('</section>')), /href="\/Rahul_Pandey_Resume\.pdf"[^>]*download=/, 'closing CTA lacks the résumé');
+  assert.ok(experience.includes('Two roles since 2021 — every project, in detail.'), 'intro line');
+});
+test('nav: Experience is the current page on /experience', () => {
+  const header = experience.slice(experience.indexOf('<header'), experience.indexOf('</header>'));
+  assert.match(header, /<a[^>]*href="\/experience"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="\/experience"/, 'Experience link lacks aria-current="page"');
+  const work = readBuiltPage('/work/devops-self-healing-ai');
+  const wHeader = work.slice(work.indexOf('<header'), work.indexOf('</header>'));
+  assert.match(wHeader, /<a[^>]*href="\/#work"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="\/#work"/, 'Work link lacks aria-current="page" on a case study');
+});
+
 for (const { slug, name, dates } of CASE_STUDIES) {
   test(`case study page: ${slug}`, () => {
     const page = readBuiltPage(`/work/${slug}`);
@@ -300,6 +405,8 @@ for (const { slug, name, dates } of CASE_STUDIES) {
     assert.ok(page.includes('href="/Rahul_Pandey_Resume.pdf"'), 'no href="/Rahul_Pandey_Resume.pdf"');
     assert.ok(page.includes('href="/#contact"'), 'no href="/#contact"');
     assert.ok(page.includes('href="/#work"'), 'no "All work" breadcrumb to /#work');
+    assert.match(page, new RegExp(`<a[^>]*href="/experience#${slug}"[^>]*>Full experience`), 'no "Full experience" link to the project on /experience');
+    assert.ok(experience.includes(`id="${slug}"`), `/experience#${slug} has no target`);
     assert.match(page, new RegExp(`<title>[^<]*${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} — Rahul Pandey</title>`), 'title');
   });
 }
