@@ -121,19 +121,19 @@ test('experience: anchor jumps land on the project, below the sticky header', as
   await expect(page.locator('#tata-play-ott-support-pod h3')).toBeInViewport();
 });
 
-test('experience: "All N points" toggles by keyboard', async ({ page }) => {
+test('experience: "Show details" toggles by keyboard', async ({ page }) => {
   await page.goto('/experience');
-  const details = page.locator('#legacy-modernization-agentic-platform details');
-  const hidden = details.getByText('Knowledge you can query', { exact: true });
+  const details = page.locator('#video-ready-revamp details');
+  const hidden = details.getByText('Rails on demand', { exact: true });
   await expect(hidden).toBeHidden();
   const summary = details.locator('summary');
-  await expect(summary).toHaveAccessibleName('All 8 points');
+  await expect(summary).toHaveAccessibleName('Show details');
   await summary.focus();
   await expect(summary).toHaveCSS('outline-style', 'solid');
   await page.keyboard.press('Enter');
   await expect(details).toHaveJSProperty('open', true);
   await expect(hidden).toBeVisible();
-  await expect(summary).toHaveAccessibleName('Fewer points');
+  await expect(summary).toHaveAccessibleName('Hide details');
   await page.keyboard.press('Space');
   await expect(details).toHaveJSProperty('open', false);
   await expect(hidden).toBeHidden();
