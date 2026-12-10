@@ -110,3 +110,29 @@ const yearOf = (date: string) => (date === 'Present' ? 'now' : (date.match(/\d{4
 export function careerRows(): { id: string; company: string; years: string }[] {
   return profile.roles.map((r) => ({ id: r.id, company: r.company, years: `${yearOf(r.start)} – ${yearOf(r.end)}` }));
 }
+
+const COUNT_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+
+// The /experience page's one line: the number of roles (derived) and the year the earliest one started.
+export function experienceIntro(): string {
+  const count = profile.roles.length;
+  const first = profile.roles[profile.roles.length - 1];
+  const word = COUNT_WORDS[count] ?? String(count);
+  return `${word} ${count === 1 ? 'role' : 'roles'} since ${yearOf(first.start)} — every project, in detail.`;
+}
+
+export type RoleScope = { pillars: string[]; tools: string[] };
+
+// A role's scope on /experience, derived only from its projects: the capability pillars they prove, and up to
+// four of those pillars' tools that appear in the role's tech (taken in turn from each pillar).
+export function roleScope(role: Role): RoleScope {
+  const ids = [...new Set(role.projects.flatMap((p) => (p.pillar ? [p.pillar] : [])))];
+  const pillars = ids.map((id) => profile.pillars.find((p) => p.id === id)).filter((p) => p !== undefined);
+  const tech = new Set(role.projects.flatMap((p) => p.tech));
+  const queues = pillars.map((p) => p.tools.filter((t) => tech.has(t)));
+  const tools: string[] = [];
+  for (let i = 0; tools.length < 4 && queues.some((q) => i < q.length); i++) {
+    for (const q of queues) if (i < q.length && !tools.includes(q[i]) && tools.length < 4) tools.push(q[i]);
+  }
+  return { pillars: pillars.map((p) => p.title), tools };
+}

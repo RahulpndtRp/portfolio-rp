@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { profile } from './profile';
 import {
-  adjacentCaseStudies, careerRows, caseStudies, currentRole, getCaseStudy, numberTiles, proofRows, roleDates, winsTile,
+  adjacentCaseStudies, careerRows, caseStudies, currentRole, experienceIntro, getCaseStudy, numberTiles, proofRows, roleDates, roleScope,
+  winsTile,
 } from './selectors';
 
 const resume = readFileSync('docs/superpowers/specs/resume-2026-12-09.txt', 'utf8');
@@ -233,6 +234,9 @@ describe('content model', () => {
       wins.label,
       ...wins.wins.flatMap((w) => [w.event, w.year]),
       ...proofRows().flatMap((r) => [r.name, r.result]),
+      // /experience: the intro line (its count word is derived, its year is a role start) and each role's scope.
+      experienceIntro(),
+      ...profile.roles.flatMap((r) => [...roleScope(r).pillars, ...roleScope(r).tools]),
     ];
     const tokens = copy.flatMap((text) => text.match(NUMBER_TOKEN) ?? []).map((t) => t.trim());
     expect(tokens.length).toBeGreaterThan(0);
@@ -305,6 +309,21 @@ describe('content model', () => {
     }
     expect(rows.find((r) => r.id === 'avatar-conversational-advisor')?.result).toBe('95% accuracy on an internal evaluation set');
     expect(rows.find((r) => r.id === 'tata-play-ott-support-pod')?.result).toBe('Few-shot BERT ticket classifier — 95% accuracy');
+  });
+
+  test('experience intro and role scope', () => {
+    expect(experienceIntro()).toBe('Two roles since 2021 — every project, in detail.');
+    expect(profile.roles).toHaveLength(2);
+    expect(roleScope(profile.roles[0])).toEqual({
+      pillars: ['Agentic AI systems', 'RAG & LLM engineering'],
+      tools: ['LangGraph', 'RAG', 'Google ADK', 'FAISS'],
+    });
+    expect(roleScope(profile.roles[1])).toEqual({ pillars: ['Applied ML & NLP'], tools: ['DistilBERT', 'BERT', 'LightFM', 'SVD'] });
+    // Scope tools are always the role's own tech: no new facts.
+    for (const role of profile.roles) {
+      const tech = role.projects.flatMap((p) => p.tech);
+      for (const t of roleScope(role).tools) expect(tech, `${role.id}: ${t}`).toContain(t);
+    }
   });
 
   test('career rows', () => {
