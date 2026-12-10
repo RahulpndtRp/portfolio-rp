@@ -2,14 +2,20 @@
 
 Source of [www.rahulpandey.xyz](https://www.rahulpandey.xyz): the portfolio of Rahul Pandey, Data Scientist (Generative & Agentic AI).
 
-The home page has the hero, an at-a-glance strip, capability pillars, selected work, experience, skills, achievements and a contact form. Each of the four selected projects has a case-study page at `/work/<slug>`. Every fact on the site comes from the current resume.
+The site uses the v3 "Aurora bento" look: a dark `#0B0618` page with soft violet, pink and cyan glows, glass tiles, a rainbow gradient for the headline and big numbers, and one warm amber-to-pink tile for the hackathon wins. Every fact on the site comes from the current resume.
+
+| Route | What it shows |
+| --- | --- |
+| `/` | One bento grid with little text: hero and photo, a numbers row with the hackathon wins, six "What I know" tiles, a compact proof list (each row links to its detail page), the career tile and the contact form. |
+| `/experience` | The full career: each role with every project (product overview, key numbers, all resume bullets behind an "All N points" disclosure, stack), then education, certifications and wins, technical skills and open source. A sticky "On this page" nav on desktop. Projects without a case study (Video Ready Revamp, Tata Play OTT Support POD) are linked from the home page to their entry here. |
+| `/work/<slug>` | Four case studies: results, problem and result, a "How it works" flow diagram, every bullet and the stack, with links back to the home proof list and to the project on `/experience`. |
 
 ## Stack
 
 - [Next.js](https://nextjs.org) 16 (App Router, statically prerendered) and React 19
 - TypeScript
 - Tailwind CSS 3.4, with the design tokens in `tailwind.config.ts` and `src/ui/tokens.ts`
-- `next/font` (Inter and Space Grotesk) and `lucide-react` icons
+- `next/font` (Sora for display and body, JetBrains Mono for small labels) and `lucide-react` icons; the generated share image and icons use Sora from `@fontsource/sora`
 - No animation library. The only motion is CSS: colour transitions, plus a gentle scroll-driven rise (12px, no fade, so text keeps full contrast) that runs only in browsers that support it and is turned off under `prefers-reduced-motion`.
 - Vitest (unit tests), `node:test` (checks on the built HTML), Playwright with axe-core (end-to-end and accessibility tests)
 - Hosted on Vercel, with `@vercel/analytics`
