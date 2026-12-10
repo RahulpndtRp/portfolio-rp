@@ -12,7 +12,7 @@ import { absoluteUrl } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
 const TITLE = `Experience — ${profile.name}`;
-const DESCRIPTION = `${profile.name}'s full career: every role and project with its resume bullets and stack, plus education, certifications, hackathon wins and technical skills.`;
+const DESCRIPTION = `${profile.name}'s full career: every role and project with what was built, the results and the stack, plus education, certifications, hackathon wins and technical skills.`;
 
 export async function generateMetadata(_props: unknown, parent: ResolvingMetadata): Promise<Metadata> {
   const url = absoluteUrl('/experience');

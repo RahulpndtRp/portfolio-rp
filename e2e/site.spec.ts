@@ -124,7 +124,7 @@ test('experience: anchor jumps land on the project, below the sticky header', as
 test('experience: "All N points" toggles by keyboard', async ({ page }) => {
   await page.goto('/experience');
   const details = page.locator('#legacy-modernization-agentic-platform details');
-  const hidden = details.getByText('Designed Aurora PostgreSQL-based structured knowledge systems', { exact: false });
+  const hidden = details.getByText('Knowledge you can query', { exact: true });
   await expect(hidden).toBeHidden();
   const summary = details.locator('summary');
   await expect(summary).toHaveAccessibleName('All 8 points');

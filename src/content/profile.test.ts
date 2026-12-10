@@ -128,7 +128,7 @@ describe('content model', () => {
       ...projects.flatMap((p) => [
         p.summary,
         p.overview,
-        ...p.bullets,
+        ...p.points.flatMap((pt) => [pt.title, pt.text]),
         ...p.metrics.flatMap((m) => [m.value, m.label]),
         ...p.outcomes,
       ]),
@@ -159,6 +159,21 @@ describe('content model', () => {
     expect(devops).toBeDefined();
     expect(devops!.metrics.length).toBe(0);
     expect(devops!.outcomes.length).toBeGreaterThanOrEqual(2);
+  });
+
+  test('points are web copy, not copied resume bullets', () => {
+    const flat = (t: string) => t.replace(/\s+/g, ' ').trim();
+    const resumeBullets = flat(resume).split('• ').slice(1).map((b) => flat(b));
+    for (const p of projects) {
+      expect(new Set(p.points.map((pt) => pt.title)).size, `${p.id} has duplicate point titles`).toBe(p.points.length);
+      for (const pt of p.points) {
+        expect(pt.title.length, `${p.id} title too long: ${pt.title}`).toBeLessThanOrEqual(40);
+        expect(pt.text.endsWith('.'), `${p.id} point is not a sentence: ${pt.text}`).toBe(true);
+        expect(resumeBullets.some((b) => b.startsWith(flat(pt.text))), `${p.id} point copies a resume bullet: ${pt.text}`).toBe(false);
+        expect(pt.text, `${p.id} point opens like a resume bullet`).not.toMatch(/^(Developed|Engineered|Implemented|Designed|Leveraged|Utilized|Enabled|Integrated|Applied|Created)\b/);
+      }
+      expect(flat(resume), `${p.id} overview copies the resume`).not.toContain(p.overview);
+    }
   });
 
   test('project summaries are one short line', () => {
@@ -198,7 +213,7 @@ describe('content model', () => {
     for (const p of projects.filter((x) => !x.caseStudySlug)) {
       expect(p.highlight, `${p.id} has no highlight`).toBeDefined();
       expect(p.highlight!.length, `${p.id} highlight is too long`).toBeLessThanOrEqual(60);
-      expect(p.bullets, `${p.id} highlight copies a bullet`).not.toContain(p.highlight);
+      expect(p.points.map((pt) => pt.text), `${p.id} highlight copies a point`).not.toContain(p.highlight);
     }
     expect(projects.find((p) => p.id === 'tata-play-ott-support-pod')?.highlight).toBe(
       'Few-shot BERT ticket classifier — 95% accuracy',
@@ -362,7 +377,7 @@ describe('content model', () => {
       expect(d, `${project.id} has no diagram`).toBeDefined();
       expect(d!.steps.length, `${project.id} stage count`).toBeGreaterThanOrEqual(4);
       expect(d!.steps.length, `${project.id} stage count`).toBeLessThanOrEqual(6);
-      const source = [...project.bullets, ...project.tech, project.overview].join(' ').toLowerCase();
+      const source = [...project.points.flatMap((pt) => [pt.title, pt.text]), ...project.tech, project.overview].join(' ').toLowerCase();
       const nodeIds = d!.steps.flat().map((n) => n.id);
       expect(new Set(nodeIds).size, `${project.id} duplicate node ids`).toBe(nodeIds.length);
       for (const stage of d!.steps) {
@@ -373,7 +388,7 @@ describe('content model', () => {
       }
       const texts = [d!.title, d!.rail ?? '', ...d!.steps.flat().flatMap((n) => [n.label, n.caption ?? ''])];
       for (const text of texts) {
-        expect(unbackedTerms(text, source), `${project.id} terms not in bullets/tech/overview: "${text}"`).toEqual([]);
+        expect(unbackedTerms(text, source), `${project.id} terms not in points/tech/overview: "${text}"`).toEqual([]);
       }
     }
   });
@@ -388,7 +403,7 @@ describe('content model', () => {
 
   test('diagram term check rejects invented wording', () => {
     const devops = projects.find((p) => p.id === 'devops-self-healing-ai')!;
-    const source = [...devops.bullets, ...devops.tech, devops.overview].join(' ').toLowerCase();
+    const source = [...devops.points.flatMap((pt) => [pt.title, pt.text]), ...devops.tech, devops.overview].join(' ').toLowerCase();
     expect(unbackedTerms('Triage widget', source)).toEqual(['widget']);
     expect(unbackedTerms('Graph-based RCA agent', source)).toEqual([]);
   });

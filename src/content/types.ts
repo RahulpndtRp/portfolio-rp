@@ -17,6 +17,9 @@ export interface Pillar {
 /** A home numbers-row tile. `derived` marks a value counted from profile arrays rather than copied from the resume. */
 export interface NumberTile { value: string; label: string; derived?: boolean }
 
+/** One thing done on a project, written for the web: a short headline and one plain sentence of resume facts. */
+export interface Point { title: string; text: string }
+
 export interface DiagramNode { id: string; label: string; caption?: string }
 
 // Ordered stages; a stage with more than one node runs its nodes in parallel.
@@ -33,7 +36,7 @@ export interface WorkProject {
   proof?: string;
   summary: string;
   overview: string;
-  bullets: string[];
+  points: Point[];
   tech: string[];
   metrics: Metric[];
   outcomes: string[];

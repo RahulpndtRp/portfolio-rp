@@ -200,9 +200,9 @@ test('proof rows: one link each, to its detail page, named "<project>: <result>"
     else assert.ok(experience.includes(`id="${href.split('#')[1]}"`), `${href}: anchor missing on /experience`);
   }
 });
-test('no resume bullets on the home page', () => {
+test('no project points on the home page', () => {
   // The first bullet of every project: detail lives on /experience and the case studies.
-  for (const b of FIRST_BULLETS) assert.ok(!html.includes(b), `a resume bullet is printed on the home page: ${b}`);
+  for (const b of FIRST_BULLETS) assert.ok(!html.includes(b), `a project point is printed on the home page: ${b}`);
 });
 test('career tile', () => {
   const start = html.search(/<section[^>]*aria-labelledby="career-title"/);
@@ -227,13 +227,14 @@ test('old v2 sections removed', () => {
 
 
 // --- /experience (the full career; detail moved off the home page) ---
+// The headline of every project's first point (points are web copy: a headline plus one sentence).
 const FIRST_BULLETS = [
-  'Built autonomous AI agents to analyze and process 500K+ lines of VB6 code',
-  'Built multi-agent orchestration pipelines using LangGraph and Google ADK',
-  'Developed a 95% accurate (on an internal evaluation set) avatar-based chatbot',
-  'Built an AI solution for auto-filling PDFs for 150+ insurance carriers with 95% accuracy.',
-  'Built the recommendation engine for the VideoReady tool.',
-  'Built a custom BERT model with few-shot learning to classify tickets, achieving 95% accuracy.',
+  'Agents that read the legacy system',
+  'Agents working as one pipeline',
+  'An avatar that answers in real time',
+  'Auto-fill across 150+ carriers',
+  'The recommendation engine',
+  'Tickets classified from few examples',
 ];
 test('experience page: roles, dates and projects', () => {
   const h1s = experience.match(/<h1[\s>][\s\S]*?<\/h1>/g) || [];
@@ -249,7 +250,7 @@ test('experience page: roles, dates and projects', () => {
     assert.ok(roles.includes(n), `missing project on /experience: ${n}`);
   }
   for (const b of FIRST_BULLETS) assert.ok(roles.includes(b), `bullet missing on /experience: ${b}`);
-  assert.ok(roles.includes('LLM-as-a-judge scoring and regression checks before releases'), 'last legacy bullet missing');
+  assert.ok(roles.includes('LLM-as-a-judge scoring and regression checks'), 'last legacy point missing');
   for (const { slug } of CASE_STUDIES) assert.ok(roles.includes(`href="/work/${slug}"`), `/experience lacks a link to /work/${slug}`);
 });
 test('experience page: education is a separate block, not a role', () => {
@@ -292,24 +293,21 @@ test('experience page: résumé, metadata, no coming-soon', () => {
 // --- v3 /experience: the designed career page ---
 const PROJECT_IDS = ['legacy-modernization-agentic-platform', 'devops-self-healing-ai', 'avatar-conversational-advisor',
   'insurance-pdf-autofill', 'video-ready-revamp', 'tata-play-ott-support-pod'];
-// Every resume bullet's first sentence for one project per role (Accenture: legacy platform; TO THE NEW: auto-fill).
+// Every point headline for one project per role (Accenture: legacy platform; TO THE NEW: auto-fill), plus
+// the sentence that carries each resume number.
 const ALL_BULLETS = {
   'legacy-modernization-agentic-platform': [
-    'Built autonomous AI agents to analyze and process 500K+ lines of VB6 code, logs, stored procedures, and enterprise database interactions.',
-    'Engineered automated pipelines generating 50K+ workflow mappings and dependency relationships across 1000+ application components and database entities.',
-    'Enabled engineering teams to accelerate modernization and forward engineering efforts by reducing manual dependency analysis effort by ~70%.',
-    'Developed AWS-hosted full-stack agentic AI platform using React, Python, LangChain, Google ADK, and Amazon Bedrock (Claude/OpenAI/Self-Hosted models).',
-    'Built scalable streaming-based conversational interfaces and multi-agent orchestration workflows supporting real-time reasoning and enterprise tool integrations.',
-    'Implemented frontend-to-backend workflow tracing and table-level impact analysis for legacy modernization and business logic discovery.',
-    'Designed Aurora PostgreSQL-based structured knowledge systems enabling intelligent querying, contextual analysis, and workflow exploration.',
-    'Developed CI/CD pipelines using Jenkins for automated deployment, workflow validation, and cloud-based platform operations on AWS infrastructure, with LLM evaluation',
+    'Agents that read the legacy system', 'A map of how everything connects', '~70% less manual digging',
+    'Full stack, hosted on AWS', 'Ask the system, get answers live', 'Trace a screen down to its tables',
+    'Knowledge you can query', 'Releases checked by LLM evaluation',
+    'Autonomous AI agents analyze 500K+ lines of VB6 code',
+    '50K+ workflow mappings and dependency relationships across 1000+ application components and database entities',
+    '~70% less manual effort on dependency analysis',
   ],
   'insurance-pdf-autofill': [
-    'Built an AI solution for auto-filling PDFs for 150+ insurance carriers with 95% accuracy.',
-    'Deployed a custom DistilBERT model for label prediction, achieving 98% accuracy.',
-    'Mapped web form data to PDF fields with 95% accuracy.',
-    'Integrated AWS SageMaker for real-time deployment and auto-retraining of models.',
-    'Applied rule-based Section Mapping to improve data accuracy in PDFs.',
+    'Auto-fill across 150+ carriers', 'A model that predicts the labels', 'From web form to PDF field',
+    'Live, and retraining itself', 'Rules where rules work best',
+    'fills PDFs for 150+ insurance carriers with 95% accuracy', 'deployed at 98% accuracy',
   ],
 };
 test('experience page: one anchor per project, inside its role', () => {
@@ -425,7 +423,7 @@ test('metric pages show results', () => {
 });
 test('case study shows all bullets', () => {
   const page = readBuiltPage('/work/legacy-modernization-agentic-platform');
-  assert.ok(page.includes('LLM-as-a-judge scoring and regression checks before releases'), 'last bullet missing');
+  assert.ok(page.includes('Releases checked by LLM evaluation') && page.includes('LLM-as-a-judge scoring and regression checks'), 'last point missing');
 });
 
 // --- Phase 2b case-study v2 (Task 6) ---
