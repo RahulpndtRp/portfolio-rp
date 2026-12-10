@@ -1,5 +1,6 @@
-// The single source of portfolio facts. Every value is transcribed from
-// docs/superpowers/specs/resume-2026-12-09.txt; numbers and qualifiers are copied exactly.
+// The single source of portfolio facts. Every fact comes from docs/superpowers/specs/resume-2026-12-09.txt;
+// numbers and qualifiers are copied exactly. Project overviews and points are written for the web (a short
+// headline plus one plain sentence), not copied resume bullets: reword freely, never add a claim.
 import type { Profile } from './types';
 
 export const profile: Profile = {
@@ -8,7 +9,7 @@ export const profile: Profile = {
   title: 'Data Scientist — Generative & Agentic AI',
   tagline: 'Generative AI · Agentic AI · RAG · LLMs · MLOps',
   summary:
-    'Data Scientist with 5+ years of experience building Generative AI, Agentic AI and RAG systems, with strong foundations in Machine Learning, Deep Learning, Advanced NLP, LLMs, PyTorch, TensorFlow, AWS, SageMaker, Azure and MLOps. Winner of the NVIDIA AI NIM Hackathon at the NVIDIA AI Summit 2024, showcasing innovative problem-solving and technical expertise.',
+    'Data Scientist with 5+ years of experience across Machine Learning, Deep Learning and NLP, now building Generative AI, Agentic AI and RAG systems on AWS and Azure. Winner of the NVIDIA AI NIM Hackathon at the NVIDIA AI Summit 2024.',
   // The breadth of the resume's Technical Skills (Machine Learning, Deep Learning, LLMs, Agentic AI) in one line, no numbers.
   heroLine: 'From classic ML and deep learning to LLMs and AI agents — built, shipped and running in production.',
   yearsOfExperience: '5+',
@@ -65,16 +66,16 @@ export const profile: Profile = {
           summary:
             'Agentic AI platform that reverse engineers enterprise systems and extracts workflow intelligence to speed legacy insurance modernization.',
           overview:
-            'Agentic AI platform designed to accelerate legacy insurance application modernization by reverse engineering enterprise systems, extracting workflow intelligence, and enabling contextual business logic analysis through autonomous AI agents.',
-          bullets: [
-            'Built autonomous AI agents to analyze and process 500K+ lines of VB6 code, logs, stored procedures, and enterprise database interactions.',
-            'Engineered automated pipelines generating 50K+ workflow mappings and dependency relationships across 1000+ application components and database entities.',
-            'Enabled engineering teams to accelerate modernization and forward engineering efforts by reducing manual dependency analysis effort by ~70%.',
-            'Developed AWS-hosted full-stack agentic AI platform using React, Python, LangChain, Google ADK, and Amazon Bedrock (Claude/OpenAI/Self-Hosted models).',
-            'Built scalable streaming-based conversational interfaces and multi-agent orchestration workflows supporting real-time reasoning and enterprise tool integrations.',
-            'Implemented frontend-to-backend workflow tracing and table-level impact analysis for legacy modernization and business logic discovery.',
-            'Designed Aurora PostgreSQL-based structured knowledge systems enabling intelligent querying, contextual analysis, and workflow exploration.',
-            'Developed CI/CD pipelines using Jenkins for automated deployment, workflow validation, and cloud-based platform operations on AWS infrastructure, with LLM evaluation (curated test sets, LLM-as-a-judge scoring and regression checks before releases).',
+            'Before a legacy insurance application can be modernized, someone has to work out what it actually does. This platform gives that job to autonomous AI agents: they reverse engineer the enterprise system, extract its workflow intelligence and make the business logic open to contextual analysis.',
+          points: [
+            { title: 'Agents that read the legacy system', text: 'Autonomous AI agents analyze 500K+ lines of VB6 code, along with logs, stored procedures and the way the application talks to its enterprise databases.' },
+            { title: 'A map of how everything connects', text: 'Automated pipelines generate 50K+ workflow mappings and dependency relationships across 1000+ application components and database entities.' },
+            { title: '~70% less manual digging', text: 'Engineering teams spend ~70% less manual effort on dependency analysis, which speeds up both modernization and forward engineering.' },
+            { title: 'Full stack, hosted on AWS', text: 'React in front, Python with LangChain and Google ADK behind it, and Amazon Bedrock serving Claude, OpenAI or self-hosted models.' },
+            { title: 'Ask the system, get answers live', text: 'Streaming conversational interfaces and multi-agent orchestration workflows support real-time reasoning, with enterprise tools integrated.' },
+            { title: 'Trace a screen down to its tables', text: 'Workflow tracing follows an action from frontend to backend, and table-level impact analysis shows which tables are involved: the groundwork for business logic discovery.' },
+            { title: 'Knowledge you can query', text: 'Structured knowledge systems on Aurora PostgreSQL enable intelligent querying, contextual analysis and workflow exploration.' },
+            { title: 'Releases checked by LLM evaluation', text: 'Jenkins CI/CD pipelines automate deployment, workflow validation and platform operations on AWS infrastructure. Before releases, the LLM output is evaluated with curated test sets, LLM-as-a-judge scoring and regression checks.' },
           ],
           tech: ['React', 'Python', 'LangChain', 'Google ADK', 'Amazon Bedrock', 'Aurora PostgreSQL', 'Jenkins', 'AWS'],
           metrics: [
@@ -121,14 +122,14 @@ export const profile: Profile = {
           summary:
             'Multi-agent DevOps framework for autonomous incident detection, root cause analysis and remediation.',
           overview:
-            'Agentic DevOps automation framework that enables autonomous incident detection, root cause analysis (RCA), and intelligent remediation through a layered, multi-agent architecture.',
-          bullets: [
-            'Built multi-agent orchestration pipelines using LangGraph and Google ADK to coordinate alert parsing, severity analysis, and remediation via Ansible, enabling faster incident triage and root-cause identification and reducing manual intervention for routine remediations.',
-            'Developed LLM-driven incident classifiers to parse real-time logs and metrics from Splunk and Prometheus, enabling intelligent alert generation.',
-            'Engineered graph-based RCA agents using service dependency mapping and historical anomaly trends for proactive fault prediction.',
-            'Designed a Retrieval-Augmented Generation (RAG) system that leverages internal knowledge bases and FAISS-vectorized incident history to suggest resolution steps based on past occurrences.',
-            'Implemented human-in-the-loop (HITL) workflows with Slack and ServiceNow integrations to validate and approve sensitive infrastructure changes.',
-            'Created a system-level brainmap capturing end-to-end agent workflows, signal routing, inter-agent dependencies, and HITL checkpoints to guide scalable implementation.',
+            'An agentic DevOps automation framework with a layered, multi-agent architecture: it detects incidents autonomously, analyzes the root cause (RCA) and remediates intelligently.',
+          points: [
+            { title: 'Agents working as one pipeline', text: 'Multi-agent orchestration with LangGraph and Google ADK coordinates alert parsing, severity analysis and remediation via Ansible. Incident triage and root-cause identification get faster, and routine remediations run with reduced manual intervention.' },
+            { title: 'Reading logs as they arrive', text: 'LLM-driven incident classifiers parse real-time logs and metrics from Splunk and Prometheus and turn them into intelligent alerts.' },
+            { title: 'Root cause from the service graph', text: 'Graph-based RCA agents use service dependency mapping and historical anomaly trends for proactive fault prediction.' },
+            { title: 'Fixes suggested from past incidents', text: 'A Retrieval-Augmented Generation (RAG) system draws on internal knowledge bases and FAISS-vectorized incident history to suggest resolution steps based on past occurrences.' },
+            { title: 'A human approves the sensitive changes', text: 'Human-in-the-loop (HITL) workflows in Slack and ServiceNow validate and approve sensitive infrastructure changes.' },
+            { title: 'One map of the whole system', text: 'A system-level brainmap captures end-to-end agent workflows, signal routing, inter-agent dependencies and HITL checkpoints, to guide scalable implementation.' },
           ],
           tech: ['LangGraph', 'Google ADK', 'Splunk', 'Prometheus', 'Ansible', 'FAISS', 'Slack', 'ServiceNow'],
           metrics: [],
@@ -171,16 +172,16 @@ export const profile: Profile = {
           name: 'Avatar-Based Conversational Advisor',
           shortName: 'Avatar Conversational Advisor',
           summary: 'Avatar-based advisor that answers user queries in real time.',
-          overview: 'Avatar-based advisor that answers user queries in real time.',
-          bullets: [
-            'Developed a 95% accurate (on an internal evaluation set) avatar-based chatbot using NVIDIA Omniverse, ASR, and TTS for real-time responses.',
-            'Leveraged NVIDIA NeMo and NIM for fine-tuning Llama, achieving 98% language generation accuracy on an internal evaluation set for targeted cases.',
-            'Optimized VectorDB for 10x faster data retrieval in dynamic chats.',
-            'Dockerized and deployed on Azure App Services, boosting scalability by 40%.',
-            'Enhanced conversation flow by 30% through RAG and MemGPT integration.',
-            'Deployed NVIDIA ACE, RIVA ASR, and TTS for lifelike voice outputs, increasing user satisfaction by 30%.',
-            'Reduced latency by 20% using FastAPI for backend communication.',
-            'Improved security and conversation accuracy using NVIDIA NeMo Guardrails, reducing error rates by 15%.',
+          overview: 'A talking avatar that answers user queries in real time.',
+          points: [
+            { title: 'An avatar that answers in real time', text: 'An avatar-based chatbot on NVIDIA Omniverse with ASR and TTS for real-time responses, 95% accurate on an internal evaluation set.' },
+            { title: 'Llama, fine-tuned', text: 'Fine-tuning Llama with NVIDIA NeMo and NIM reached 98% language generation accuracy on an internal evaluation set for targeted cases.' },
+            { title: '10x faster retrieval', text: 'A tuned VectorDB retrieves data 10x faster in dynamic chats.' },
+            { title: 'Scaled on Azure', text: 'Packaged with Docker and deployed on Azure App Services, boosting scalability by 40%.' },
+            { title: 'Conversations that flow', text: 'RAG and MemGPT integration enhanced conversation flow by 30%.' },
+            { title: 'A lifelike voice', text: 'NVIDIA ACE with RIVA ASR and TTS produces lifelike voice outputs, increasing user satisfaction by 30%.' },
+            { title: 'Lower latency', text: 'FastAPI for backend communication reduced latency by 20%.' },
+            { title: 'Guardrails on every answer', text: 'NVIDIA NeMo Guardrails improved security and conversation accuracy, reducing error rates by 15%.' },
           ],
           tech: [
             'NVIDIA Omniverse', 'NVIDIA ACE', 'RIVA ASR', 'TTS', 'NeMo', 'NIM', 'NeMo Guardrails', 'Llama',
@@ -233,13 +234,13 @@ export const profile: Profile = {
           summary:
             'AI that automatically fills data into PDFs for 150+ insurance carriers, ensuring maximum accuracy in the form fields.',
           overview:
-            'The objective of the project was to leverage AI for automatically filling data into PDFs for 150+ insurance carriers, ensuring maximum accuracy in filling the form fields.',
-          bullets: [
-            'Built an AI solution for auto-filling PDFs for 150+ insurance carriers with 95% accuracy.',
-            'Deployed a custom DistilBERT model for label prediction, achieving 98% accuracy.',
-            'Mapped web form data to PDF fields with 95% accuracy.',
-            'Integrated AWS SageMaker for real-time deployment and auto-retraining of models.',
-            'Applied rule-based Section Mapping to improve data accuracy in PDFs.',
+            'Insurance applications are PDFs, and 150+ carriers each need theirs filled. This project uses AI to fill them automatically, aiming for maximum accuracy in every form field.',
+          points: [
+            { title: 'Auto-fill across 150+ carriers', text: 'An AI solution that fills PDFs for 150+ insurance carriers with 95% accuracy.' },
+            { title: 'A model that predicts the labels', text: 'A custom DistilBERT model for label prediction, deployed at 98% accuracy.' },
+            { title: 'From web form to PDF field', text: 'Web form data mapped to PDF fields with 95% accuracy.' },
+            { title: 'Live, and retraining itself', text: 'AWS SageMaker handles real-time deployment and auto-retraining of the models.' },
+            { title: 'Rules where rules work best', text: 'Rule-based Section Mapping improves data accuracy in the PDFs.' },
           ],
           tech: ['DistilBERT', 'AWS SageMaker', 'Rule-based Section Mapping'],
           metrics: [
@@ -257,13 +258,13 @@ export const profile: Profile = {
           // resume: bullets 1-2 (recommendation engine; LightFM, SVD, TF-IDF). The resume gives no number.
           highlight: 'Recommendation engine with LightFM, SVD and TF-IDF',
           summary: "Recommendation engine for Video Ready, TO THE NEW's internal product for OTT platforms.",
-          overview: 'Video Ready is an internal product of TO THE NEW for OTT platforms.',
-          bullets: [
-            'Built the recommendation engine for the VideoReady tool.',
-            'Utilized multiple algorithms like LightFM, SVD, TF-IDF, scikit-surprise for building content-based, collaborative and hybrid filtering models.',
-            'Provided multiple on-demand recommendation rails.',
-            'Built dashboards tracking multiple accuracy metrics to evaluate models.',
-            'Curated data from multiple sources and engineered features for model input.',
+          overview: "Video Ready is TO THE NEW's internal product for OTT platforms. I built its recommendation engine.",
+          points: [
+            { title: 'The recommendation engine', text: 'Built the recommendation engine behind the VideoReady tool.' },
+            { title: 'Three kinds of filtering', text: 'Content-based, collaborative and hybrid filtering models, built with algorithms like LightFM, SVD, TF-IDF and scikit-surprise.' },
+            { title: 'Rails on demand', text: 'Multiple recommendation rails, provided on demand.' },
+            { title: 'Models judged on dashboards', text: 'Dashboards track multiple accuracy metrics to evaluate the models.' },
+            { title: 'Data and features', text: 'Data curated from multiple sources, with features engineered for model input.' },
           ],
           tech: ['LightFM', 'SVD', 'TF-IDF', 'scikit-surprise'],
           metrics: [],
@@ -279,10 +280,10 @@ export const profile: Profile = {
           summary:
             'Freshservice-based support system for resolving Tata Play user queries, where agents address tickets as they arise.',
           overview:
-            'Tata Play is an internal account at TO THE NEW, aimed at resolving user queries through a support system built on Freshservice, where agents address tickets as they arise.',
-          bullets: [
-            'Built a custom BERT model with few-shot learning to classify tickets, achieving 95% accuracy.',
-            'Created a generic script robust to data changes and containerized the whole solution using Docker and FastAPI.',
+            'Tata Play is an internal account at TO THE NEW. Its user queries are resolved through a support system built on Freshservice, where agents address tickets as they arise.',
+          points: [
+            { title: 'Tickets classified from few examples', text: 'A custom BERT model with few-shot learning classifies tickets with 95% accuracy.' },
+            { title: 'Built to survive changing data', text: 'A generic script that is robust to data changes, with the whole solution containerized using Docker and FastAPI.' },
           ],
           tech: ['BERT', 'Freshservice', 'Docker', 'FastAPI'],
           metrics: [{ value: '95%', label: 'ticket classification accuracy' }],

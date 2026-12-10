@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowDown, ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { profile } from '@/content/profile';
 import { adjacentCaseStudies, roleDates, type CaseStudy as CaseStudyData } from '@/content/selectors';
-import type { Metric } from '@/content/types';
+import type { Metric, Point } from '@/content/types';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { colorTransition, focusRing } from '@/components/ui/styles';
@@ -66,16 +66,19 @@ function OutcomeStrip({ outcomes }: { outcomes: string[] }) {
   );
 }
 
-function Bullets({ items }: { items: string[] }) {
+function Points({ items }: { items: Point[] }) {
   return (
     // Columns (not a grid) so each column reads top to bottom with no holes beside tall items.
     <ul role="list" className="text-base leading-relaxed text-fg lg:columns-2 lg:gap-12">
-      {items.map((text, i) => (
-        <li key={text} className="mb-5 flex break-inside-avoid gap-4">
+      {items.map((point, i) => (
+        <li key={point.title} className="mb-5 flex break-inside-avoid gap-4">
           <span aria-hidden="true" className="w-6 shrink-0 pt-[3px] font-mono text-[13px] font-medium text-accent-2">
             {String(i + 1).padStart(2, '0')}
           </span>
-          <span>{text}</span>
+          <span>
+            <strong className="block font-display font-bold text-fg">{point.title}</strong>
+            <span className="mt-1 block text-muted">{point.text}</span>
+          </span>
         </li>
       ))}
     </ul>
@@ -177,7 +180,7 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
         ) : null}
 
         <Block id="built" title="What I built">
-          <Bullets items={project.bullets} />
+          <Points items={project.points} />
         </Block>
 
         <Block id="stack" title="Stack">
